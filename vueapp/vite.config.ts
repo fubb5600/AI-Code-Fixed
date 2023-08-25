@@ -23,6 +23,8 @@ const keyFilePath = path.join(baseFolder, `${certificateName}.key`);
 
 // https://vitejs.dev/config/
 export default defineConfig({
+    // 建置檔案引用路徑
+    publicPath: process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/',
     plugins: [plugin()],
     resolve: {
         alias: {
@@ -31,7 +33,7 @@ export default defineConfig({
     },
     server: {
         proxy: {
-            '^/weatherforecast': {
+            '/api': {
                 target: 'https://localhost:7129/',
                 secure: false
             }
