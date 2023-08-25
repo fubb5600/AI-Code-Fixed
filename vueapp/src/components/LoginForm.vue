@@ -9,24 +9,24 @@
                               outlined
                               dense
                               class="mt-10" clearable />
-            </v-col>
-            <v-col cols="12" sm="10">
+
                 <v-text-field v-model="loginForm.Password"
                               :readonly="loading"
                               :rules="rules.required"
                               label="密碼"
                               outlined
                               dense clearable />
+
+                <v-btn :loading="loading" type="submit" color="primary" size="large" block>登入</v-btn>
+                <br />
+                <v-row>
+                    <v-col cols="12">
+                        <v-alert v-if="errorMessage" type="error" class="text-center">{{ errorMessage }}</v-alert>
+                    </v-col>
+                </v-row>
             </v-col>
-            <v-col cols="12" sm="10" class="pt-0">
-                <v-btn :loading="loading" type="submit" color="primary" size="large" block flat>登入</v-btn>
-            </v-col>
-            <v-col cols="12" sm="10" class="align-center">
-                <v-alert v-if="errorMessage" type="error" class="text-center">{{ errorMessage }}</v-alert>
-            </v-col>
-            <br />
         </v-row>
-        <br />        
+        <br />
     </v-form>
 </template>
 

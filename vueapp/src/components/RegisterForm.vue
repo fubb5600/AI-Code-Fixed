@@ -40,7 +40,7 @@
                               label="再次輸入密碼"
                               outlined dense clearable />
 
-                <v-btn type="submit" color="primary" size="large" block>送出</v-btn>
+                <v-btn :loading="loading" type="submit" color="primary" size="large" block>送出</v-btn>
                 <br />
                 <v-row>
                     <v-col cols="12" >

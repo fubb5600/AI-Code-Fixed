@@ -23,7 +23,7 @@
                                         </h6>
                                         <RouterLink to="/register"
                                                     class="text-primary text-decoration-none text-body-1 opacity-1 font-weight-medium pl-2">
-                                            註冊
+                                            Create an account
                                         </RouterLink>
                                     </v-card-text>
                                 </div>

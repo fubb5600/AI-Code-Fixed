@@ -2,7 +2,6 @@
     <div class="authentication">
         <v-container>
             <v-row align="center" justify="center">
-
                 <v-col cols="12" sm="10" class="align-center">
                     <v-card class="elevation-6 mt-12 mx-auto">
                         <v-row>
@@ -26,7 +25,6 @@
                                     <RegisterForm />
                                 </v-card-text>
                             </v-col>
-
                         </v-row>
                     </v-card>
                 </v-col>
