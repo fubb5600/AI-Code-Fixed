@@ -12,7 +12,7 @@ using webapi.Datas;
 namespace webapi.Migrations
 {
     [DbContext(typeof(StaffOpsPortalContext))]
-    [Migration("20230825082722_Demo1")]
+    [Migration("20230825083542_Demo1")]
     partial class Demo1
     {
         /// <inheritdoc />
