@@ -2,7 +2,7 @@
     <v-form ref="loginFormRef" @submit.prevent="login">
         <v-row align="center" justify="center">
             <v-col cols="12" sm="10">
-                <v-text-field v-model="loginForm.Username"
+                <v-text-field v-model="loginForm.Account"
                               :readonly="loading"
                               :rules="rules.required"
                               label="帳號"
@@ -40,7 +40,7 @@
     const router = useRouter();
    
     interface LoginViewModel {
-        Username: string,
+        Account: string,
         Password: string
     }; //需跟後臺viewmodel同名
 
@@ -58,7 +58,7 @@
     const loginFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const loading = ref(false);
     const loginForm = ref({
-        Username: '',
+        Account: '',
         Password: '',
     } as LoginViewModel);
     const errorMessage = ref('');
