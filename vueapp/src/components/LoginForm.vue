@@ -16,8 +16,7 @@
                               label="密碼"
                               outlined
                               dense clearable />
-
-                <v-btn :loading="loading" type="submit" color="primary" size="large" block>登入</v-btn>
+                <v-btn class="custom-btn mt-4 btn-sm" :loading="loading" type="submit" block>登入</v-btn>
                 <br />
                 <v-row>
                     <v-col cols="12">
@@ -26,7 +25,7 @@
                 </v-row>
             </v-col>
         </v-row>
-        <br />
+            <br />       
     </v-form>
 </template>
 
@@ -92,3 +91,13 @@
         loading.value = false;
     };
 </script>
+
+<style>
+    .custom-btn {
+        background: #3F51B5;
+        color: #ffff;
+        font-size: medium;
+        font-weight: 600;
+        border-radius: 15px;
+    }
+</style>
