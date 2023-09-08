@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
     import { ref } from 'vue';
-    import RegisterForm from '@/components/RegisterForm.vue';
+    import RegisterForm from '@/components/auth/RegisterForm.vue';
 </script>
 
 

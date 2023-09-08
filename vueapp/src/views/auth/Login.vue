@@ -39,8 +39,7 @@
 
 <script setup lang="ts">
     import { ref } from 'vue';
-    import Logo from '@/components/LoginForm.vue';
-    import LoginForm from '@/components/LoginForm.vue';
+    import LoginForm from '@/components/auth/LoginForm.vue';
 </script>
 
 

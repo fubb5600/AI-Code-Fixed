@@ -12,10 +12,23 @@
   </PropertyGroup>
   <ItemGroup>
     <Folder Include="src\assets\images\" />
+    <Folder Include="src\components\main\" />
     <Folder Include="src\constants\" />
+    <Folder Include="src\layouts\full\sidebar\navHeader\" />
     <Folder Include="src\services\" />
     <Folder Include="src\store\" />
-    <Folder Include="src\router\" />
     <Folder Include="src\plugins\" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptConfiguration Remove="src\data\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="src\data\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <TypeScriptConfiguration Remove="src\types\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Remove="src\types\**" />
   </ItemGroup>
 </Project>

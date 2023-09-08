@@ -1,21 +1,17 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
-
-const routes: Array<RouteRecordRaw> = [
-    {
-        path: '/',
-        name: 'LoginForm',
-        component: () => import('@/views/Login.vue'),
-    },
-    {
-        path: '/register',
-        name: 'Register',
-        component: () => import('@/views/Register.vue'),
-    },
-];
+import { createRouter, createWebHistory } from 'vue-router';
+import MainRoutes from './MainRoutes';
+import AuthRoutes from './AuthRoutes';
 
 const router = createRouter({
     history: createWebHistory(),
-    routes
+    routes: [
+        //{
+        //    path: '/:pathMatch(.*)*',
+        //    component: () => import('@/views/pages/Error404.vue')
+        //},
+        MainRoutes,
+        AuthRoutes
+    ]
 });
 
-export default router
+export default router;
