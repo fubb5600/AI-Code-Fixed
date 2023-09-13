@@ -32,22 +32,22 @@ namespace webapi.Migrations
 
                     b.Property<string>("Account")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<DateTime>("CreateDate")
-                        .HasColumnType("datetime");
-
-                    b.Property<string>("Email")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
-                    b.Property<string>("IDNo")
+                    b.Property<DateTime?>("EditDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("EnglishName")
                         .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("IDNo")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<DateTime?>("OnBoardDate")
+                    b.Property<DateTime>("OnBoardDate")
                         .HasColumnType("datetime");
 
                     b.Property<string>("Password")
@@ -55,7 +55,12 @@ namespace webapi.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<bool>("Status")
+                    b.Property<string>("Permissions")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<bool?>("Status")
                         .HasColumnType("bit");
 
                     b.Property<string>("Tel")

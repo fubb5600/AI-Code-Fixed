@@ -8,46 +8,51 @@ namespace webapi.Models
         [Key]
         public int UserInfoID { get; set; } // Primary Key
 
-        [Display(Name = "使用者")]
+        [Display(Name = "中文姓名")]
         [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
         [Column(TypeName = "nvarchar(10)")]
         public string UserName { get; set; } = string.Empty;
 
+        [Display(Name = "英文名稱")]
+        [MaxLength(20, ErrorMessage = "[{0}]不可超過{1}字元")]
+        [Column(TypeName = "nvarchar(20)")]
+        public string EnglishName { get; set; } = string.Empty;
+
         [Display(Name = "身分證字號")]
         [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
         [Column(TypeName = "nvarchar(10)")]
-        public string IDNo { get; set; } = string.Empty;
+        public string? IDNo { get; set; } = string.Empty;
 
-        [Display(Name = "信箱")]
-        [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
-        [Column(TypeName = "nvarchar(50)")]
-        public string? Email { get; set; } = string.Empty;
-
-        [Display(Name = "電話")]
+        [Display(Name = "聯絡電話")]
         [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
 
         [Column(TypeName = "nvarchar(10)")]
         public string? Tel { get; set; } = string.Empty;
 
-        [Display(Name = "帳號")]
-        [MaxLength(20, ErrorMessage = "[{0}]不可超過{1}字元")]
-        [Column(TypeName = "nvarchar(20)")]
+        [Display(Name = "帳號(Email)")]
+        [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
+        [Column(TypeName = "nvarchar(50)")]
         public string Account { get; set; } = string.Empty;
 
         [Display(Name = "密碼")]
         [MaxLength(20, ErrorMessage = "[{0}]不可超過{1}字元")]
         [Column(TypeName = "nvarchar(20)")]
-        public string Password { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;      
+
+        [Display(Name = "到職日")]
+        [Column(TypeName = "datetime")]
+        public DateTime OnBoardDate { get; set; }
 
         [Display(Name = "狀態")]
-        public bool Status { get; set; }
+        public bool? Status { get; set; }
 
-        [Display(Name = "到職日期")]
-        [Column(TypeName = "datetime")]
-        public DateTime? OnBoardDate { get; set; }
+        [Display(Name = "權限")]
+        [MaxLength(8, ErrorMessage = "[{0}]不可超過{1}字元")]
+        [Column(TypeName = "nvarchar(8)")]
+        public string Permissions { get; set; } = string.Empty;
 
-        [Display(Name = "建立日期")]
+        [Display(Name = "編輯日期")]
         [Column(TypeName = "datetime")]
-        public DateTime CreateDate { get; set; }
+        public DateTime? EditDate { get; set; }
     }
 }

@@ -18,14 +18,15 @@ namespace webapi.Migrations
                     UserInfoID = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserName = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    IDNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
+                    EnglishName = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    IDNo = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
                     Tel = table.Column<string>(type: "nvarchar(10)", maxLength: 10, nullable: true),
-                    Account = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    Account = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Password = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    Status = table.Column<bool>(type: "bit", nullable: false),
-                    OnBoardDate = table.Column<DateTime>(type: "datetime", nullable: true),
-                    CreateDate = table.Column<DateTime>(type: "datetime", nullable: false)
+                    OnBoardDate = table.Column<DateTime>(type: "datetime", nullable: false),
+                    Status = table.Column<bool>(type: "bit", nullable: true),
+                    Permissions = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
+                    EditDate = table.Column<DateTime>(type: "datetime", nullable: true)
                 },
                 constraints: table =>
                 {
