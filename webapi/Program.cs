@@ -1,14 +1,35 @@
 using Microsoft.EntityFrameworkCore;
 using webapi.Datas;
+using webapi.Filters;
+using webapi.Interface.Repository;
+using webapi.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddControllers(options =>
+{
+    // 設置全域範圍的過濾器
+    options.Filters.Add(new CustomExceptionFilterAttribute());
+    options.Filters.Add(new CustomResultFilterAttribute());
+})
+.AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.PropertyNamingPolicy = null;
+    options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+});
 
-builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Configure AutoMapper
+builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+//StaffOpsPortal
+builder.Services.AddTransient<IUserInfoRepository, UserInfoRepository>();
+
+
+
 
 //資料庫連線  
 //用擴充方法AddDbContext，將服務新增至容器

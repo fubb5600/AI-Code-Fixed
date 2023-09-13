@@ -4,15 +4,15 @@ using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.ViewModels;
 
-namespace webapi.Controllers
+namespace webapi.Controllers.auth
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class LoginController: ControllerBase
+    public class LoginController : ControllerBase
     {
         private readonly IUserInfoRepository _userInfoRepository;
 
-        public  LoginController(IUserInfoRepository userInfoRepository)
+        public LoginController(IUserInfoRepository userInfoRepository)
         {
             _userInfoRepository = userInfoRepository;
         }
