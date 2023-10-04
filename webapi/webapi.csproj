@@ -28,7 +28,4 @@
 			<ReferenceOutputAssembly>false</ReferenceOutputAssembly>
 		</ProjectReference>
 	</ItemGroup>
-	<ItemGroup>
-	  <Folder Include="Controllers\Main\" />
-	</ItemGroup>
 </Project>

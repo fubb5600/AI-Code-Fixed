@@ -24,11 +24,11 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.UserInfo", b =>
                 {
-                    b.Property<int>("UserInfoID")
+                    b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserInfoID"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Account")
                         .IsRequired()
@@ -72,7 +72,7 @@ namespace webapi.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.HasKey("UserInfoID");
+                    b.HasKey("Id");
 
                     b.ToTable("UserInfo");
                 });

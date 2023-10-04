@@ -12,10 +12,13 @@
     "predev": "node aspnetcore-https.js"
   },
   "dependencies": {
+    "@vuepic/vue-datepicker": "^6.1.0",
     "axios": "^1.4.0",
+    "moment": "^2.29.4",
     "vue": "^3.3.4",
     "vue-router": "^4.2.4",
     "vue-tabler-icons": "^2.21.0",
+    "vue3-datepicker": "^0.4.0",
     "vuetify": "^3.3.14",
     "vuex": "^4.1.0"
   },

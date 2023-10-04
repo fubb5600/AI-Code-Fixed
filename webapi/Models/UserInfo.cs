@@ -6,7 +6,7 @@ namespace webapi.Models
     public class UserInfo
     {
         [Key]
-        public int UserInfoID { get; set; } // Primary Key
+        public int Id { get; set; } // Primary Key
 
         [Display(Name = "中文姓名")]
         [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
@@ -53,6 +53,6 @@ namespace webapi.Models
 
         [Display(Name = "編輯日期")]
         [Column(TypeName = "datetime")]
-        public DateTime? EditDate { get; set; }
+        public DateTime? EditDate { get; set; } = DateTime.Now;
     }
 }

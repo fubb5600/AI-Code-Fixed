@@ -1,6 +1,8 @@
-import axios, { type AxiosResponse, AxiosError } from 'axios';
+import axios, { type AxiosResponse, AxiosError, type AxiosRequestConfig } from 'axios';
 
 type HttpMethod = 'get' | 'post' | 'put' | 'delete';
+
+type DataType = 'data' | 'params';
 
 export interface ApiResponse<T> {
     StatusCode: number;
@@ -12,10 +14,27 @@ const handleRequest = async <T>(
     method: HttpMethod,
     url: string,
     data?: any,
-    params?: any
+    dataType?: DataType,
 ): Promise<ApiResponse<T>> => {
     try {
-        const response: AxiosResponse<ApiResponse<T>> = await axios[method](url, data, { params });
+        // 定義一個請求配置對象，用於配置 Axios 請求
+        const config: AxiosRequestConfig = {
+            method: method,
+            url: url,
+        };
+
+        if (data) {
+            switch (dataType) {
+                case 'data':
+                    config.data = data;
+                    break;
+                case 'params':
+                    config.params = data;
+                    break;
+            }
+        }
+
+        const response: AxiosResponse<ApiResponse<T>> = await axios.request(config);
         return response.data;
     } catch (error: any) {
         if (error.response) {
@@ -58,18 +77,20 @@ const handleRequest = async <T>(
     }
 };
 
-export const get = async <T>(url: string, params?: any): Promise<ApiResponse<T>> => {
-    return await handleRequest<T>('get', url, undefined, params);
+export const get = async <T>(url: string, data?: any, dataType?: DataType): Promise<ApiResponse<T>> => {
+    return await handleRequest<T>('get', url, data, dataType ?? 'params');
 };
 
-export const post = async <T>(url: string, data: any, params?: any): Promise<ApiResponse<T>> => {
-    return await handleRequest<T>('post', url, data, params);
+export const post = async <T>(url: string, data?: any, dataType?: DataType): Promise<ApiResponse<T>> => {
+    return await handleRequest<T>('post', url, data, dataType ?? 'data');
 };
 
-export const put = async <T>(url: string, data: any, params?: any): Promise<ApiResponse<T>> => {
-    return await handleRequest<T>('put', url, data, params);
+export const put = async <T>(url: string, data?: any, dataType?: DataType): Promise<ApiResponse<T>> => {
+    return await handleRequest<T>('put', url, data, dataType ?? 'data');
 };
 
-export const del = async <T>(url: string, params?: any): Promise<ApiResponse<T>> => {
-    return await handleRequest<T>('delete', url, undefined, params);
+export const del = async<T>(url: string, data?: any, dataType?: DataType): Promise<ApiResponse<T>> => {
+    return await handleRequest<T>('delete', url, data, dataType ?? 'params');
 };
+
+

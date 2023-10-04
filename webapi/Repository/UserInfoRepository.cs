@@ -1,7 +1,9 @@
-﻿using System.Linq.Expressions;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using webapi.Datas;
 using webapi.Interface.Repository;
 using webapi.Models;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace webapi.Repository
 {
