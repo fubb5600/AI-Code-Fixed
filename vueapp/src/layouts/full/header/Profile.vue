@@ -1,29 +1,25 @@
 <template>
     <v-menu :close-on-content-click="false">
         <template v-slot:activator="{ props }">
-            <v-btn class="profileBtn custom-hover-primary" variant="text" v-bind="props" icon>
-                <v-avatar size="35">
-                    <v-icon style="font-size: 35px; color: #0D47A1; ">mdi-account-circle</v-icon>
-                </v-avatar>
-            </v-btn>
+            <v-btn color="#ffff" icon="mdi-account-circle" v-bind="props" style="font-size: 30px; width: 50px; height: 50px;"></v-btn>
         </template>
         <v-sheet rounded="md" width="200" elevation="10" class="mt-2">
             <v-list class="py-0" lines="one" density="compact">
-                <v-list-item value="item1" active-color="primary" >
+                <v-list-item value="item1" active-color="primary">
                     <template v-slot:prepend>
-                        <UserIcon stroke-width="1.5" size="20"/>
+                        <UserIcon stroke-width="1.5" size="20" />
                     </template>
                     <v-list-item-title class="pl-4 text-body-1">My Profile</v-list-item-title>
                 </v-list-item>
                 <v-list-item value="item2" active-color="primary">
                     <template v-slot:prepend>
-                        <MailIcon stroke-width="1.5" size="20"/>
+                        <MailIcon stroke-width="1.5" size="20" />
                     </template>
-                    <v-list-item-title  class="pl-4 text-body-1">My Account</v-list-item-title>
+                    <v-list-item-title class="pl-4 text-body-1">My Account</v-list-item-title>
                 </v-list-item>
-                <v-list-item value="item3" active-color="primary"> 
+                <v-list-item value="item3" active-color="primary">
                     <template v-slot:prepend>
-                        <ListCheckIcon stroke-width="1.5"  size="20"/>
+                        <ListCheckIcon stroke-width="1.5" size="20" />
                     </template>
                     <v-list-item-title class="pl-4 text-body-1">My Task</v-list-item-title>
                 </v-list-item>

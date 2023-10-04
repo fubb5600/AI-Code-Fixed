@@ -4,18 +4,16 @@ import type { ThemeDefinition } from "vuetify";
 import * as components from 'vuetify/components'
 import * as directives from 'vuetify/directives'
 
-
 const Lighttheme: ThemeDefinition = {
     variables: {},
     colors: {
-        primary: "#0D47A1",
-        info: "#0cb9c5",
+        primary: "#26577C",
+        info: "#EADBC8",
         success: "#05b187",
         accent: "#fc4b6c",
         warning: "#fec90f",
         error: "#fc4b6c",
-        secondary: "#0D47A1", //¾ÉÄý¦CÃC¦â
-        /*secondary: "#0cb9c5",*/
+        secondary: "#26577C",
     },
 };
 
@@ -29,7 +27,7 @@ const vuetify = createVuetify({
     },
     defaults: {
         VBtn: {
-            color: "primary",
+            color: "secondary",
             rounded: "md",
             flat: true,
             fontWeight: "400",

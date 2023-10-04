@@ -1,18 +1,26 @@
 .scrollnavbar {
-  .v-list--one-line {
-    .v-list-group__items .v-list-item,
-    .v-list-item {
-      padding-inline-start: 12px !important;
-      padding-left: 12px;
+    .v-list--one-line {
+        .v-list-group__items .v-list-item,
+        .v-list-item {
+            padding-inline-start: 12px !important;
+            padding-left: 12px;
+            border-radius: 10px;
+        }
+
+        .v-list-group__items .v-list-item .v-avatar.v-avatar--density-default,
+        .v-avatar.v-avatar--density-default {
+            width: 20px;
+            height: 34px;
+        }
+
+        .v-list-group__items {
+            background: rgb(var(--v-theme-info));
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        .v-list-item--active {
+            border-radius: 10px;
+        }
     }
-    .v-list-group__items .v-list-item .v-avatar.v-avatar--density-default,
-    .v-avatar.v-avatar--density-default {
-      width: 20px;
-      height: 34px;
-    }
-    .v-list-item--active {
-      background: rgb(var(--v-theme-secondary));
-      color: white;
-    }
-  }
 }

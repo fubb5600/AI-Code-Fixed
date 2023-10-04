@@ -1,7 +1,7 @@
 import {
     ClockEditIcon,
     HomeIcon,
-    StretchingIcon, PremiumRightsIcon, RubberStampIcon, FileAnalyticsIcon, UserPlusIcon, LoginIcon
+    StretchingIcon, PremiumRightsIcon, RubberStampIcon, FileAnalyticsIcon
 } from 'vue-tabler-icons';
 
 
@@ -17,11 +17,11 @@ const sidebarItem = [
         subItems:
             [
                 {
-                title: "簽到登記簿",
-                to: "/main/SignInReport",
+                    title: "簽到登記簿",
+                    to: "/main/SignInReport",
                 },
                 {
-                title: "請假登記簿",
+                    title: "請假登記簿",
                     to: "/main/TakeLeaveReport",
                 },
             ]
@@ -80,18 +80,7 @@ const sidebarItem = [
                     to: "/main/Annex",
                 }
             ]
-    },
-    {
-        title: 'Login',
-        icon: LoginIcon,
-        to: '/auth/login'
-    },
-    {
-        title: 'Register',
-        icon: UserPlusIcon,
-        to: '/auth/register'
-    } ,
-
+    }
 ];
 
 export default sidebarItem;
