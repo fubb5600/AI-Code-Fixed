@@ -22,13 +22,13 @@ const MainRoutes = {
             name: "SignInView",
             path: "/main/SignInReport",
             component: () =>
-                import("@/views/main/signin/SignInView.vue"),
+                import("@/views/main/attendance/SignInView.vue"),
         },
         {
             name: "TakeLeaveView",
             path: "/main/TakeLeaveReport",
             component: () =>
-                import("@/views/main/signin/TakeLeaveView.vue"),
+                import("@/views/main/attendance/TakeLeaveView.vue"),
         },
         {
             name: "FieldWorkView",

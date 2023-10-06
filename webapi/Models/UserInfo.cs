@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace webapi.Models
 {
@@ -54,5 +55,11 @@ namespace webapi.Models
         [Display(Name = "編輯日期")]
         [Column(TypeName = "datetime")]
         public DateTime? EditDate { get; set; } = DateTime.Now;
+
+
+        #region 關聯表      
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public virtual ICollection<SignIn>? SignIn { get; set; }
+        #endregion
     }
 }

@@ -7,5 +7,6 @@ namespace webapi.Datas
     {
         public StaffOpsPortalContext(DbContextOptions<StaffOpsPortalContext> options) : base(options) { }
         public virtual DbSet<UserInfo> UserInfo { get; set; } = null!;
+        public virtual DbSet<SignIn> SignIn { get; set; } = null!;
     }
 }

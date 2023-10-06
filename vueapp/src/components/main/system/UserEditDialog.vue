@@ -180,7 +180,7 @@
 
         loading.value = true;
 
-        const url = '/api/Main/UserInfo';
+        const url = '/api/Main/system/UserInfo';
         const data = registerForm.value;
 
         try {
@@ -206,7 +206,7 @@
 
         loading.value = true;
 
-        const url = '/api/Main/UserInfo';
+        const url = '/api/Main/system/UserInfo';
         const data = registerForm.value;
 
         try {

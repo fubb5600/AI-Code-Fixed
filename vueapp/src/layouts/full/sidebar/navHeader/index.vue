@@ -13,7 +13,7 @@
                      :title="subItem.title"
                      :value="subItem.title"
                      :to="subItem.to"
-                     rounded="pill"></v-list-item>
+                     ></v-list-item>
     </v-list-group>
 
     <v-list-item v-else :prepend-icon="item.icon" :title="item.title" :to="item.to"></v-list-item>

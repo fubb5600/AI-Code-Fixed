@@ -1,4 +1,4 @@
-import {type UserInfo } from '@/types/apiInterface';
+import {type SignIn, type UserInfo } from '@/types/apiInterface';
 
 export interface UserEditDialogConfig {
     visible: boolean,
@@ -15,7 +15,12 @@ export interface UserDeleteDialogConfig {
     Id: number
 }
 
-export interface UserUpdateDialogResult {
+export interface SignInAddDialogConfig {
+    visible: boolean,
+    signIn: SignIn | null
+}
+
+export interface SignInDialogResult {
     result: boolean,
     message: string,
 }

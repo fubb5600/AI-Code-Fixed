@@ -22,6 +22,27 @@ namespace webapi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("webapi.Models.SignIn", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("SignInDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("SignIn");
+                });
+
             modelBuilder.Entity("webapi.Models.UserInfo", b =>
                 {
                     b.Property<int>("Id")
@@ -75,6 +96,20 @@ namespace webapi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.SignIn", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany("SignIn")
+                        .HasForeignKey("UserInfoId");
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.UserInfo", b =>
+                {
+                    b.Navigation("SignIn");
                 });
 #pragma warning restore 612, 618
         }

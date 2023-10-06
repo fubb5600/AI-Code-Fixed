@@ -12,18 +12,18 @@ const sidebarItem = [
         to: "/main/home",
     },
     {
-        header: '請假登錄管理',
+        header: '考勤人員管理',
         icon: ClockEditIcon,
         subItems:
             [
                 {
-                    title: "簽到登記簿",
+                    title: "系統登錄管理",
                     to: "/main/SignInReport",
                 },
                 {
-                    title: "請假登記簿",
+                    title: "請假登錄管理",
                     to: "/main/TakeLeaveReport",
-                },
+                }
             ]
     },
     {

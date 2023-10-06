@@ -8,9 +8,21 @@ export interface UserInfoViewModel {
     Password: string,
     Permissions: string,
     OnBoardDate: string,
-    Status: boolean,
+    Status: boolean
 }
 
+export interface SignInQueryViewModel {
+    UserInfoId: number,
+    SignInDateS: string,
+    SignInDateE: string
+}
+
+export interface SignInViewModel {
+    Id: number,
+    SignInDateS: string,
+    SignInDateE: string,
+    UserInfoId: number
+}
 
 // Model
 export interface UserInfo {
@@ -25,4 +37,10 @@ export interface UserInfo {
     OnBoardDate: string,
     Status: boolean,
     EditDate: string
+}
+
+export interface SignIn {
+    Id: number,
+    SignInDate: string,
+    UserInfoId: number
 }

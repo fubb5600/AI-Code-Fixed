@@ -27,6 +27,7 @@ builder.Services.AddSwaggerGen();
 
 //StaffOpsPortal
 builder.Services.AddTransient<IUserInfoRepository, UserInfoRepository>();
+builder.Services.AddTransient<ISignInRepository, SignInRepository>();
 
 
 

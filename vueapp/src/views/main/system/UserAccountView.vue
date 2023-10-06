@@ -2,7 +2,7 @@
     <BaseCard heading="員工帳號管理">
         <v-row class="align-center">
             <v-col cols="2">
-                <v-btn class="mb-8" density="compact" icon="mdi-plus" size="x-large" @click="addUser"></v-btn>
+                <v-btn class="mb-8" color="secondary"  density="compact" icon="mdi-plus" size="x-large" @click="addUser"></v-btn>
             </v-col>
             <v-col cols="8">
                 <v-text-field v-model="userName"
@@ -13,7 +13,7 @@
                 </v-text-field>
             </v-col>
             <v-col cols="2">
-                <v-btn class="mb-8" prepend-icon="mdi-magnify" color="secondary" rounded="lg" @click="searchItem">
+                <v-btn class="mb-8" prepend-icon="mdi-magnify" color="primary"  @click="searchItem">
                     <template v-slot:prepend>
                         <v-icon color="#fffff"></v-icon>
                     </template>
@@ -131,18 +131,13 @@
         iconConfig: null,
     });
     const actionMode = ref('');
-    //const getColor = (calories: any) => {
-    //    if (calories > 400) return 'red'
-    //    else if (calories > 200) return 'orange'
-    //    else return 'green'
-    //};
 
     onMounted(async () => {
         await searchItem();
     });
 
     const searchItem = async () => {
-        const url = '/api/Main/UserInfo/GetByUser';
+        const url = '/api/Main/system/UserInfo/GetByUser';
         const param  = {UserName:userName.value};
 
         loading.value = true;

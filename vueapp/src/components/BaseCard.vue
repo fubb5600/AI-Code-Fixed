@@ -1,12 +1,7 @@
 <template>
     <v-card>
-        <v-toolbar color="transparent">
-            <v-toolbar-title class="font-weight-medium">
-                {{ heading }}
-            </v-toolbar-title>
+        <v-card-title class="py-5 font-weight-black">{{ heading }}</v-card-title>
 
-            <v-spacer></v-spacer>
-        </v-toolbar>
         <v-divider></v-divider>
         <div class="pa-5">
             <slot />
