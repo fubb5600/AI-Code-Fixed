@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
@@ -48,6 +49,20 @@ public class SignInController : ControllerBase
         {
             condition = condition.And(item => item.SignInDate >= query.SignInDateE.Value.AddDays(1));
         }
+
+        var SignIn = _SignInRepository.GetByCondition(condition);
+
+        return Ok(SignIn ?? Enumerable.Empty<SignIn>());
+    }
+
+    /// <summary>
+    /// 取得 當日登錄資訊
+    /// </summary>
+    /// <returns>查詢結果</returns>
+    [HttpGet("GetByLoginToday")]
+    public IActionResult GetByLoginToday()
+    {
+        Expression<Func<SignIn, bool>> condition = item => item.SignInDate.ToString("yyyy-MM-dd") == DateTime.Today.ToString("yyyy-MM-dd");
 
         var SignIn = _SignInRepository.GetByCondition(condition);
 
