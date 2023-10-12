@@ -1,12 +1,11 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.ViewModels;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
 
 namespace webapi.Controllers.Main.attendance;
 
@@ -29,6 +28,7 @@ public class SignInController : ControllerBase
     /// <param name="UserInfoId">使用者主Key</param> 
     /// <param name="SignInDateS">登綠時間(起)</param> 
     /// <param name="SignInDateE">登綠時間(迄)</param> 
+    ///  <param name="isLateDay">是否遲到</param> 
     /// <returns>查詢結果</returns>
     [HttpGet]
     public IActionResult Get([FromQuery] SignInQueryViewModel query)
@@ -46,6 +46,16 @@ public class SignInController : ControllerBase
         if (query.SignInDateE.HasValue)
         {
             condition = condition.And(item => item.SignInDate >= query.SignInDateE.Value.AddDays(1));
+        }
+        if (query.isLateDay.HasValue && query.isLateDay.Value == true)
+        {
+            var currentTime = DateTime.Now.TimeOfDay;
+            var nineAM = new TimeSpan(9, 0, 0); // 9點的時間
+
+            if (currentTime > nineAM)
+            {
+                condition = condition.And(item => item.SignInDate.TimeOfDay > nineAM);
+            }
         }
 
         var SignIn = _SignInRepository.GetByCondition(condition);
@@ -91,7 +101,4 @@ public class SignInController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
-
-
-
 }

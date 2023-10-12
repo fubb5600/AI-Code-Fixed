@@ -3,35 +3,64 @@
         <v-card class="custom-outlined-card mb-10" variant="outlined">
             <v-container>
                 <v-card-item>
-                    <v-row align="center" justify="center">
-                        <v-col cols="4">
+
+                    <v-row>
+                        <v-col cols="6">
+                            <v-row>
+                                <v-col cols="6">
+                                    <div class="text-subtitle-2 font-weight-black mb-1">登綠日期(起)</div>
+                                    <v-text-field v-model="signInDateS"
+                                                  type="date"
+                                                  density="compact"
+                                                  variant="solo"
+                                                  clearable>
+                                    </v-text-field>
+                                </v-col>
+                                <v-col cols="6">
+                                    <div class="text-subtitle-2 font-weight-black mb-1">時間</div>
+                                    <v-text-field model-value="09:00:00"
+                                                  type="time"
+                                                  density="compact"
+                                                  variant="solo"></v-text-field>
+                                </v-col>
+                            </v-row>
+                        </v-col>
+                        <v-col cols="6">
+                            <v-row>
+                                <v-col cols="6">
+                                    <div class="text-subtitle-2 font-weight-black mb-1">登錄日期(迄)</div>
+                                    <v-text-field v-model="signInDateE"
+                                                  type="date"
+                                                  density="compact"
+                                                  variant="solo"
+                                                  clearable>
+                                    </v-text-field>
+                                </v-col>
+                                <v-col cols="6">
+                                    <div class="text-subtitle-2 font-weight-black mb-1">時間</div>
+                                    <v-text-field model-value="18:00:00"
+                                                  type="time"
+                                                  density="compact"
+                                                  variant="solo"></v-text-field>
+                                </v-col>
+                            </v-row>
+                        </v-col>
+                    </v-row>
+                    <v-row>
+                        <v-col cols="3">
                             <div class="text-subtitle-2 font-weight-black mb-1">員工名字</div>
                             <v-select v-model="userInfoId"
                                       :items="userItems"
                                       item-title="text"
                                       item-value="value"
                                       density="compact"
-                                      variant="solo"
-                                      clearable>
+                                      variant="solo">
                             </v-select>
                         </v-col>
-                        <v-col cols="4">
-                            <div class="text-subtitle-2 font-weight-black mb-1">登綠時間(起)</div>
-                            <v-text-field v-model="signInDateS"
-                                          type="date"
-                                          density="compact"
-                                          variant="solo"
-                                          clearable>
-                            </v-text-field>
-                        </v-col>
-                        <v-col cols="4">
-                            <div class="text-subtitle-2 font-weight-black mb-1">登綠時間(迄)</div>
-                            <v-text-field v-model="signInDateE"
-                                          type="date"
-                                          density="compact"
-                                          variant="solo"
-                                          clearable>
-                            </v-text-field>
+                        <v-col cols="3">
+                            <v-checkbox class="mt-5"
+                                        v-model="isLateDay"
+                                        label="遲到"></v-checkbox>
                         </v-col>
                     </v-row>
                 </v-card-item>
@@ -92,6 +121,7 @@
     const userItems = ref<SelectedOption[]>([]);
     const signInDateS = ref('');
     const signInDateE = ref('');
+    const isLateDay = ref(false);
     const loading = ref(false);
 
 
@@ -143,7 +173,8 @@
         const param: SignInQueryViewModel = {
             UserInfoId: userInfoId.value,
             SignInDateS: signInDateS.value,
-            SignInDateE: signInDateE.value
+            SignInDateE: signInDateE.value,
+            isLateDay:isLateDay.value
         };
 
         loading.value = true;
@@ -163,14 +194,16 @@
         loading.value = false;
     };
 
-    const isLate = (signInDate: string): boolean => signInDate > '09:00:00 00:00:00';
+    const isLate = (signInDate: string): boolean => signInDate > '09:00:00';
 
     const getLateStatusText = (singInDate: string) => {
+        singInDate = formatDateToString(singInDate,{pattern: 'HH:mm:ss'});
         return isLate(singInDate) ? '遲到' : '';
-    };
+    };;
 
     const getLateStatusColor = (singInDate: string) => {
-        return isLate(singInDate) ? 'red' : '';
+        singInDate = formatDateToString(singInDate,{pattern: 'HH:mm:ss'});
+        return isLate(singInDate) ? 'red' : 'white';
     };
 
     const calculateLateMinutes = (signInDate: string) => {
@@ -181,7 +214,7 @@
 
         const timeDifference = signDate.getTime() - lateTime.getTime();
         const diffInMinutes = Math.floor(timeDifference / (1000 * 60));
-        return diffInMinutes > 0 ? diffInMinutes + '分鐘' : 0;
+        return diffInMinutes > 0 ? diffInMinutes + '分鐘' : '';
     };
 
 
