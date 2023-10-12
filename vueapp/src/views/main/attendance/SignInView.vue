@@ -53,10 +53,16 @@
         <v-data-table :headers="signInHeaders" :items="signInData" class="elevation-1">
             <template v-slot:body="{ items }">
                 <tr v-for="item in items" :key="item.raw.Id">
-                    <td>{{}}</td>
-                    <td>{{}}</td>
-                    <td>{{}}</td>
-                    <td>{{}}</td>
+                    <td>{{item.raw.UserInfo.EnglishName}}</td>
+                    <td>{{formatDateToString(item.raw.SignInDate,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
+                    <td>
+                        <v-chip class="ma-2"
+                                :color="getLateStatusColor(item.raw.SignInDate)"
+                                label>
+                            {{getLateStatusText(item.raw.SignInDate)}}
+                        </v-chip>
+                    </td>
+                    <td>{{calculateLateMinutes(item.raw.SignInDate)}}</td>
                 </tr>
             </template>
         </v-data-table>
@@ -71,11 +77,12 @@
     import { ref, onMounted } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type MessageDialogConfig } from '@/types/vueInterface';
-    import { type UserInfo,type SignIn, type SignInQueryViewModel } from '@/types/apiInterface';
+    import { type UserInfo, type SignIn, type SignInQueryViewModel } from '@/types/apiInterface';
     import axios from 'axios';
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
-  
+    import { formatDateToString } from '@/utils/momentUtils';
+
     interface SelectedOption {
         text: string;
         value: number | null;
@@ -156,16 +163,27 @@
         loading.value = false;
     };
 
+    const isLate = (signInDate: string): boolean => signInDate > '09:00:00 00:00:00';
 
-    const openSuccessDialog = (message: string) => {
-        messageDialog.value.visible = true;
-        messageDialog.value.title = '成功';
-        messageDialog.value.message = `${message}`;
-        messageDialog.value.iconConfig = {
-            material: 'mdi-check-circle-outline',
-            color: 'success',
-        };
-    }
+    const getLateStatusText = (singInDate: string) => {
+        return isLate(singInDate) ? '遲到' : '';
+    };
+
+    const getLateStatusColor = (singInDate: string) => {
+        return isLate(singInDate) ? 'red' : '';
+    };
+
+    const calculateLateMinutes = (signInDate: string) => {
+        const signDate = new Date(signInDate);
+
+        const lateTime = new Date(signDate);
+        lateTime.setHours(9, 0, 0, 0);
+
+        const timeDifference = signDate.getTime() - lateTime.getTime();
+        const diffInMinutes = Math.floor(timeDifference / (1000 * 60));
+        return diffInMinutes > 0 ? diffInMinutes + '分鐘' : 0;
+    };
+
 
     const openErrorDialog = (message: string) => {
         messageDialog.value.visible = true;

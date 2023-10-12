@@ -2,8 +2,6 @@
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
@@ -62,7 +60,7 @@ public class SignInController : ControllerBase
     [HttpGet("GetByLoginToday")]
     public IActionResult GetByLoginToday()
     {
-        Expression<Func<SignIn, bool>> condition = item => item.SignInDate.ToString("yyyy-MM-dd") == DateTime.Today.ToString("yyyy-MM-dd");
+        Expression<Func<SignIn, bool>> condition = item => item.SignInDate.Date == DateTime.Now.Date;
 
         var SignIn = _SignInRepository.GetByCondition(condition);
 
@@ -94,5 +92,6 @@ public class SignInController : ControllerBase
         }
     }
 
-    
+
+
 }

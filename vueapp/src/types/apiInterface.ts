@@ -19,9 +19,13 @@ export interface SignInQueryViewModel {
 
 export interface SignInViewModel {
     Id: number,
-    SignInDateS: string,
-    SignInDateE: string,
+    SignInDate: string,
     UserInfoId: number
+}
+
+export interface LoginViewModel {
+    Account: string,
+    Password: string
 }
 
 // Model

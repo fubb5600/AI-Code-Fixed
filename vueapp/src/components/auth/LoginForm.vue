@@ -35,13 +35,10 @@
     import { useRouter } from 'vue-router';
     import { post, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
+    import { type LoginViewModel } from '@/types/apiInterface';
+    import { type SignInViewModel } from '@/types/apiInterface';
 
     const router = useRouter();
-   
-    interface LoginViewModel {
-        Account: string,
-        Password: string
-    }; //需跟後臺viewmodel同名
 
     const props = defineProps({
         modelValue: {
@@ -56,10 +53,11 @@
 
     const loginFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const loading = ref(false);
-    const loginForm = ref({
+    const loginForm = ref<LoginViewModel>({
         Account: '',
         Password: '',
-    } as LoginViewModel);
+    });   
+
     const errorMessage = ref('');
     const rules = ref(RULES);
 

@@ -33,14 +33,56 @@ namespace webapi.Migrations
                     b.Property<DateTime>("SignInDate")
                         .HasColumnType("datetime");
 
-                    b.Property<int?>("UserInfoId")
+                    b.Property<int>("SignInStatusTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserInfoId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("SignInStatusTypeId");
+
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("SignIn");
+                });
+
+            modelBuilder.Entity("webapi.Models.SignInStatusType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SignInStatusType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            TypeName = "已登錄"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            TypeName = "未登錄"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            TypeName = "休假中"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            TypeName = "外勤"
+                        });
                 });
 
             modelBuilder.Entity("webapi.Models.UserInfo", b =>
@@ -100,9 +142,19 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
+                    b.HasOne("webapi.Models.SignInStatusType", "SignInStatusType")
+                        .WithMany()
+                        .HasForeignKey("SignInStatusTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("webapi.Models.UserInfo", "UserInfo")
                         .WithMany("SignIn")
-                        .HasForeignKey("UserInfoId");
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SignInStatusType");
 
                     b.Navigation("UserInfo");
                 });

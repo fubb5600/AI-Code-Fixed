@@ -31,6 +31,7 @@ const handleRequest = async <T>(
                 case 'params':
                     config.params = data;
                     break;
+                default: null;
             }
         }
 

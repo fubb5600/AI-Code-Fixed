@@ -7,7 +7,7 @@ import * as directives from 'vuetify/directives'
 const Lighttheme: ThemeDefinition = {
     variables: {},
     colors: {
-        primary: "#F57C00",
+        primary: "#ff9900",
         info: "#f7f7f7",
         success: "#05b187",
         accent: "#fc4b6c",

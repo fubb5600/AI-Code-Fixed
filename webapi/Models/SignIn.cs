@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using webapi.Enums;
 
 namespace webapi.Models;
 
@@ -14,12 +15,17 @@ public class SignIn
     public DateTime SignInDate { get; set; }
 
 
-
     #region 關聯表      
-    public int? UserInfoId { get; set; }
+    public int UserInfoId { get; set; }
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual UserInfo? UserInfo { get; set; }
+    public virtual UserInfo UserInfo { get; set; }
+
+    public SignInStatusTypeEnum SignInStatusTypeId { get; set; }
+
+    [ForeignKey("SignInStatusTypeId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public virtual SignInStatusType SignInStatusType { get; set; }
     #endregion
 }

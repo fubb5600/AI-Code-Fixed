@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.ViewModels;
+using AutoMapper;
 
 namespace webapi.Controllers.auth
 {
@@ -11,10 +12,14 @@ namespace webapi.Controllers.auth
     public class LoginController : ControllerBase
     {
         private readonly IUserInfoRepository _userInfoRepository;
+        private readonly ISignInRepository _signInRepository;
+        private readonly IMapper _mapper;
 
-        public LoginController(IUserInfoRepository userInfoRepository)
+        public LoginController(IUserInfoRepository userInfoRepository, ISignInRepository signInRepository, IMapper mapper)
         {
             _userInfoRepository = userInfoRepository;
+            _signInRepository = signInRepository;
+            _mapper = mapper;
         }
 
         /// <summary>
@@ -31,7 +36,20 @@ namespace webapi.Controllers.auth
 
             if (userInfo != null)
             {
-                return Ok();
+                Expression<Func<SignIn, bool>> condition = item => item.SignInDate.Date == DateTime.Now.Date && item.UserInfoId == userInfo.Id;
+
+                var signIn = _signInRepository.GetByCondition(condition).Count();
+                if (signIn == 0)
+                {
+                    SignIn sign = new();
+                    sign.SignInDate = DateTime.Now;
+                    sign.UserInfoId = userInfo.Id;
+                    sign.SignInStatusTypeId = Enums.SignInStatusTypeEnum.已登錄;
+
+                    _signInRepository.Add(sign);
+                }
+
+                return Ok("登入成功");
             }
             else
             {
