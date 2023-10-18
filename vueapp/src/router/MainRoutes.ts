@@ -55,10 +55,10 @@ const MainRoutes = {
                 import("@/views/main/expense/InvoiceView.vue"),
         },
         {
-            name: "UserAccountView",
-            path: "/main/UserAccount",
+            name: "UserInfoView",
+            path: "/main/system/UserInfo",
             component: () =>
-                import("@/views/main/system/UserAccountView.vue"),
+                import("@/views/main/system/UserInfoView.vue"),
         },
         {
             name: "CooperationUnitView",

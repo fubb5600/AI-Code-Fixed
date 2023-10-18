@@ -82,9 +82,7 @@
                                           :readonly="loading"
                                           :items="permissionItems"
                                           density="compact"
-                                          variant="outlined"
-                                          return-object
-                                          clearable></v-select>
+                                          variant="outlined"></v-select>
                             </v-col>
                         </v-row>
                         <v-row justify="end">

@@ -79,7 +79,7 @@
         </v-card>
 
 
-        <UserDeleteDialog v-model="userDeleteDialog.visible" @result="userDialogResult" :userInfo="userDeleteDialog.Id" />
+        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <UserEditDialog v-model="userEditDialog.visible" @result="userDialogResult" :userInfo="userEditDialog.user" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
@@ -88,18 +88,18 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
-    import { get, type ApiResponse } from '@/services/api';
-    import { type UserEditDialogConfig, type UserDeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
+    import { get, del, type ApiResponse } from '@/services/api';
+    import { type UserEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { type UserInfo } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
     import axios from 'axios';
     import BaseCard from "@/components/BaseCard.vue";
     import UserEditDialog from '@/components/main/system/UserEditDialog.vue';
-    import UserDeleteDialog from '@/components/main/system/UserDeleteDialog.vue';
+    import DeleteDialog from '@/components/DeleteDialog.vue'
     import MessageDialog from '@/components/MessageDialog.vue';
 
- 
+
     const loading = ref(false);
     const userName = ref('');
     const userData = ref<UserInfo[] | null>([]);
@@ -118,9 +118,9 @@
     });
     const userEditDialog = ref<UserEditDialogConfig>({
         visible: false,
-        user:null
+        user: null
     });
-    const userDeleteDialog = ref<UserDeleteDialogConfig>({
+    const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
         Id: 0
     });
@@ -138,7 +138,7 @@
 
     const searchItem = async () => {
         const url = '/api/Main/system/UserInfo/GetByUser';
-        const param  = {UserName:userName.value};
+        const param = { UserName: userName.value };
 
         loading.value = true;
 
@@ -157,22 +157,47 @@
         loading.value = false;
     };
 
+    const deleteData = async (userInfoId: number) => {
+        const url = '/api/Main/system/UserInfo';
+        const param = { Id: userInfoId };
+
+        try {
+            const response: ApiResponse<any> = await del<any>(url, param);
+            if (response.StatusCode === 200) {
+                openSuccessDialog(`${actionMode.value}成功！`);
+                await searchItem();
+            }
+            else {
+                openErrorDialog(`${actionMode.value}失敗！`);
+            }
+        }
+        catch (error: any) {
+            openErrorDialog(error.Message);
+        }
+    };
+
     const addUser = () => {
         actionMode.value = '新增';
-        userEditDialog.value.user = { ...defaultUserData.value };
+        userEditDialog.value.user = defaultUserData.value;
         userEditDialog.value.visible = true;
     };
 
     const editUser = (user: UserInfo) => {
         actionMode.value = '更新';
-        userEditDialog.value.user = { ...user };
+        userEditDialog.value.user = user;
         userEditDialog.value.visible = true;
     };
 
     const deleteUser = (Id: number) => {
         actionMode.value = '刪除';
-        userDeleteDialog.value.Id = Id;
-        userDeleteDialog.value.visible = true;
+        deleteDialog.value.Id = Id;
+        deleteDialog.value.visible = true;
+    };
+
+    const deleteDialogResult = async (userInfoId: number) => {
+        if (userInfoId) {
+            deleteData(userInfoId);
+        }
     };
 
     const userDialogResult = async (isSuccess: boolean) => {

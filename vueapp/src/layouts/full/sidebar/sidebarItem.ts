@@ -69,7 +69,7 @@ const sidebarItem = [
             [
                 {
                     title: "員工帳號管理",
-                    to: "/main/UserAccount",
+                    to: "/main/system/UserInfo",
                 },
                 {
                     title: "合作單位管理",
