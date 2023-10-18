@@ -9,6 +9,7 @@ namespace webapi.Mappings
         public  ViewModelMapping()
         {
             CreateMap<UserInfoViewModel, UserInfo>();
+            CreateMap<TakeLeaveViewModel, TakeLeave>();
         }
     }
 }

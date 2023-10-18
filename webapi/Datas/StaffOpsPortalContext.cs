@@ -10,6 +10,9 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<UserInfo> UserInfo { get; set; } = null!;
     public virtual DbSet<SignIn> SignIn { get; set; } = null!;
     public virtual DbSet<SignInStatusType> SignInStatusType { get; set; } = null!;
+    public virtual DbSet<TakeLeave> TakeLeave { get; set; } = null!;
+    public virtual DbSet<TakeLeaveType> TakeLeaveType { get; set; } = null!;
+    public virtual DbSet<SickLeaveFile> SickLeaveFile { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,5 +26,15 @@ public class StaffOpsPortalContext : DbContext
                         TypeName = e.ToString(),
                     })
             );
+        modelBuilder
+           .Entity<TakeLeaveType>().HasData(
+               System.Enum.GetValues(typeof(TakeLeaveTypeEnum))
+                   .Cast<TakeLeaveTypeEnum>()
+                   .Select(e => new TakeLeaveType()
+                   {
+                       Id = e,
+                       TypeName = e.ToString(),
+                   })
+           );
     }
 }

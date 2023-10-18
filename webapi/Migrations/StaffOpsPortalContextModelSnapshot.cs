@@ -22,6 +22,37 @@ namespace webapi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("TakeLeaveId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TakeLeaveId")
+                        .IsUnique();
+
+                    b.ToTable("SickLeaveFile");
+                });
+
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
                     b.Property<int>("Id")
@@ -85,6 +116,140 @@ namespace webapi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("webapi.Models.TakeLeave", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("SignOfUserInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("SignStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("TakeLeaveDateE")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("TakeLeaveDateS")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("TakeLeaveTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("TotalHours")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SignOfUserInfoId");
+
+                    b.HasIndex("TakeLeaveTypeId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("TakeLeave");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeaveType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TakeLeaveType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            TypeName = "特休"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            TypeName = "婚假"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            TypeName = "喪假"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            TypeName = "病假"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            TypeName = "事假"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            TypeName = "公假"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            TypeName = "生理假"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            TypeName = "產假"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            TypeName = "產檢假"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            TypeName = "陪產檢及陪產假"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            TypeName = "安胎假"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            TypeName = "育嬰留職停薪"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            TypeName = "家庭照顧假"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            TypeName = "公傷病假"
+                        });
+                });
+
             modelBuilder.Entity("webapi.Models.UserInfo", b =>
                 {
                     b.Property<int>("Id")
@@ -140,6 +305,17 @@ namespace webapi.Migrations
                     b.ToTable("UserInfo");
                 });
 
+            modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>
+                {
+                    b.HasOne("webapi.Models.TakeLeave", "TakeLeave")
+                        .WithOne("SickLeaveFile")
+                        .HasForeignKey("webapi.Models.SickLeaveFile", "TakeLeaveId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TakeLeave");
+                });
+
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
                     b.HasOne("webapi.Models.SignInStatusType", "SignInStatusType")
@@ -157,6 +333,36 @@ namespace webapi.Migrations
                     b.Navigation("SignInStatusType");
 
                     b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeave", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "SignOfUserInfo")
+                        .WithMany()
+                        .HasForeignKey("SignOfUserInfoId");
+
+                    b.HasOne("webapi.Models.TakeLeaveType", "TakeLeaveType")
+                        .WithMany()
+                        .HasForeignKey("TakeLeaveTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SignOfUserInfo");
+
+                    b.Navigation("TakeLeaveType");
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeave", b =>
+                {
+                    b.Navigation("SickLeaveFile");
                 });
 
             modelBuilder.Entity("webapi.Models.UserInfo", b =>

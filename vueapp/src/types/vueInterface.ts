@@ -1,4 +1,4 @@
-import {type SignIn, type UserInfo } from '@/types/apiInterface';
+import {type SignIn, type TakeLeave, type TakeLeaveViewModel, type UserInfo } from '@/types/apiInterface';
 
 export interface UserEditDialogConfig {
     visible: boolean,
@@ -25,6 +25,16 @@ export interface SignInDialogResult {
     message: string,
 }
 
+export interface TakeLeaveEditDialoConfig {
+    visible: boolean,
+    leave: TakeLeave | null
+}
+
+export interface DeleteDialogConfig {
+    visible: boolean,
+    Id: number
+}
+
 export interface MessageDialogConfig {
     visible: boolean,
     title: string,
@@ -36,4 +46,6 @@ export interface IconConfig {
     material: string,
     color: string,
 }
+
+
 

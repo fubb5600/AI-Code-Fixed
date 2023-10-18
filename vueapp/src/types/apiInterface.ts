@@ -29,6 +29,26 @@ export interface LoginViewModel {
     Password: string
 }
 
+
+export interface TakeLeaveQueryViewModel {
+    DateS: string,
+    DateE: string,
+    UserInfoId: number,
+    TimePeriod: string,
+    TakeLeaveTypeId: number,
+}
+
+export interface TakeLeaveViewModel {
+    Id: number,
+    TakeLeaveDateS: string,
+    TSimeS: string,
+    TSimeE:string,
+    TakeLeaveDateE: string,
+    TEimeS: string,
+    TEimeE:string,
+    Memo: string,  
+    TakeLeaveTypeId: number,
+}
 // Model
 export interface UserInfo {
     Id: number,
@@ -48,4 +68,22 @@ export interface SignIn {
     Id: number,
     SignInDate: string,
     UserInfoId: number
+}
+
+export interface TakeLeave {
+    Id: number,
+    TakeLeaveDateS: string,
+    TakeLeaveDateE: string,
+    TotalHours: string,
+    SignStatus: boolean,
+    Memo: string,
+    CreateDate:string,
+    UserInfoId: number,
+    TakeLeaveTypeId: number,
+    SignOfUserInfoId: number
+}
+
+export interface TakeLeaveType {
+    Id: number,
+    TypeName: string,
 }
