@@ -38,7 +38,6 @@
                   item-value="value"
                   density="compact"
                   variant="solo"
-                  clearable
                   @update:modelValue="updateValue">
         </v-select>
     </v-col>

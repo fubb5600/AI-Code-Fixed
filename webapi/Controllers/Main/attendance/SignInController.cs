@@ -39,13 +39,44 @@ public class SignInController : ControllerBase
         {
             condition = condition.And(item => item.UserInfoId == query.UserInfoId);
         }
-        if (query.SignInDateS.HasValue)
+        if (query.DateS.HasValue)
         {
-            condition = condition.And(item => item.SignInDate >= query.SignInDateS.Value);
+            condition = condition.And(item => item.SignInDate >= query.DateS.Value);
         }
-        if (query.SignInDateE.HasValue)
+        if (query.DateE.HasValue)
         {
-            condition = condition.And(item => item.SignInDate >= query.SignInDateE.Value.AddDays(1));
+            condition = condition.And(item => item.SignInDate < query.DateE.Value.AddDays(1));
+        }
+        if (!string.IsNullOrEmpty(query.TimePeriod))
+        {
+            DateTime today = DateTime.Today;
+            DateTime thisWeekStart = today.AddDays(-(int)today.DayOfWeek);
+            DateTime thisWeekEnd = thisWeekStart.AddDays(7).AddSeconds(-1);
+            DateTime firstDayOfMonth = new DateTime(today.Year, today.Month, 1);
+            DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddSeconds(-1);
+            DateTime firstDayOfLastMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-1);
+            DateTime lastDayOfLastMonth = firstDayOfLastMonth.AddMonths(1).AddSeconds(-1);
+            DateTime lastWeekStart = thisWeekStart.AddDays(-7);
+            DateTime lastWeekEnd = thisWeekStart.AddSeconds(-1);
+
+            switch (query.TimePeriod)
+            {
+                case "今日":
+                    condition = condition.And(item => item.SignInDate.Date == today.Date);
+                    break;
+                case "最近一週":
+                    condition = condition.And(item => item.SignInDate >= thisWeekStart && item.SignInDate <= thisWeekEnd);
+                    break;
+                case "本月":
+                    condition = condition.And(item => item.SignInDate >= firstDayOfMonth && item.SignInDate <= lastDayOfMonth);
+                    break;
+                case "上個月":
+                    condition = condition.And(item => item.SignInDate >= firstDayOfLastMonth && item.SignInDate <= lastDayOfLastMonth);
+                    break;
+                case "上週":
+                    condition = condition.And(item => item.SignInDate >= lastWeekStart && item.SignInDate <= lastWeekEnd);
+                    break;
+            }
         }
         if (query.isLateDay.HasValue && query.isLateDay.Value == true)
         {

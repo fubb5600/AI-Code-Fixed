@@ -52,7 +52,7 @@ public class TakeLeaveController : ControllerBase
         }
         if (query.DateE.HasValue)
         {
-            condition = condition.And(item => item.TakeLeaveDateE >= query.DateE.Value.AddDays(1));
+            condition = condition.And(item => item.TakeLeaveDateE < query.DateE.Value.AddDays(1));
         }
         if (!string.IsNullOrEmpty(query.TimePeriod))
         {

@@ -11,6 +11,26 @@ import { VDataTable } from "vuetify/labs/VDataTable";
 // 打包後網址調整
 axios.defaults.baseURL = process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/';
 
+// 在這裡設定 Axios 的攔截器
+axios.interceptors.request.use(config => {
+    const jwtToken = localStorage.getItem('jwtToken');
+    if (jwtToken) {
+        config.headers.Authorization = `Bearer ${jwtToken}`;
+    }
+    return config;
+});
+
+axios.interceptors.response.use(response => {
+    return response;
+}, error => {
+    if (error.response && error.response.status === 401) {
+        // 清除 JWT Token
+        localStorage.removeItem('jwtToken');
+        router.push({ name: 'Login' });
+    }
+    return Promise.reject(error);
+});
+
 const app = createApp(App);
 
 // 使用 Vue Router
