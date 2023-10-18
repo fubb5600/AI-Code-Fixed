@@ -74,7 +74,8 @@
             const response: ApiResponse<any> = await post<any>(url, data);
             if (response.StatusCode === 200) {
                 // 登入成功，進行後續操作
-                console.log(response.Data);
+                const jwtToken = response.Data;
+                localStorage.setItem('jwtToken', jwtToken);
                 router.push({ name: 'Home' });
             }
             else {

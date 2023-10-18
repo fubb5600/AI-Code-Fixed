@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Interface.Repository;
 using webapi.Models;
-using webapi.Repository;
+using webapi.Services;
 using webapi.ViewModels;
 using webapi.Utilities;
 
@@ -14,14 +14,16 @@ namespace webapi.Controllers.Main.attendance;
 
 [ApiController]
 [Route("api/Main/attendance/[controller]")]
-public class TakeLeaveController: ControllerBase
+public class TakeLeaveController : ControllerBase
 {
+    private readonly TokenService _tokenService;
     private readonly ITakeLeaveRepository _takeLeaveReponsitory;
     private readonly ITakeLeaveTypeRepository _takeLeaveTypeRepository;
     private readonly IMapper _mapper;
 
-    public TakeLeaveController(ITakeLeaveRepository takeLeaveReponsitory, ITakeLeaveTypeRepository takeLeaveTypeRepository, IMapper mapper)
+    public TakeLeaveController(TokenService tokenService, ITakeLeaveRepository takeLeaveReponsitory, ITakeLeaveTypeRepository takeLeaveTypeRepository, IMapper mapper)
     {
+        _tokenService = tokenService;
         _takeLeaveReponsitory = takeLeaveReponsitory;
         _takeLeaveTypeRepository = takeLeaveTypeRepository;
         _mapper = mapper;
@@ -101,7 +103,7 @@ public class TakeLeaveController: ControllerBase
     public IActionResult GetTakeLeaveType()
     {
         Expression<Func<TakeLeaveType, bool>> condition = item => true;
-     
+
         var takeLeaveType = _takeLeaveTypeRepository.GetByCondition(condition);
 
         return Ok(takeLeaveType ?? Enumerable.Empty<TakeLeaveType>());
@@ -117,6 +119,7 @@ public class TakeLeaveController: ControllerBase
     {
         try
         {
+            UserDTO userDTO = _tokenService.GetUser(User);
             CaculateUtility utility = new CaculateUtility();
 
             if (request.Id == 0)
@@ -127,12 +130,13 @@ public class TakeLeaveController: ControllerBase
                     string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateE, request.TEimeS, request.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
                 double totalHours = utility.caculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
-                    request.TakeLeaveDateE.ToString("yyyy-MM-dd"),request.TEimeS, request.TEimeE);
+                    request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
 
 
                 TakeLeave takeLeave = _mapper.Map<TakeLeave>(request);
                 takeLeave.TakeLeaveDateS = tDateS;
                 takeLeave.TakeLeaveDateE = tDateE;
+                takeLeave.UserInfoId = userDTO.UserInfoId;
                 takeLeave.TotalHours = (decimal)totalHours;
                 takeLeave.SignStatus = false;
                 takeLeave.CreateDate = DateTime.Now;
@@ -158,6 +162,7 @@ public class TakeLeaveController: ControllerBase
     {
         try
         {
+            UserDTO userDTO = _tokenService.GetUser(User);
             CaculateUtility utility = new CaculateUtility();
 
             if (request.Id > 0)
@@ -170,13 +175,13 @@ public class TakeLeaveController: ControllerBase
                 }
 
                 var tDateS = DateTime.ParseExact(
-                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE),"yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
                 var tDateE = DateTime.ParseExact(
-                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateE,request.TEimeS,request.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateE, request.TEimeS, request.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
                 double totalHours = utility.caculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
                     request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
-              
+
 
                 takeLeave.TakeLeaveDateS = tDateS;
                 takeLeave.TakeLeaveDateE = tDateE;
@@ -214,5 +219,5 @@ public class TakeLeaveController: ControllerBase
         return Ok("刪除成功");
     }
 
-   
+
 }
