@@ -80,7 +80,7 @@
 
 
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
-        <UserEditDialog v-model="userEditDialog.visible" @result="userDialogResult" :userInfo="userEditDialog.user" />
+        <UserInfoEditDialog v-model="userEditDialog.visible" @result="userDialogResult" :userInfo="userEditDialog.user" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -95,7 +95,7 @@
     import { displayNameForTableType } from '@/utils/conversionUtils';
     import axios from 'axios';
     import BaseCard from "@/components/BaseCard.vue";
-    import UserEditDialog from '@/components/main/system/UserEditDialog.vue';
+    import UserInfoEditDialog from '@/components/main/system/UserInfoEditDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue'
     import MessageDialog from '@/components/MessageDialog.vue';
 

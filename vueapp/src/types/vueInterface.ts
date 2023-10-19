@@ -27,7 +27,8 @@ export interface SignInDialogResult {
 
 export interface TakeLeaveEditDialoConfig {
     visible: boolean,
-    leave: TakeLeave | null
+    add: TakeLeaveViewModel | null,
+    edit: TakeLeave | null
 }
 
 export interface DeleteDialogConfig {

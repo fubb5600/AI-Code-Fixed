@@ -72,7 +72,7 @@
 
 
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
-        <TakeLeaveEditDialog v-model="leaveEditDialog.visible" @result="leaveDialogResult" :takeLeave="leaveEditDialog.leave" />
+        <TakeLeaveEditDialog v-model="leaveEditDialog.visible" @result="leaveDialogResult" :addTakeLeave="leaveEditDialog.add" :editTakeLeave="leaveEditDialog.edit"/>
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -82,7 +82,7 @@
     import { ref, onMounted } from 'vue';
     import { get, del,type ApiResponse } from '@/services/api';
     import { type TakeLeaveEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveType } from '@/types/apiInterface';
+    import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveType, type TakeLeaveViewModel } from '@/types/apiInterface';
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import { formatDateToString } from '@/utils/momentUtils';
@@ -98,17 +98,16 @@
     const leaveType = ref(0);
     const leaveItems = ref<SelectedOption[]>([]);
     const leaveData = ref<TakeLeave[] | null>([]);
-    const defaultData = ref<TakeLeave>({
+    const defaultData = ref<TakeLeaveViewModel>({
         Id: 0,
         TakeLeaveDateS: '',
+        TSimeS: '',
+        TSimeE: '',
         TakeLeaveDateE: '',
-        TotalHours: '',
-        SignStatus: false,
+        TEimeS: '',
+        TEimeE: '',
         Memo: '',
-        CreateDate: '',
-        UserInfoId: 0,
         TakeLeaveTypeId: 0,
-        SignOfUserInfoId: 0
     });
     const leaveHeaders = ref([
         { title: '人員', key: 'UserName', align: 'start', sortable: false },
@@ -134,7 +133,8 @@
     });
     const leaveEditDialog = ref<TakeLeaveEditDialoConfig>({
         visible: false,
-        leave: null
+        add: null,
+        edit: null
     });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
@@ -213,13 +213,13 @@
 
     const addTakeLeave = () => {
         actionMode.value = '新增';
-        leaveEditDialog.value.leave = defaultData.value;
+        leaveEditDialog.value.add = Object.assign({}, defaultData.value);
         leaveEditDialog.value.visible = true;
     };
 
     const editTakeLeave = (takeLeave: TakeLeave) => {
         actionMode.value = '更新';
-        leaveEditDialog.value.leave = takeLeave;
+        leaveEditDialog.value.edit = takeLeave;
         leaveEditDialog.value.visible = true;
     };
 

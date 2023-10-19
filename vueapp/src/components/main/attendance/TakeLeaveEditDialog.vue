@@ -116,10 +116,14 @@
             type: Boolean,
             required: true,
         },
-        takeLeave: {
+        addTakeLeave: {
+            type: Object as () => TakeLeaveViewModel | null,
+            default: null,
+        },
+        editTakeLeave: {
             type: Object as () => TakeLeave | null,
             default: null,
-        }
+        },
     });
 
     const emit = defineEmits<{
@@ -153,29 +157,37 @@
         Memo: '',
         TakeLeaveTypeId: 0,
     });
-
-    watch(() => props.takeLeave, (newVal) => {
-        if (newVal !== null) {
-            if (newVal.Id > 0) {
-                formTitle.value = "編輯使用者";
-                leaveForm.value.TakeLeaveDateS = formatDateToString(newVal.TakeLeaveDateS, { pattern: 'YYYY-MM-DD' });
-                leaveForm.value.TakeLeaveDateE = formatDateToString(newVal.TakeLeaveDateE, { pattern: 'YYYY-MM-DD' });
-                leaveForm.value.TSimeS = new Date(newVal.TakeLeaveDateS).getHours().toString().padStart(2, '0');
-                leaveForm.value.TSimeE = new Date(newVal.TakeLeaveDateS).getMinutes().toString().padStart(2, '0');
-                leaveForm.value.TEimeS = new Date(newVal.TakeLeaveDateE).getHours().toString().padStart(2, '0');
-                leaveForm.value.TEimeE = new Date(newVal.TakeLeaveDateE).getMinutes().toString().padStart(2, '0');
-                leaveForm.value.Memo = newVal.Memo;
-                leaveForm.value.TakeLeaveTypeId = newVal.TakeLeaveTypeId;
-                leaveForm.value.Id = newVal.Id;
-            }
-            else {
+    const initializeFieldForm = (takeLeaveData: any) => {
+        if (takeLeaveData) {
+            if (takeLeaveData.Id === 0) {
                 formTitle.value = "新增使用者";
+                leaveForm.value = takeLeaveData;
                 leaveForm.value.TSimeS = "09";
                 leaveForm.value.TSimeE = "00";
                 leaveForm.value.TEimeS = "18";
                 leaveForm.value.TEimeE = "00";
             }
+            else if (takeLeaveData.Id > 0) {
+                formTitle.value = "編輯使用者";
+                leaveForm.value.TakeLeaveDateS = formatDateToString(takeLeaveData.TakeLeaveDateS, { pattern: 'YYYY-MM-DD' });
+                leaveForm.value.TakeLeaveDateE = formatDateToString(takeLeaveData.TakeLeaveDateE, { pattern: 'YYYY-MM-DD' });
+                leaveForm.value.TSimeS = new Date(takeLeaveData.TakeLeaveDateS).getHours().toString().padStart(2, '0');
+                leaveForm.value.TSimeE = new Date(takeLeaveData.TakeLeaveDateS).getMinutes().toString().padStart(2, '0');
+                leaveForm.value.TEimeS = new Date(takeLeaveData.TakeLeaveDateE).getHours().toString().padStart(2, '0');
+                leaveForm.value.TEimeE = new Date(takeLeaveData.TakeLeaveDateE).getMinutes().toString().padStart(2, '0');
+                leaveForm.value.Memo = takeLeaveData.Memo;
+                leaveForm.value.TakeLeaveTypeId = takeLeaveData.TakeLeaveTypeId;
+                leaveForm.value.Id = takeLeaveData.Id;
+            }
         }
+    };
+
+    watch(() => props.addTakeLeave, (newVal) => {
+        initializeFieldForm(newVal);
+    });
+
+    watch(() => props.editTakeLeave, (newVal) => {
+        initializeFieldForm(newVal);
     });
 
     watch(() => props.modelValue, (newVal) => {
@@ -213,7 +225,7 @@
     };
 
     const save = () => {
-        if (props.takeLeave?.Id === 0) {
+        if (props.addTakeLeave?.Id === 0) {
             addData();
         }
         else {
