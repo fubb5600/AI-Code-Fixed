@@ -20,37 +20,37 @@ const MainRoutes = {
         },
         {
             name: "SignInView",
-            path: "/main/SignInReport",
+            path: "/main/attendance/SignInManagement",
             component: () =>
                 import("@/views/main/attendance/SignInView.vue"),
         },
         {
             name: "TakeLeaveView",
-            path: "/main/TakeLeaveReport",
+            path: "/main/attendance/TakeLeaveManagement",
             component: () =>
                 import("@/views/main/attendance/TakeLeaveView.vue"),
         },
         {
             name: "FieldWorkView",
-            path: "/main/FieldWorkReport",
+            path: "/main/field/FieldWorkManagement",
             component: () =>
                 import("@/views/main/field/FieldWorkView.vue"),
         },
         {
             name: "StampApplyView",
-            path: "/main/StampApplyReport",
+            path: "/main/stamp/StampApplyManagement",
             component: () =>
                 import("@/views/main/stamp/StampApplyView.vue"),
         },
         {
             name: "TravelExpenseView",
-            path: "/main/TravelExpenseReport",
+            path: "/main/expense/TravelExpenseApply",
             component: () =>
                 import("@/views/main/expense/TravelExpenseView.vue"),
         },
         {
             name: "InvoiceView",
-            path: "/main/InvoiceReport",
+            path: "/main/expense/InvoiceApply",
             component: () =>
                 import("@/views/main/expense/InvoiceView.vue"),
         },

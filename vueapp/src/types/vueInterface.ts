@@ -1,4 +1,4 @@
-import {type SignIn, type TakeLeave, type TakeLeaveViewModel, type UserInfo } from '@/types/apiInterface';
+import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel,type UserInfo } from '@/types/apiInterface';
 
 export interface UserEditDialogConfig {
     visible: boolean,
@@ -33,6 +33,12 @@ export interface TakeLeaveEditDialoConfig {
 export interface DeleteDialogConfig {
     visible: boolean,
     Id: number
+}
+
+export interface FieldWorkEditDialoConfig {
+    visible: boolean,
+    addField: FieldWorkViewModel | null,
+    editField: FieldWork | null
 }
 
 export interface MessageDialogConfig {

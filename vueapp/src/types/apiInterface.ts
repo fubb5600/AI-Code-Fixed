@@ -50,6 +50,24 @@ export interface TakeLeaveViewModel {
     Memo: string,  
     TakeLeaveTypeId: number,
 }
+
+export interface FieldWorkViewModel {
+    Id: number,
+    FieldWorkDate: string,
+    TimeS: string,
+    TimeE: string,
+    Memo: string,
+    CooperationUnitId: number,
+}
+
+export interface FieldWorkQueryViewModel {
+    DateS: string,
+    DateE: string,
+    UserInfoId: number,
+    TimePeriod: string,
+    CooperationUnitId: number,
+}
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -87,4 +105,19 @@ export interface TakeLeave {
 export interface TakeLeaveType {
     Id: number,
     TypeName: string,
+}
+
+export interface CooperationUnit {
+    Id: number,
+    UnitName: string,
+}
+
+export interface FieldWork {
+    Id: number,
+    FieldWorkDateS: string,
+    FieldWorkDateE: string,
+    Memo: string,
+    EditDate: string,
+    UserInfoId: number,
+    CooperationUnitId: number,
 }

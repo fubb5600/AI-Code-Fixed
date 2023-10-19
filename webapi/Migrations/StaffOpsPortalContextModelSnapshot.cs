@@ -22,6 +22,60 @@ namespace webapi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("webapi.Models.CooperationUnit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("UnitName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CooperationUnit");
+                });
+
+            modelBuilder.Entity("webapi.Models.FieldWork", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CooperationUnitId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("EditDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("FieldWorkDateE")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("FieldWorkDateS")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CooperationUnitId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("FieldWork");
+                });
+
             modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>
                 {
                     b.Property<int>("Id")
@@ -303,6 +357,23 @@ namespace webapi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.FieldWork", b =>
+                {
+                    b.HasOne("webapi.Models.CooperationUnit", "CooperationUnit")
+                        .WithMany()
+                        .HasForeignKey("CooperationUnitId");
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CooperationUnit");
+
+                    b.Navigation("UserInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>

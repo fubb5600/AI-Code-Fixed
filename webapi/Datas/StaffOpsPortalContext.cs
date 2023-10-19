@@ -13,6 +13,8 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<TakeLeave> TakeLeave { get; set; } = null!;
     public virtual DbSet<TakeLeaveType> TakeLeaveType { get; set; } = null!;
     public virtual DbSet<SickLeaveFile> SickLeaveFile { get; set; } = null!;
+    public virtual DbSet<FieldWork> FieldWork { get; set; } = null!;
+    public virtual DbSet<CooperationUnit> CooperationUnit { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

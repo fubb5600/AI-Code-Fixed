@@ -7,6 +7,7 @@ using webapi.Datas;
 using webapi.DTOs;
 using webapi.Filters;
 using webapi.Interface.Repository;
+using webapi.Models;
 using webapi.Repository;
 using webapi.Services;
 
@@ -93,6 +94,8 @@ builder.Services.AddTransient<IUserInfoRepository, UserInfoRepository>();
 builder.Services.AddTransient<ISignInRepository, SignInRepository>();
 builder.Services.AddTransient<ITakeLeaveTypeRepository, TakeLeaveTypeRepository>();
 builder.Services.AddTransient<ITakeLeaveRepository, TakeLeaveRepository>();
+builder.Services.AddTransient<IFieldWorkRepository, FieldWorkRepository>();
+builder.Services.AddTransient<ICooperationUnitRepository, CooperationUnitRepository>();
 
 
 

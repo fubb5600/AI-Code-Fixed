@@ -18,11 +18,11 @@ const sidebarItem = [
             [
                 {
                     title: "系統登錄管理",
-                    to: "/main/SignInReport",
+                    to: "/main/attendance/SignInManagement",
                 },
                 {
                     title: "請假登錄管理",
-                    to: "/main/TakeLeaveReport",
+                    to: "/main/attendance/TakeLeaveManagement",
                 }
             ]
     },
@@ -32,8 +32,8 @@ const sidebarItem = [
         subItems:
             [
                 {
-                    title: "外勤登記簿",
-                    to: "/main/FieldWorkReport",
+                    title: "外勤登錄管理",
+                    to: "/main/field/FieldWorkManagement",
                 },
             ]
     },
@@ -42,8 +42,8 @@ const sidebarItem = [
         icon: RubberStampIcon,
         subItems: [
             {
-                title: "用印登記簿",
-                to: "/main/StampApplyReport",
+                title: "用印申請管理",
+                to: "/main/stamp/StampApplyManagement",
             }
         ],
     },
@@ -53,12 +53,12 @@ const sidebarItem = [
         subItems:
             [
                 {
-                    title: "差旅費登記簿",
-                    to: "/main/TravelExpenseReport",
+                    title: "差旅費申請",
+                    to: "/main/expense/TravelExpenseApply",
                 },
                 {
-                    title: "請款登記簿",
-                    to: "/main/InvoiceReport",
+                    title: "一般請款申請",
+                    to: "/main/expense/InvoiceApply",
                 }
             ]
     },
@@ -73,11 +73,11 @@ const sidebarItem = [
                 },
                 {
                     title: "合作單位管理",
-                    to: "/main/CooperationUnit",
+                    to: "/main/system/CooperationUnit",
                 },
                 {
                     title: "公文管理",
-                    to: "/main/Annex",
+                    to: "/main/system/Annex",
                 }
             ]
     }

@@ -10,6 +10,7 @@ namespace webapi.Mappings
         {
             CreateMap<UserInfoViewModel, UserInfo>();
             CreateMap<TakeLeaveViewModel, TakeLeave>();
+            CreateMap<FieldWorkViewModel, FieldWork>();
         }
     }
 }

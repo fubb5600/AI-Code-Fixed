@@ -1,0 +1,197 @@
+﻿using AutoMapper;
+using LinqKit;
+using Microsoft.AspNetCore.Mvc;
+using System.Globalization;
+using System.Linq.Expressions;
+using webapi.DTOs;
+using webapi.Interface.Repository;
+using webapi.Models;
+using webapi.Services;
+using webapi.ViewModels;
+
+namespace webapi.Controllers.Main.field;
+
+[ApiController]
+[Route("api/Main/field/[controller]")]
+public class FieldWorkController : ControllerBase
+{
+    private readonly TokenService _tokenService;
+    private readonly IFieldWorkRepository _fieldWorkReponsitory;
+    private readonly IMapper _mapper;
+
+    public FieldWorkController(TokenService tokenService, IFieldWorkRepository fieldWorkReponsitory, IMapper mapper)
+    {
+        _tokenService = tokenService;
+        _fieldWorkReponsitory = fieldWorkReponsitory;
+        _mapper = mapper;
+    }
+
+    /// <summary>
+    /// 取得 外勤資訊
+    /// </summary>
+    /// <param name="UserInfoId">員工</param> 
+    /// <param name="DateS">查詢時間(起)</param> 
+    /// <param name="DateE">查詢時間(迄)</param> 
+    /// <param name="TimePeriod">時間區間</param> 
+    /// <param name="CooperationUnitId">外勤單位</param> 
+    /// <returns>查詢結果</returns>
+    [HttpGet]
+    public IActionResult Get([FromQuery] FieldWorkQueryViewModel query)
+    {
+        Expression<Func<FieldWork, bool>> condition = item => true;
+
+        if (query.UserInfoId > 0)
+        {
+            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+        }
+        if (query.DateS.HasValue)
+        {
+            condition = condition.And(item => item.FieldWorkDateS >= query.DateS.Value);
+        }
+        if (query.DateE.HasValue)
+        {
+            condition = condition.And(item => item.FieldWorkDateE < query.DateE.Value.AddDays(1));
+        }
+        if (!string.IsNullOrEmpty(query.TimePeriod))
+        {
+            DateTime today = DateTime.Today;
+            DateTime thisWeekStart = today.AddDays(-(int)today.DayOfWeek);
+            DateTime thisWeekEnd = thisWeekStart.AddDays(7).AddSeconds(-1);
+            DateTime firstDayOfMonth = new DateTime(today.Year, today.Month, 1);
+            DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddSeconds(-1);
+            DateTime firstDayOfLastMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-1);
+            DateTime lastDayOfLastMonth = firstDayOfLastMonth.AddMonths(1).AddSeconds(-1);
+            DateTime lastWeekStart = thisWeekStart.AddDays(-7);
+            DateTime lastWeekEnd = thisWeekStart.AddSeconds(-1);
+
+            switch (query.TimePeriod)
+            {
+                case "今日":
+                    condition = condition.And(item => item.FieldWorkDateS.Date == today.Date);
+                    break;
+                case "最近一週":
+                    condition = condition.And(item => item.FieldWorkDateS >= thisWeekStart && item.FieldWorkDateS <= thisWeekEnd);
+                    break;
+                case "本月":
+                    condition = condition.And(item => item.FieldWorkDateS >= firstDayOfMonth && item.FieldWorkDateS <= lastDayOfMonth);
+                    break;
+                case "上個月":
+                    condition = condition.And(item => item.FieldWorkDateS >= firstDayOfLastMonth && item.FieldWorkDateS <= lastDayOfLastMonth);
+                    break;
+                case "上週":
+                    condition = condition.And(item => item.FieldWorkDateS >= lastWeekStart && item.FieldWorkDateS <= lastWeekEnd);
+                    break;
+            }
+        }
+
+        if (query.CooperationUnitId > 0)
+        {
+            condition = condition.And(item => item.CooperationUnitId == query.CooperationUnitId);
+        }
+
+        var fieldWork = _fieldWorkReponsitory.GetByCondition(condition);
+
+        return Ok(fieldWork ?? Enumerable.Empty<FieldWork>());
+    }
+
+    /// <summary>
+    /// 新增 外勤資訊
+    /// </summary>
+    /// <param name="request">外勤資訊模型</param>
+    /// <returns>新增結果</returns>
+    [HttpPost]
+    public IActionResult Post([FromBody] FieldWorkViewModel request)
+    {
+        try
+        {
+            UserDTO userDTO = _tokenService.GetUser(User);
+
+            if (request.Id == 0)
+            {               
+                var fieldWorkDateS = DateTime.ParseExact(
+                     string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeS), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
+
+                var fieldWorkDateE = DateTime.ParseExact(
+                     string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeE), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
+
+                FieldWork fieldWork = _mapper.Map<FieldWork>(request);
+                fieldWork.FieldWorkDateS = fieldWorkDateS;
+                fieldWork.FieldWorkDateE = fieldWorkDateE;
+                fieldWork.UserInfoId = userDTO.UserInfoId;
+                fieldWork.EditDate = DateTime.Now;
+                _fieldWorkReponsitory.Add(fieldWork);
+
+                return StatusCode(201, "新增成功");
+            }
+            else { return BadRequest(); }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 更新 外勤資訊
+    /// </summary>
+    /// <param name="request">外勤資訊模型</param>
+    /// <returns>更新結果</returns>
+    [HttpPut]
+    public IActionResult Put([FromBody] FieldWorkViewModel request)
+    {
+        try
+        {
+            UserDTO userDTO = _tokenService.GetUser(User);
+
+            if (request.Id > 0)
+            {
+                var fieldWork = _fieldWorkReponsitory.GetById(request.Id);
+
+                if (fieldWork == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                var fieldWorkDateS = DateTime.ParseExact(
+                     string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeS), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
+
+                var fieldWorkDateE = DateTime.ParseExact(
+                     string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeE), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
+
+                fieldWork.FieldWorkDateS = fieldWorkDateS;
+                fieldWork.FieldWorkDateE = fieldWorkDateE;                
+                fieldWork.CooperationUnitId = request.CooperationUnitId;               
+                fieldWork.Memo = request.Memo;
+                fieldWork.EditDate = DateTime.Now;
+                _fieldWorkReponsitory.Update(fieldWork);
+
+                return Ok("更新成功");
+            }
+            else { return BadRequest(); }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 刪除 外勤資訊
+    /// </summary>
+    /// <param name="Id">外勤Id</param> 
+    /// <returns>刪除結果</returns>
+    [HttpDelete]
+    public IActionResult Delete(int Id)
+    {
+        var fieldWork = _fieldWorkReponsitory.GetById(Id);
+
+        if (fieldWork == null)
+        {
+            return NotFound("沒有該筆資料");
+        }
+
+        _fieldWorkReponsitory.Delete(fieldWork);
+
+        return Ok("刪除成功");
+    }
+}
