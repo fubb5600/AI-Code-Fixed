@@ -1,3 +1,4 @@
+
 import 'vuetify/styles'
 import { createVuetify } from 'vuetify'
 import type { ThemeDefinition } from "vuetify";
@@ -11,9 +12,10 @@ const Lighttheme: ThemeDefinition = {
         info: "#f7f7f7",
         success: "#05b187",
         accent: "#22668D",
-        warning: "#fec90f",
+        warning: "#f8f9fa",
         error: "#fc4b6c",
         secondary: "#199dba",
+        customColor1: "#ededed"
     },
 };
 
@@ -27,7 +29,7 @@ const vuetify = createVuetify({
     },
     defaults: {
         VBtn: {
-            color: "secondary",
+            color: "primary",
             rounded: "md",
             flat: true,
             fontWeight: "400",

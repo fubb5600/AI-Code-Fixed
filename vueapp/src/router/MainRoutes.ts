@@ -55,6 +55,12 @@ const MainRoutes = {
                 import("@/views/main/expense/InvoiceView.vue"),
         },
         {
+            name: "AttendanceSettingView",
+            path: "/main/AttendanceSetting",
+            component: () =>
+                import("@/views/main/system/AttendanceSettingView.vue"),
+        },
+        {
             name: "UserInfoView",
             path: "/main/system/UserInfo",
             component: () =>

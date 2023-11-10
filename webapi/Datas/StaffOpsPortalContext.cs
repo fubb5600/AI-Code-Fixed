@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using webapi.Enums;
 using webapi.Models;
+using webapi.Utilities;
 
 namespace webapi.Datas;
 
@@ -15,6 +16,12 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<SickLeaveFile> SickLeaveFile { get; set; } = null!;
     public virtual DbSet<FieldWork> FieldWork { get; set; } = null!;
     public virtual DbSet<CooperationUnit> CooperationUnit { get; set; } = null!;
+    public virtual DbSet<TakeLeaveSetting> TakeLeaveSetting { get; set; } = null!;
+    public virtual DbSet<AnnualLeaveRule> AnnualLeaveRule { get; set; } = null!;
+    public virtual DbSet<TakeLeaveDaysRule> TakeLeaveDaysRule { get; set; } = null!;
+
+    
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +44,20 @@ public class StaffOpsPortalContext : DbContext
                        Id = e,
                        TypeName = e.ToString(),
                    })
+           );
+        modelBuilder
+           .Entity<AnnualLeaveRule>().HasData(
+               System.Enum.GetValues(typeof(AnnualLeaveRuleEnum))
+                  .Cast<AnnualLeaveRuleEnum>()
+                  .Select(e => new AnnualLeaveRule()
+                  {
+                      Id = e,
+                      Name = e.ToString(),
+                      Description = e.GetEnumDescription(),
+                      AnnualLeaveDays = e.GetAnnualLeaveDays(),
+                      AnnualLeaveHours = e.GetAnnualLeaveHours(),
+                      AnnualLeaveYears = e.GetAnnualLeaveYears()
+                  })
            );
     }
 }

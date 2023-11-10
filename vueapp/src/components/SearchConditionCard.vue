@@ -6,7 +6,7 @@
                       density="compact"
                       variant="solo"
                       clearable
-                      @update:modelValue="updateValue" >
+                      @update:modelValue="updateValue">
         </v-text-field>
     </v-col>
     <v-col cols="4">
@@ -44,14 +44,14 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, defineEmits } from 'vue';  
+    import { ref, onMounted, defineEmits } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
-    import { type UserInfo } from '@/types/apiInterface';    
+    import { type UserInfo } from '@/types/apiInterface';
 
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
         'result': [val: any],
-    }>();   
+    }>();
 
     interface SelectedOption {
         text: string;
@@ -63,7 +63,7 @@
     const sUser = ref(0);
     const userItems = ref<SelectedOption[]>([]);
     const sTimePeriord = ref('全部');
-    const timeItems = ref(['全部','今日', '最近一週','本月','上個月', '上週']);
+    const timeItems = ref(['全部', '今日', '最近一週', '本月', '上個月', '上週']);
     const searchCondition = ref({
         sDateS: '',
         sDateE: '',

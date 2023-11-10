@@ -26,7 +26,6 @@ namespace webapi.Models
 
         [Display(Name = "聯絡電話")]
         [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
-
         [Column(TypeName = "nvarchar(10)")]
         public string? Tel { get; set; } = string.Empty;
 
@@ -38,7 +37,7 @@ namespace webapi.Models
         [Display(Name = "密碼")]
         [MaxLength(20, ErrorMessage = "[{0}]不可超過{1}字元")]
         [Column(TypeName = "nvarchar(20)")]
-        public string Password { get; set; } = string.Empty;      
+        public string Password { get; set; } = string.Empty;
 
         [Display(Name = "到職日")]
         [Column(TypeName = "datetime")]

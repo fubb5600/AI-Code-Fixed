@@ -45,7 +45,7 @@
                     <td>{{formatDateToString(item.raw.TakeLeaveDateS,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     <td>{{formatDateToString(item.raw.TakeLeaveDateE,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     <td>{{item.raw.TotalHours}}</td>
-                    <td>{{item.raw.TakeLeaveType.TypeName}}</td>
+                    <td>{{item.raw.TakeLeaveDaysRule != null ?item.raw.TakeLeaveDaysRule.TakeLeaveType.TypeName : ''}}</td>
                     <td>{{item.raw.Memo}}</td>
                     <td>{{formatDateToString(item.raw.CreateDate,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     <td>
@@ -82,7 +82,7 @@
     import { ref, onMounted } from 'vue';
     import { get, del,type ApiResponse } from '@/services/api';
     import { type TakeLeaveEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveType, type TakeLeaveViewModel } from '@/types/apiInterface';
+    import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveDaysRule, type TakeLeaveViewModel } from '@/types/apiInterface';
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import { formatDateToString } from '@/utils/momentUtils';
@@ -143,23 +143,23 @@
     const actionMode = ref('');
 
     onMounted(async () => {
-        await getTakeLeaveType();
+        await getTakeLeaveDaysRule();
         await searchItem();
     });
 
-    const getTakeLeaveType = async () => {
-        const url = '/api/Main/attendance/TakeLeave/GetTakeLeaveType';
+    const getTakeLeaveDaysRule = async () => {
+        const url = '/api/Main/TakeLeaveDaysRule';
 
         try {
-            const response: ApiResponse<TakeLeaveType[]> = await get<TakeLeaveType[]>(url);
+            const response: ApiResponse<TakeLeaveDaysRule[]> = await get<TakeLeaveDaysRule[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.TypeName,
+                        text: item.TakeLeaveType.TypeName,
                         value: item.Id,
                     }));
-                    leaveItems.value = [{ text: '不限', value: 0 }, ...options];
+                    leaveItems.value = [{ text: '請選擇假別', value: 0 }, ...options];
                 }
             } else {
                 console.log(response.Message);
@@ -170,7 +170,7 @@
     };
 
     const searchItem = async () => {
-        const url = '/api/Main/attendance/TakeLeave';
+        const url = '/api/Main/TakeLeave';
         const param: TakeLeaveQueryViewModel = {
             DateS: searchCondition.value.sDateS,
             DateE: searchCondition.value.sDateE,

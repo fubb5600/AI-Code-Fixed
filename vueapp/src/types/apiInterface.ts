@@ -68,6 +68,31 @@ export interface FieldWorkQueryViewModel {
     CooperationUnitId: number,
 }
 
+export interface TakeLeaveSettingViewModel {
+    Id: number,
+    Year: number,
+    CalculateSign: string | null,
+    TakeLeaveHourSet: string | null,
+    RestDateS: string,
+    RestDateE: string,
+    Memo: string | null,
+    UserInfoId: number,
+    AnnualLeaveRuleId: number | null,
+    LeaveSetterId: number,
+    TakeLeaveDaysRuleId: number
+}
+
+export interface TakeLeaveDaysRuleViewModel {
+    Id: number,
+    Days: number,
+    Hours: number,
+    Description: string,
+    SalaryStandard: string,
+    AdvanceLeave: string,
+    Memo: string,
+    TakeLeaveTypeId: number
+}
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -120,4 +145,41 @@ export interface FieldWork {
     EditDate: string,
     UserInfoId: number,
     CooperationUnitId: number,
+}
+
+export interface TakeLeaveSetting {
+    Id: number,
+    Year: number,
+    CalculateSign: string,
+    TakeLeaveHourSet: string,
+    RestDateS: string,
+    RestDateE: string,
+    Memo: string,
+    EditDate: string,
+    UserInfoId: number,
+    TakeLeaveTypeId: number,
+    AnnualLeaveRuleId: number,
+    LeaveSetterId: number,
+    TakeLeaveDaysRuleId: number
+}
+
+export interface AnnualLeaveRule {
+    Id: number,
+    Name: string,
+    Description: string,
+    AnnualLeaveDays: number,
+    AnnualLeaveHours: number
+}
+
+export interface TakeLeaveDaysRule {
+    Id: number,
+    Days: number,
+    Hours: number,
+    Description: string,
+    SalaryStandard: string,
+    AdvanceLeave: string,
+    EditDate: string,
+    Memo: string,
+    TakeLeaveTypeId: number,
+    TakeLeaveType: TakeLeaveType
 }

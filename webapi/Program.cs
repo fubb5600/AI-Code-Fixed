@@ -10,6 +10,7 @@ using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Repository;
 using webapi.Services;
+using webapi.Utilities;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -86,8 +87,9 @@ builder.Services.AddSwaggerGen(c =>
 // JWT驗證服務
 builder.Services.AddScoped<TokenService>();
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// 工具
+builder.Services.AddScoped<CaculateUtility>();
+
 
 //StaffOpsPortal
 builder.Services.AddTransient<IUserInfoRepository, UserInfoRepository>();
@@ -96,7 +98,9 @@ builder.Services.AddTransient<ITakeLeaveTypeRepository, TakeLeaveTypeRepository>
 builder.Services.AddTransient<ITakeLeaveRepository, TakeLeaveRepository>();
 builder.Services.AddTransient<IFieldWorkRepository, FieldWorkRepository>();
 builder.Services.AddTransient<ICooperationUnitRepository, CooperationUnitRepository>();
-
+builder.Services.AddTransient<ITakeLeaveSettingRepository, TakeLeaveSettingRepository>();
+builder.Services.AddTransient<IAnnualLeaveRuleRepository, AnnualLeaveRuleRepository>();
+builder.Services.AddTransient<ITakeLeaveDaysRuleRepository, TakeLeaveDaysRuleRepository>();
 
 
 //資料庫連線  

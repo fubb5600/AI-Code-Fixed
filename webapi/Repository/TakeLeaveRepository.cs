@@ -25,7 +25,8 @@ public class TakeLeaveRepository: ITakeLeaveRepository
     {
         return _context.TakeLeave
             .Include(user => user.UserInfo)
-            .Include(type => type.TakeLeaveType)
+            .Include(rule => rule.TakeLeaveDaysRule)
+            .ThenInclude(type => type.TakeLeaveType)
             .Where(condition).ToList();
     }
 

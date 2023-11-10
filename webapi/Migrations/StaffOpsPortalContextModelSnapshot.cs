@@ -22,6 +22,280 @@ namespace webapi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("webapi.Models.AnnualLeaveRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnnualLeaveDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnnualLeaveHours")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnnualLeaveYears")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AnnualLeaveRule");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AnnualLeaveDays = 0,
+                            AnnualLeaveHours = 0,
+                            AnnualLeaveYears = -1,
+                            Description = "未滿6個月",
+                            Name = "LessSixMonths"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AnnualLeaveDays = 3,
+                            AnnualLeaveHours = 24,
+                            AnnualLeaveYears = 0,
+                            Description = "6個月至未滿1年",
+                            Name = "LessOneYear"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            AnnualLeaveDays = 7,
+                            AnnualLeaveHours = 56,
+                            AnnualLeaveYears = 1,
+                            Description = "滿第1年",
+                            Name = "OneYear"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AnnualLeaveDays = 10,
+                            AnnualLeaveHours = 80,
+                            AnnualLeaveYears = 2,
+                            Description = "滿第2年",
+                            Name = "TwoYear"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AnnualLeaveDays = 14,
+                            AnnualLeaveHours = 112,
+                            AnnualLeaveYears = 3,
+                            Description = "滿第3年",
+                            Name = "ThreeYear"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            AnnualLeaveDays = 14,
+                            AnnualLeaveHours = 112,
+                            AnnualLeaveYears = 4,
+                            Description = "滿第4年",
+                            Name = "FourYear"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            AnnualLeaveDays = 15,
+                            AnnualLeaveHours = 120,
+                            AnnualLeaveYears = 5,
+                            Description = "滿第5年",
+                            Name = "FiveYear"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            AnnualLeaveDays = 15,
+                            AnnualLeaveHours = 120,
+                            AnnualLeaveYears = 6,
+                            Description = "滿第6年",
+                            Name = "SixYear"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            AnnualLeaveDays = 15,
+                            AnnualLeaveHours = 120,
+                            AnnualLeaveYears = 7,
+                            Description = "滿第7年",
+                            Name = "SevenYear"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            AnnualLeaveDays = 15,
+                            AnnualLeaveHours = 120,
+                            AnnualLeaveYears = 8,
+                            Description = "滿第8年",
+                            Name = "EightYear"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            AnnualLeaveDays = 15,
+                            AnnualLeaveHours = 120,
+                            AnnualLeaveYears = 9,
+                            Description = "滿第9年",
+                            Name = "NineYear"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            AnnualLeaveDays = 16,
+                            AnnualLeaveHours = 128,
+                            AnnualLeaveYears = 10,
+                            Description = "滿第10年",
+                            Name = "TenYear"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            AnnualLeaveDays = 17,
+                            AnnualLeaveHours = 136,
+                            AnnualLeaveYears = 11,
+                            Description = "滿第11年",
+                            Name = "ElevenYear"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            AnnualLeaveDays = 18,
+                            AnnualLeaveHours = 144,
+                            AnnualLeaveYears = 12,
+                            Description = "滿第12年",
+                            Name = "TwelveYear"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            AnnualLeaveDays = 19,
+                            AnnualLeaveHours = 152,
+                            AnnualLeaveYears = 13,
+                            Description = "滿第13年",
+                            Name = "ThirteenYear"
+                        },
+                        new
+                        {
+                            Id = 16,
+                            AnnualLeaveDays = 20,
+                            AnnualLeaveHours = 160,
+                            AnnualLeaveYears = 14,
+                            Description = "滿第14年",
+                            Name = "FourteenYear"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            AnnualLeaveDays = 21,
+                            AnnualLeaveHours = 168,
+                            AnnualLeaveYears = 15,
+                            Description = "滿第15年",
+                            Name = "FifteenYear"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            AnnualLeaveDays = 22,
+                            AnnualLeaveHours = 176,
+                            AnnualLeaveYears = 16,
+                            Description = "滿第16年",
+                            Name = "SixteenYear"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            AnnualLeaveDays = 23,
+                            AnnualLeaveHours = 184,
+                            AnnualLeaveYears = 17,
+                            Description = "滿第17年",
+                            Name = "SeventeenYear"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            AnnualLeaveDays = 24,
+                            AnnualLeaveHours = 192,
+                            AnnualLeaveYears = 18,
+                            Description = "滿第18年",
+                            Name = "EighteenYear"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            AnnualLeaveDays = 25,
+                            AnnualLeaveHours = 200,
+                            AnnualLeaveYears = 19,
+                            Description = "滿第19年",
+                            Name = "NineteenYear"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            AnnualLeaveDays = 26,
+                            AnnualLeaveHours = 208,
+                            AnnualLeaveYears = 20,
+                            Description = "滿第20年",
+                            Name = "TwentyYear"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            AnnualLeaveDays = 27,
+                            AnnualLeaveHours = 216,
+                            AnnualLeaveYears = 21,
+                            Description = "滿第21年",
+                            Name = "TwentyOneYear"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            AnnualLeaveDays = 28,
+                            AnnualLeaveHours = 224,
+                            AnnualLeaveYears = 22,
+                            Description = "滿第22年",
+                            Name = "TwentyTwoYear"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            AnnualLeaveDays = 29,
+                            AnnualLeaveHours = 232,
+                            AnnualLeaveYears = 23,
+                            Description = "滿第23年",
+                            Name = "TwentyThreeYear"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            AnnualLeaveDays = 30,
+                            AnnualLeaveHours = 240,
+                            AnnualLeaveYears = 24,
+                            Description = "滿第24年",
+                            Name = "TwentyFourYear"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            AnnualLeaveDays = 30,
+                            AnnualLeaveHours = 240,
+                            AnnualLeaveYears = 25,
+                            Description = "滿第25年",
+                            Name = "TwentyFiveYear"
+                        });
+                });
+
             modelBuilder.Entity("webapi.Models.CooperationUnit", b =>
                 {
                     b.Property<int>("Id")
@@ -197,11 +471,11 @@ namespace webapi.Migrations
                     b.Property<DateTime>("TakeLeaveDateS")
                         .HasColumnType("datetime");
 
-                    b.Property<int>("TakeLeaveTypeId")
+                    b.Property<int?>("TakeLeaveDaysRuleId")
                         .HasColumnType("int");
 
-                    b.Property<decimal>("TotalHours")
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<float>("TotalHours")
+                        .HasColumnType("real");
 
                     b.Property<int>("UserInfoId")
                         .HasColumnType("int");
@@ -210,11 +484,110 @@ namespace webapi.Migrations
 
                     b.HasIndex("SignOfUserInfoId");
 
-                    b.HasIndex("TakeLeaveTypeId");
+                    b.HasIndex("TakeLeaveDaysRuleId");
 
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("TakeLeave");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeaveDaysRule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdvanceLeave")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<int?>("Days")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("EditDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("Hours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("SalaryStandard")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("TakeLeaveTypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TakeLeaveTypeId");
+
+                    b.ToTable("TakeLeaveDaysRule");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeaveSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AnnualLeaveRuleId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CalculateSign")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("EditDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("LeaveSetterId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("RestDateE")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("RestDateS")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("TakeLeaveDaysRuleId")
+                        .HasColumnType("int");
+
+                    b.Property<float?>("TakeLeaveHourSet")
+                        .HasColumnType("real");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnnualLeaveRuleId");
+
+                    b.HasIndex("LeaveSetterId");
+
+                    b.HasIndex("TakeLeaveDaysRuleId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("TakeLeaveSetting");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeaveType", b =>
@@ -412,11 +785,9 @@ namespace webapi.Migrations
                         .WithMany()
                         .HasForeignKey("SignOfUserInfoId");
 
-                    b.HasOne("webapi.Models.TakeLeaveType", "TakeLeaveType")
+                    b.HasOne("webapi.Models.TakeLeaveDaysRule", "TakeLeaveDaysRule")
                         .WithMany()
-                        .HasForeignKey("TakeLeaveTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("TakeLeaveDaysRuleId");
 
                     b.HasOne("webapi.Models.UserInfo", "UserInfo")
                         .WithMany()
@@ -426,7 +797,47 @@ namespace webapi.Migrations
 
                     b.Navigation("SignOfUserInfo");
 
+                    b.Navigation("TakeLeaveDaysRule");
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeaveDaysRule", b =>
+                {
+                    b.HasOne("webapi.Models.TakeLeaveType", "TakeLeaveType")
+                        .WithMany()
+                        .HasForeignKey("TakeLeaveTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.Navigation("TakeLeaveType");
+                });
+
+            modelBuilder.Entity("webapi.Models.TakeLeaveSetting", b =>
+                {
+                    b.HasOne("webapi.Models.AnnualLeaveRule", "AnnualLeaveRule")
+                        .WithMany()
+                        .HasForeignKey("AnnualLeaveRuleId");
+
+                    b.HasOne("webapi.Models.UserInfo", "LeaveSetter")
+                        .WithMany()
+                        .HasForeignKey("LeaveSetterId");
+
+                    b.HasOne("webapi.Models.TakeLeaveDaysRule", "TakeLeaveDaysRule")
+                        .WithMany()
+                        .HasForeignKey("TakeLeaveDaysRuleId");
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AnnualLeaveRule");
+
+                    b.Navigation("LeaveSetter");
+
+                    b.Navigation("TakeLeaveDaysRule");
 
                     b.Navigation("UserInfo");
                 });

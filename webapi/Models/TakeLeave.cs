@@ -19,7 +19,7 @@ public class TakeLeave
     public DateTime TakeLeaveDateE { get; set; }
 
     [Display(Name = "合計時數(小時)")]
-    public decimal TotalHours { get; set; }
+    public float TotalHours { get; set; }
 
     [Display(Name = "簽核狀態")]
     public bool SignStatus { get; set; }
@@ -43,11 +43,11 @@ public class TakeLeave
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual UserInfo UserInfo { get; set; }
 
-    public TakeLeaveTypeEnum TakeLeaveTypeId { get; set; }
+    public int? TakeLeaveDaysRuleId { get; set; }
 
-    [ForeignKey("TakeLeaveTypeId")]
+    [ForeignKey("TakeLeaveDaysRuleId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual TakeLeaveType TakeLeaveType { get; set; }
+    public virtual TakeLeaveDaysRule? TakeLeaveDaysRule { get; set; } // 假別
 
     public int? SignOfUserInfoId { get; set; }
 

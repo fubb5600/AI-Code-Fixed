@@ -11,6 +11,10 @@ namespace webapi.Mappings
             CreateMap<UserInfoViewModel, UserInfo>();
             CreateMap<TakeLeaveViewModel, TakeLeave>();
             CreateMap<FieldWorkViewModel, FieldWork>();
+            CreateMap<TakeLeaveSettingViewModel, TakeLeaveSetting>();
+            CreateMap<TakeLeaveDaysRuleViewModel, TakeLeaveDaysRule>();
+            CreateMap<TakeLeaveDaysRule, TakeLeaveDaysRuleViewModel>();
         }
+    
     }
 }

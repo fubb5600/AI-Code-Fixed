@@ -94,8 +94,8 @@
                             </v-row>
                         </v-row>
                         <v-row justify="end">
-                            <v-btn class="me-3" variant="flat" :loading="loading" @click="save">儲存</v-btn>
-                            <v-btn class="me-3" variant="outlined" @click="closeDialog">關閉</v-btn>
+                            <v-btn color="secondary" class="me-3" variant="flat" :loading="loading" @click="save">儲存</v-btn>
+                            <v-btn color="secondary" class="me-3" variant="outlined" @click="closeDialog">關閉</v-btn>
                         </v-row>
                     </v-container>
                 </v-form>
@@ -108,7 +108,7 @@
     import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type TakeLeaveViewModel, type TakeLeaveType, type TakeLeave } from '@/types/apiInterface';
+    import { type TakeLeaveViewModel, type TakeLeaveDaysRule, type TakeLeave } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
     const props = defineProps({
@@ -176,7 +176,7 @@
                 leaveForm.value.TEimeS = new Date(takeLeaveData.TakeLeaveDateE).getHours().toString().padStart(2, '0');
                 leaveForm.value.TEimeE = new Date(takeLeaveData.TakeLeaveDateE).getMinutes().toString().padStart(2, '0');
                 leaveForm.value.Memo = takeLeaveData.Memo;
-                leaveForm.value.TakeLeaveTypeId = takeLeaveData.TakeLeaveTypeId;
+                leaveForm.value.TakeLeaveTypeId = takeLeaveData.TakeLeaveDaysRuleId ?? '請選擇假別';
                 leaveForm.value.Id = takeLeaveData.Id;
             }
         }
@@ -198,20 +198,20 @@
         emit('update:modelValue', !dialogVisible.value);
     };
 
-    onMounted(() => {
-        getTakeLeaveType();
+    onMounted(async () => {
+        await getTakeLeaveDaysRule();
     });
 
-    const getTakeLeaveType = async () => {
-        const url = '/api/Main/attendance/TakeLeave/GetTakeLeaveType';
+    const getTakeLeaveDaysRule = async () => {
+        const url = '/api/Main/TakeLeaveDaysRule';
 
         try {
-            const response: ApiResponse<TakeLeaveType[]> = await get<TakeLeaveType[]>(url);
+            const response: ApiResponse<TakeLeaveDaysRule[]> = await get<TakeLeaveDaysRule[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.TypeName,
+                        text: item.TakeLeaveType.TypeName,
                         value: item.Id,
                     }));
                     leaveItems.value = [{ text: '請選擇假別', value: 0 }, ...options];
@@ -239,7 +239,7 @@
 
         loading.value = true;
 
-        const url = '/api/Main/attendance/TakeLeave';
+        const url = '/api/Main/TakeLeave';
         const data = leaveForm.value;
 
         try {
@@ -265,7 +265,7 @@
 
         loading.value = true;
 
-        const url = '/api/Main/attendance/TakeLeave';
+        const url = '/api/Main/TakeLeave';
         const data = leaveForm.value;
 
         try {

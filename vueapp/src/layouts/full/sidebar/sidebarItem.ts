@@ -1,7 +1,7 @@
 import {
     ClockEditIcon,
     HomeIcon,
-    StretchingIcon, PremiumRightsIcon, RubberStampIcon, FileAnalyticsIcon
+    StretchingIcon, PremiumRightsIcon, RubberStampIcon,  SettingsIcon
 } from 'vue-tabler-icons';
 
 
@@ -64,9 +64,13 @@ const sidebarItem = [
     },
     {
         header: '系統後台管理',
-        icon: FileAnalyticsIcon,
+        icon: SettingsIcon,
         subItems:
             [
+                {
+                    title: "考勤設定",
+                    to: "/main/AttendanceSetting",
+                },
                 {
                     title: "員工帳號管理",
                     to: "/main/system/UserInfo",
