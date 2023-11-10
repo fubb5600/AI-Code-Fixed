@@ -20,7 +20,7 @@
                             <th class="font-weight-medium text-subtitle-1">登錄時間</th>
                         </tr>
                     </thead>
-                    <tbody >
+                    <tbody>
                         <tr v-for="item in signInData"
                             :key="item.EnglishName">
                             <td><h3 class="font-weight-medium">{{item.UserInfo.EnglishName}}</h3></td>
@@ -70,7 +70,7 @@
 
 
     const searchItem = async () => {
-        const url = '/api/Main/attendance/SignIn/GetByLoginToday';
+        const url = '/api/Main/SignIn/GetByLoginToday';
 
         try {
             const response: ApiResponse<SignIn[]> = await get<SignIn[]>(url);

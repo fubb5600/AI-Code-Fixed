@@ -1,5 +1,5 @@
 <template>
-    InvoiceView
+    InvoiceApplyView
 </template>
 
 

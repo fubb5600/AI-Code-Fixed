@@ -7,10 +7,10 @@ using webapi.Models;
 using webapi.ViewModels;
 
 
-namespace webapi.Controllers.Main.attendance;
+namespace webapi.Controllers.Main;
 
 [ApiController]
-[Route("api/Main/attendance/[controller]")]
+[Route("api/Main/[controller]")]
 public class SignInController : ControllerBase
 {
     private readonly ISignInRepository _SignInRepository;

@@ -1,5 +1,5 @@
 <template>
-    <BaseCard heading="系統登錄管理">
+    <BaseCard heading="打卡紀錄">
         <v-card class="custom-outlined-card mb-10" variant="outlined">
             <v-container>
                 <v-card-item>
@@ -73,27 +73,27 @@
     const signInHeaders = ref([
         { title: '人員', align: 'start', key: 'UserName', sortable: false },
         { title: '登錄時間', key: 'SignInDate' }
-    ]);    
+    ]);
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
         title: '',
         message: '',
         iconConfig: null,
     });
-    
+
 
     onMounted(async () => {
         await searchItem();
     });
 
     const searchItem = async () => {
-        const url = '/api/Main/attendance/SignIn';
+        const url = '/api/Main/SignIn';
         const param: SignInQueryViewModel = {
             DateS: searchCondition.value.sDateS,
             DateE: searchCondition.value.sDateE,
             UserInfoId: searchCondition.value.sUser,
             TimePeriod: searchCondition.value.sTimePeriord,
-            isLateDay:isLateDay.value
+            isLateDay: isLateDay.value
         };
 
         loading.value = true;

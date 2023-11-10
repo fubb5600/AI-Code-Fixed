@@ -19,32 +19,50 @@ const MainRoutes = {
                 import("@/views/main/home/Dashboard.vue"),
         },
         {
+            name: "CompanyOrganizationView",
+            path: "/main/CompanyOrganization",
+            component: () =>
+                import("@/views/main/basic/CompanyOrganizationView.vue"),
+        },
+        {
+            name: "UserInfoView",
+            path: "/main/UserInfo",
+            component: () =>
+                import("@/views/main/basic/UserInfoView.vue"),
+        },
+        {
             name: "SignInView",
-            path: "/main/attendance/SignInManagement",
+            path: "/main/SignIn",
             component: () =>
                 import("@/views/main/attendance/SignInView.vue"),
         },
         {
             name: "TakeLeaveView",
-            path: "/main/attendance/TakeLeaveManagement",
+            path: "/main/TakeLeave",
             component: () =>
                 import("@/views/main/attendance/TakeLeaveView.vue"),
         },
         {
+            name: "AnnualLeaveView",
+            path: "/main/AnnualLeave",
+            component: () =>
+                import("@/views/main/attendance/AnnualLeaveView.vue"),
+        },
+        {
             name: "FieldWorkView",
-            path: "/main/field/FieldWorkManagement",
+            path: "/main/FieldWork",
             component: () =>
                 import("@/views/main/field/FieldWorkView.vue"),
         },
         {
             name: "StampApplyView",
-            path: "/main/stamp/StampApplyManagement",
+            path: "/main/StampApply",
             component: () =>
                 import("@/views/main/stamp/StampApplyView.vue"),
         },
         {
             name: "TravelExpenseView",
-            path: "/main/expense/TravelExpenseApply",
+            path: "/main/TravelExpenseApply",
             component: () =>
                 import("@/views/main/expense/TravelExpenseView.vue"),
         },
@@ -61,10 +79,10 @@ const MainRoutes = {
                 import("@/views/main/system/AttendanceSettingView.vue"),
         },
         {
-            name: "UserInfoView",
-            path: "/main/system/UserInfo",
+            name: "PermissionSettingView",
+            path: "/main/PermissionSetting",
             component: () =>
-                import("@/views/main/system/UserInfoView.vue"),
+                import("@/views/main/system/PermissionSettingView.vue"),
         },
         {
             name: "CooperationUnitView",
@@ -77,7 +95,7 @@ const MainRoutes = {
             path: "/main/Annex",
             component: () =>
                 import("@/views/main/system/AnnexView.vue"),
-        },
+        }
     ]
 };
 

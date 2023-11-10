@@ -1,8 +1,9 @@
-import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel,type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule } from '@/types/apiInterface';
+import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel,type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel } from '@/types/apiInterface';
 
 export interface UserEditDialogConfig {
     visible: boolean,
-    user: UserInfo | null
+    add: UserInfoViewModel | null,
+    edit: UserInfo | null
 }
 
 export interface UserDialogResult {

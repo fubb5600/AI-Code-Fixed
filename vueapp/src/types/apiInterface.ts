@@ -8,7 +8,10 @@ export interface UserInfoViewModel {
     Password: string,
     Permissions: string,
     OnBoardDate: string,
-    Status: boolean
+    Status: boolean,
+    Title: string,
+    Group: string,
+    Seniority: string,
 }
 
 export interface SignInQueryViewModel {
@@ -105,7 +108,7 @@ export interface UserInfo {
     Permissions: string,
     OnBoardDate: string,
     Status: boolean,
-    EditDate: string
+    EditDate: string,
 }
 
 export interface SignIn {

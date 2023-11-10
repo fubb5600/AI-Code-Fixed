@@ -3,16 +3,16 @@ using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
 
-namespace webapi.Controllers.Main.system;
+namespace webapi.Controllers.Main;
 
 
 [ApiController]
-[Route("api/Main/system/[controller]")]
+[Route("api/Main/[controller]")]
 public class CooperationUnitController : ControllerBase
 {
     private readonly ICooperationUnitRepository _cooperationUnitRepository;
 
-    public  CooperationUnitController(ICooperationUnitRepository cooperationUnitRepository)
+    public CooperationUnitController(ICooperationUnitRepository cooperationUnitRepository)
     {
         _cooperationUnitRepository = cooperationUnitRepository;
     }

@@ -9,10 +9,10 @@ using webapi.Models;
 using webapi.Services;
 using webapi.ViewModels;
 
-namespace webapi.Controllers.Main.field;
+namespace webapi.Controllers.Main;
 
 [ApiController]
-[Route("api/Main/field/[controller]")]
+[Route("api/Main/[controller]")]
 public class FieldWorkController : ControllerBase
 {
     private readonly TokenService _tokenService;
@@ -107,7 +107,7 @@ public class FieldWorkController : ControllerBase
             UserDTO userDTO = _tokenService.GetUser(User);
 
             if (request.Id == 0)
-            {               
+            {
                 var fieldWorkDateS = DateTime.ParseExact(
                      string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeS), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
 
@@ -159,8 +159,8 @@ public class FieldWorkController : ControllerBase
                      string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeE), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
 
                 fieldWork.FieldWorkDateS = fieldWorkDateS;
-                fieldWork.FieldWorkDateE = fieldWorkDateE;                
-                fieldWork.CooperationUnitId = request.CooperationUnitId;               
+                fieldWork.FieldWorkDateE = fieldWorkDateE;
+                fieldWork.CooperationUnitId = request.CooperationUnitId;
                 fieldWork.Memo = request.Memo;
                 fieldWork.EditDate = DateTime.Now;
                 _fieldWorkReponsitory.Update(fieldWork);

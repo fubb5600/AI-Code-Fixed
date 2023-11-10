@@ -25,7 +25,6 @@
                                               :rules="rules.required"
                                               :readonly="loading"
                                               :items="tItemS"
-                                              
                                               suffix="時"
                                               density="compact"
                                               variant="outlined"></v-select>
@@ -36,7 +35,6 @@
                                               :readonly="loading"
                                               :items="tItemE"
                                               suffix="時"
-                                              
                                               density="compact"
                                               variant="outlined"></v-select>
                                 </v-col>
@@ -45,13 +43,13 @@
                                 <v-col cols="12">
                                     <div class="text-subtitle-1 text-medium-emphasis">外勤地點</div>
                                     <v-autocomplete v-model="fieldForm.CooperationUnitId"
-                                              :rules="rules.required"
-                                              :readonly="loading"
-                                              :items="unitItems"
-                                              item-title="text"
-                                              item-value="value"
-                                              density="compact"
-                                              variant="outlined"></v-autocomplete>
+                                                    :rules="rules.required"
+                                                    :readonly="loading"
+                                                    :items="unitItems"
+                                                    item-title="text"
+                                                    item-value="value"
+                                                    density="compact"
+                                                    variant="outlined"></v-autocomplete>
                                 </v-col>
                                 <v-col cols="12">
                                     <div class="text-subtitle-1 text-medium-emphasis">勤務說明</div>
@@ -144,7 +142,7 @@
             }
         }
     };
-    
+
     watch(() => props.addFieldWork, (newVal) => {
         initializeFieldForm(newVal);
     });
@@ -166,7 +164,7 @@
     });
 
     const getCooperationUnit = async () => {
-        const url = '/api/Main/system/CooperationUnit';
+        const url = '/api/Main/CooperationUnit';
 
         try {
             const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url);
@@ -202,7 +200,7 @@
 
         loading.value = true;
 
-        const url = '/api/Main/field/FieldWork';
+        const url = '/api/Main/FieldWork';
         const data = fieldForm.value;
 
         try {
@@ -228,7 +226,7 @@
 
         loading.value = true;
 
-        const url = '/api/Main/field/FieldWork';
+        const url = '/api/Main/FieldWork';
         const data = fieldForm.value;
 
         try {

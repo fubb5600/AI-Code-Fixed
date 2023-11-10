@@ -89,7 +89,7 @@
                 </v-form>
             </v-card-text>
             <v-card-actions class="justify-end bg-warning px-6 py-5">
-                <v-btn color="secondary" variant="flat" @click="save" :loading="loading">儲存</v-btn>
+                <v-btn color="secondary" variant="flat"  :loading="loading" @click="save">儲存</v-btn>
                 <v-btn color="secondary" variant="outlined" @click="closeDialog">關閉</v-btn>
             </v-card-actions>
         </v-card>

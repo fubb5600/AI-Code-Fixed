@@ -1,7 +1,6 @@
 import {
-    ClockEditIcon,
-    HomeIcon,
-    StretchingIcon, PremiumRightsIcon, RubberStampIcon,  SettingsIcon
+    HomeIcon, StretchingIcon, RubberStampIcon,  SettingsIcon, ClipboardTextIcon,
+    MoneybagIcon, MapPinFilledIcon 
 } from 'vue-tabler-icons';
 
 
@@ -12,17 +11,36 @@ const sidebarItem = [
         to: "/main/home",
     },
     {
-        header: '考勤人員管理',
-        icon: ClockEditIcon,
+        header: '基本資料管理',
+        icon: ClipboardTextIcon,
         subItems:
             [
                 {
-                    title: "系統登錄管理",
-                    to: "/main/attendance/SignInManagement",
+                    title: "組織架構",
+                    to: "/main/CompanyOrganization",
                 },
                 {
-                    title: "請假登錄管理",
-                    to: "/main/attendance/TakeLeaveManagement",
+                    title: "員工帳號",
+                    to: "/main/UserInfo",
+                }
+            ]
+    },
+    {
+        header: '考勤資料管理',
+        icon: MapPinFilledIcon,
+        subItems:
+            [
+                {
+                    title: "打卡紀錄",
+                    to: "/main/SignIn",
+                },
+                {
+                    title: "請假紀錄",
+                    to: "/main/TakeLeave",
+                },
+                {
+                    title: "員工特休查詢",
+                    to: "/main/AnnualLeave",
                 }
             ]
     },
@@ -32,8 +50,8 @@ const sidebarItem = [
         subItems:
             [
                 {
-                    title: "外勤登錄管理",
-                    to: "/main/field/FieldWorkManagement",
+                    title: "外勤紀錄",
+                    to: "/main/FieldWork",
                 },
             ]
     },
@@ -42,23 +60,23 @@ const sidebarItem = [
         icon: RubberStampIcon,
         subItems: [
             {
-                title: "用印申請管理",
-                to: "/main/stamp/StampApplyManagement",
+                title: "用印紀錄",
+                to: "/main/StampApply",
             }
         ],
     },
     {
         header: '費用請款管理',
-        icon: PremiumRightsIcon,
+        icon: MoneybagIcon,
         subItems:
             [
                 {
                     title: "差旅費申請",
-                    to: "/main/expense/TravelExpenseApply",
+                    to: "/main/TravelExpenseApply",
                 },
                 {
                     title: "一般請款申請",
-                    to: "/main/expense/InvoiceApply",
+                    to: "/main/InvoiceApply",
                 }
             ]
     },
@@ -72,16 +90,16 @@ const sidebarItem = [
                     to: "/main/AttendanceSetting",
                 },
                 {
-                    title: "員工帳號管理",
-                    to: "/main/system/UserInfo",
+                    title: "權限設定",
+                    to: "/main/PermissionSetting",
                 },
                 {
-                    title: "合作單位管理",
-                    to: "/main/system/CooperationUnit",
+                    title: "合作單位維護",
+                    to: "/main/CooperationUnit",
                 },
                 {
-                    title: "公文管理",
-                    to: "/main/system/Annex",
+                    title: "公文發布維護",
+                    to: "/main/Annex",
                 }
             ]
     }

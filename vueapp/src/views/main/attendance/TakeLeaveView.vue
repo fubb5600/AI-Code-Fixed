@@ -1,6 +1,6 @@
 <template>
-    <BaseCard heading="請假登錄管理">
-        <v-card class="custom-outlined-card mb-10" variant="outlined">
+    <BaseCard heading="請假紀錄">
+        <v-card class="custom-outlined-card mb-10 mt-5" variant="outlined">
             <v-container>
                 <v-card-item>
                     <v-row>
@@ -36,7 +36,6 @@
             </v-container>
         </v-card>
 
-
         <v-data-table :headers="leaveHeaders" :items="leaveData" class="elevation-1"
                       :sort-by="[{ key: 'TakeLeaveDateS', order: 'desc' }]">
             <template v-slot:body="{ items }">
@@ -45,7 +44,7 @@
                     <td>{{formatDateToString(item.raw.TakeLeaveDateS,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     <td>{{formatDateToString(item.raw.TakeLeaveDateE,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     <td>{{item.raw.TotalHours}}</td>
-                    <td>{{item.raw.TakeLeaveDaysRule != null ?item.raw.TakeLeaveDaysRule.TakeLeaveType.TypeName : ''}}</td>
+                    <td>{{item.raw.TakeLeaveType.TypeName}}</td>
                     <td>{{item.raw.Memo}}</td>
                     <td>{{formatDateToString(item.raw.CreateDate,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     <td>
@@ -72,7 +71,7 @@
 
 
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
-        <TakeLeaveEditDialog v-model="leaveEditDialog.visible" @result="leaveDialogResult" :addTakeLeave="leaveEditDialog.add" :editTakeLeave="leaveEditDialog.edit"/>
+        <TakeLeaveEditDialog v-model="leaveEditDialog.visible" @result="leaveDialogResult" :addTakeLeave="leaveEditDialog.add" :editTakeLeave="leaveEditDialog.edit" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -80,9 +79,9 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
-    import { get, del,type ApiResponse } from '@/services/api';
+    import { get, del, type ApiResponse } from '@/services/api';
     import { type TakeLeaveEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveDaysRule, type TakeLeaveViewModel } from '@/types/apiInterface';
+    import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveType, type TakeLeaveViewModel } from '@/types/apiInterface';
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import { formatDateToString } from '@/utils/momentUtils';
@@ -109,16 +108,6 @@
         Memo: '',
         TakeLeaveTypeId: 0,
     });
-    const leaveHeaders = ref([
-        { title: '人員', key: 'UserName', align: 'start', sortable: false },
-        { title: '請假時間(起)', key: 'TakeLeaveDateS' },
-        { title: '請假時間(迄)', key: 'TakeLeaveDateE' },
-        { title: '合計(小時)', key: 'TotalHours', sortable: false },
-        { title: '假別', key: 'TakeLeaveType' },
-        { title: '請假備註', key: 'Memo', sortable: false },
-        { title: '建立時間', key: 'CreateDate' },
-        { title: '動作', key: 'Action', sortable: false }
-    ]);
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
         title: '',
@@ -141,25 +130,36 @@
         Id: 0
     });
     const actionMode = ref('');
+    const leaveHeaders = ref([
+        { title: '人員', key: 'UserName', align: 'start', sortable: false },
+        { title: '請假時間(起)', key: 'TakeLeaveDateS' },
+        { title: '請假時間(迄)', key: 'TakeLeaveDateE' },
+        { title: '合計(小時)', key: 'TotalHours', sortable: false },
+        { title: '假別', key: 'TakeLeaveType' },
+        { title: '請假備註', key: 'Memo', sortable: false },
+        { title: '建立時間', key: 'CreateDate' },
+        { title: '動作', key: 'Action', sortable: false }
+    ]);
+
 
     onMounted(async () => {
-        await getTakeLeaveDaysRule();
+        await getTakeLeaveType();
         await searchItem();
     });
 
-    const getTakeLeaveDaysRule = async () => {
-        const url = '/api/Main/TakeLeaveDaysRule';
+    const getTakeLeaveType = async () => {
+        const url = '/api/Main/TakeLeave/GetTakeLeaveType';
 
         try {
-            const response: ApiResponse<TakeLeaveDaysRule[]> = await get<TakeLeaveDaysRule[]>(url);
+            const response: ApiResponse<TakeLeaveType[]> = await get<TakeLeaveType[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.TakeLeaveType.TypeName,
+                        text: item.TypeName,
                         value: item.Id,
                     }));
-                    leaveItems.value = [{ text: '請選擇假別', value: 0 }, ...options];
+                    leaveItems.value = [{ text: '不限', value: 0 }, ...options];
                 }
             } else {
                 console.log(response.Message);
@@ -191,9 +191,9 @@
             openErrorDialog(error.message);
         }
     };
-   
+
     const deleteData = async (userInfoId: number) => {
-        const url = '/api/Main/attendance/TakeLeave';
+        const url = '/api/Main/TakeLeave';
         const param = { Id: userInfoId };
 
         try {

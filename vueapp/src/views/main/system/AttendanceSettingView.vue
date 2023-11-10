@@ -15,7 +15,7 @@
 
         <v-window v-model="tab">
             <v-window-item value="tab-1">
-                <TakeLeaveSettingView />
+                <!--<TakeLeaveSettingView />-->
             </v-window-item>
             <v-window-item value="tab-2">
                 <TakeLeaveDaysRuleView />
@@ -27,7 +27,7 @@
 
 <script setup lang="ts">
     import { ref } from 'vue';
-    import TakeLeaveSettingView from '@/views/main/system/TakeLeaveSettingView.vue';
+    //import TakeLeaveSettingView from '@/views/main/system/TakeLeaveSettingView.vue';
     import TakeLeaveDaysRuleView from '@/views/main/system/TakeLeaveDaysRuleView.vue';
 
     const tab = ref(null);

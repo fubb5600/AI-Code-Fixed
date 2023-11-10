@@ -101,7 +101,7 @@
         Id: 0,
         FieldWorkDate: '',
         TimeS: '',
-        TimeE:'',
+        TimeE: '',
         Memo: '',
         CooperationUnitId: 0,
     });
@@ -143,7 +143,7 @@
     });
 
     const getCooperationUnit = async () => {
-        const url = '/api/Main/system/CooperationUnit';
+        const url = '/api/Main/CooperationUnit';
 
         try {
             const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url);
@@ -165,7 +165,7 @@
     };
 
     const searchItem = async () => {
-        const url = '/api/Main/field/FieldWork';
+        const url = '/api/Main/FieldWork';
         const param: FieldWorkQueryViewModel = {
             DateS: searchCondition.value.sDateS,
             DateE: searchCondition.value.sDateE,
@@ -188,7 +188,7 @@
     };
 
     const deleteData = async (userInfoId: number) => {
-        const url = '/api/Main/field/FieldWork';
+        const url = '/api/Main/FieldWork';
         const param = { Id: userInfoId };
 
         try {

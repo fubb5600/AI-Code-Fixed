@@ -7,10 +7,10 @@ using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.ViewModels;
 
-namespace webapi.Controllers.Main.system;
+namespace webapi.Controllers.Main;
 
 [ApiController]
-[Route("api/Main/system/[controller]")]
+[Route("api/Main/[controller]")]
 public class UserInfoController : ControllerBase
 {
     private readonly IUserInfoRepository _userInfoRepository;
@@ -48,10 +48,10 @@ public class UserInfoController : ControllerBase
     public IActionResult GetByUser(string? UserName, int Id)
     {
         Expression<Func<UserInfo, bool>> condition = item => true;
-        
+
         if (!string.IsNullOrEmpty(UserName))
         {
-            condition = item => item.UserName == UserName;
+            condition = item => item.EnglishName == UserName;
         }
         else if (Id > 0)
         {
