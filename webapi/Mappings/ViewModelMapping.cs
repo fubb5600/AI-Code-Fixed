@@ -14,6 +14,7 @@ namespace webapi.Mappings
             CreateMap<TakeLeaveSettingViewModel, TakeLeaveSetting>();
             CreateMap<TakeLeaveDaysRuleViewModel, TakeLeaveDaysRule>();
             CreateMap<TakeLeaveDaysRule, TakeLeaveDaysRuleViewModel>();
+            CreateMap<CooperationUnitViewModel, CooperationUnit>();
         }
     
     }

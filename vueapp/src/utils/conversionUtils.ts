@@ -1,7 +1,7 @@
 export function displayNameForTableType(input: string): string {
     switch (input) {
         case 'true':
-            return '使用中';
+            return '啟用';
         case 'false':
             return '停用';  
         default:

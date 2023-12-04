@@ -96,6 +96,12 @@ export interface TakeLeaveDaysRuleViewModel {
     TakeLeaveTypeId: number
 }
 
+export interface CooperationUnitViewModel {
+    Id: number,
+    UnitName: string,
+    Status: boolean
+}
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -138,6 +144,7 @@ export interface TakeLeaveType {
 export interface CooperationUnit {
     Id: number,
     UnitName: string,
+    Status: boolean
 }
 
 export interface FieldWork {
