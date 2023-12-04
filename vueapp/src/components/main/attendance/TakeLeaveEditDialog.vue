@@ -1,7 +1,16 @@
 <template>
     <v-dialog v-model="dialogVisible" max-width="600px" persistent>
         <v-card class="mx-auto" elevation="8" rounded="lg">
-            <v-toolbar color="secondary" :title=formTitle></v-toolbar>
+            <template v-slot:title>
+                <v-icon icon="mdi-checkbox-marked-outline"
+                        size="24"
+                        color="secondary"
+                        class="me-1 pb-1"></v-icon>
+                <span class="text-h6 font-weight-bold" style="color: #199dba;">{{ formTitle }}</span>
+            </template>
+
+            <v-divider class="mt-3"></v-divider>
+
             <v-card-text>
                 <v-form ref="leaveFormRef">
                     <v-container>
@@ -93,13 +102,13 @@
                                 </v-col>
                             </v-row>
                         </v-row>
-                        <v-row justify="end">
-                            <v-btn color="secondary" class="me-3" variant="flat" :loading="loading" @click="save">儲存</v-btn>
-                            <v-btn color="secondary" class="me-3" variant="outlined" @click="closeDialog">關閉</v-btn>
-                        </v-row>
                     </v-container>
                 </v-form>
             </v-card-text>
+            <v-card-actions class="justify-end bg-warning px-6 py-5">
+                <v-btn color="secondary" class="me-3" variant="flat" :loading="loading" @click="save">儲存</v-btn>
+                <v-btn color="secondary" class="me-3" variant="outlined" @click="closeDialog">關閉</v-btn>
+            </v-card-actions>
         </v-card>
     </v-dialog>
 </template>
