@@ -77,7 +77,7 @@
     });
 
     const getUser = async () => {
-        const url = '/api/Main/system/UserInfo/GetByUser';
+        const url = '/api/Main/UserInfo/GetByUser';
         const param = { Id: sUser.value };
 
         try {
