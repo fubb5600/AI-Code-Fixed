@@ -12,11 +12,11 @@ public class FileManagementService
         _webHostEnvironment = webHostEnvironment;
     }
 
-    public List<UploadFilesDTO> UploadFile(FormFilesDTO formFile)
+    public List<UploadFilesDTO> UploadFile(string filePath, FormFilesDTO formFile)
     {
         List<UploadFilesDTO> fileList = new List<UploadFilesDTO>();
 
-        string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, formFile.filePath);
+        string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, filePath);
         if (!Directory.Exists(fileFolder))
         {
             Directory.CreateDirectory(fileFolder);
@@ -24,10 +24,10 @@ public class FileManagementService
 
         try
         {
-            for (int i = 0; i < formFile.files.Count; i++)
+            for (int i = 0; i < formFile.Files.Count; i++)
             {
-                string fileName = formFile.files[i].FileName;
-                string absolutePath = Path.Combine(fileFolder, formFile.files[i].FileName);
+                string fileName = formFile.Files[i].FileName;
+                string absolutePath = Path.Combine(fileFolder, formFile.Files[i].FileName);
 
                 if (System.IO.File.Exists(absolutePath))
                 {
@@ -36,13 +36,13 @@ public class FileManagementService
 
                 using (FileStream stream = new FileStream(absolutePath, FileMode.Create))
                 {
-                    formFile.files[i].CopyTo(stream);
+                    formFile.Files[i].CopyTo(stream);
                 }
 
                 fileList.Add(new UploadFilesDTO()
                 {
                     FileName = fileName,
-                    FilePath = formFile.filePath + "\\" + fileName,
+                    FilePath = filePath + "\\" + fileName,
                     UploadDate = DateTime.Now,
                 });
             }

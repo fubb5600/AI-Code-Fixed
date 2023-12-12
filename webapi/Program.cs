@@ -87,8 +87,14 @@ builder.Services.AddSwaggerGen(c =>
 // JWT驗證服務
 builder.Services.AddScoped<TokenService>();
 
+// 文件上傳服務
+builder.Services.AddTransient<FileManagementService>();
+
 // 工具
 builder.Services.AddScoped<CaculateUtility>();
+
+//文件下載服務
+builder.Services.AddScoped<DownloadManagementService>();
 
 
 //StaffOpsPortal
@@ -101,6 +107,8 @@ builder.Services.AddTransient<ICooperationUnitRepository, CooperationUnitReposit
 builder.Services.AddTransient<ITakeLeaveSettingRepository, TakeLeaveSettingRepository>();
 builder.Services.AddTransient<IAnnualLeaveRuleRepository, AnnualLeaveRuleRepository>();
 builder.Services.AddTransient<ITakeLeaveDaysRuleRepository, TakeLeaveDaysRuleRepository>();
+builder.Services.AddTransient<IAnnouncePublishRepository, AnnouncePublishRepository>();
+builder.Services.AddTransient<IAnnouncePublishFileRepository, AnnouncePublishFileRepository>();
 
 
 //資料庫連線  

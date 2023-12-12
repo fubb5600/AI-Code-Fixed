@@ -22,6 +22,64 @@ namespace webapi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("webapi.Models.AnnouncePublish", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AnnounceDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("ExpirDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("PublishContent")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AnnouncePublish");
+                });
+
+            modelBuilder.Entity("webapi.Models.AnnouncePublishFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnnouncePublishId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnnouncePublishId");
+
+                    b.ToTable("AnnouncePublishFile");
+                });
+
             modelBuilder.Entity("webapi.Models.AnnualLeaveRule", b =>
                 {
                     b.Property<int>("Id")
@@ -733,6 +791,17 @@ namespace webapi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.AnnouncePublishFile", b =>
+                {
+                    b.HasOne("webapi.Models.AnnouncePublish", "AnnouncePublish")
+                        .WithMany()
+                        .HasForeignKey("AnnouncePublishId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AnnouncePublish");
                 });
 
             modelBuilder.Entity("webapi.Models.FieldWork", b =>

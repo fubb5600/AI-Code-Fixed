@@ -1,4 +1,4 @@
-import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel,type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel } from '@/types/apiInterface';
+import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel, type AnnouncePublish } from '@/types/apiInterface';
 
 export interface UserEditDialogConfig {
     visible: boolean,
@@ -42,6 +42,12 @@ export interface TakeLeaveDaysRuleEditDialogConfig {
     visible: boolean,
     add: TakeLeaveDaysRuleViewModel | null,
     edit: TakeLeaveDaysRule | null
+}
+
+export interface AnnouncePublishEditDialogConfig {
+    visible: boolean,
+    add: AnnouncePublishViewModel | null,
+    edit: AnnouncePublish | null
 }
 
 export interface DeleteDialogConfig {

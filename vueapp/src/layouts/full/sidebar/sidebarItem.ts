@@ -99,7 +99,7 @@ const sidebarItem = [
                 },
                 {
                     title: "公文發布維護",
-                    to: "/main/Annex",
+                    to: "/main/AnnouncePublish",
                 }
             ]
     }

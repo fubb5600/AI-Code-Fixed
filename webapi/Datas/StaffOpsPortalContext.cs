@@ -19,8 +19,10 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<TakeLeaveSetting> TakeLeaveSetting { get; set; } = null!;
     public virtual DbSet<AnnualLeaveRule> AnnualLeaveRule { get; set; } = null!;
     public virtual DbSet<TakeLeaveDaysRule> TakeLeaveDaysRule { get; set; } = null!;
+    public virtual DbSet<AnnouncePublish> AnnouncePublish { get; set; } = null!;
+    public virtual DbSet<AnnouncePublishFile> AnnouncePublishFile { get; set; } = null!;
 
-    
+
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

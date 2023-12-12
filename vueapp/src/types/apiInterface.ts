@@ -102,6 +102,33 @@ export interface CooperationUnitViewModel {
     Status: boolean
 }
 
+export interface FormFilesDTO {
+    Files: File[] | null;
+}
+
+
+export interface AnnouncePublishViewModel {
+    Id: number,
+    ExpirDate: string | null,
+    Subject: string,
+    PublishContent: string,
+    AnnounceDate: string
+}
+
+export interface AnnouncePublishQueryViewModel {
+    KeyWords: string
+}
+
+export interface AnnouncePublishFileViewModel {
+    Id: number,
+    FormFilesDTO: FormFilesDTO 
+}
+
+export interface AnnouncePublishAllViewModel {
+    AnnouncePublishFile: AnnouncePublishFile,
+    AnnouncePublish: AnnouncePublish
+}
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -192,4 +219,21 @@ export interface TakeLeaveDaysRule {
     Memo: string,
     TakeLeaveTypeId: number,
     TakeLeaveType: TakeLeaveType
+}
+
+export interface AnnouncePublish {
+    Id: number,
+    AnnounceDate: string,
+    ExpirDate: string,
+    Subject: string,
+    PublishContent: string,
+    AnnouncePublishFile: AnnouncePublishFile[]
+}
+
+export interface AnnouncePublishFile {
+    Id: number,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    AnnouncePublishId: number
 }

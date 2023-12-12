@@ -2,7 +2,7 @@ import axios, { type AxiosResponse, AxiosError, type AxiosRequestConfig } from '
 
 type HttpMethod = 'get' | 'post' | 'put' | 'delete';
 
-type DataType = 'data' | 'params';
+type DataType = 'data' | 'params' | 'formData' | 'blob';
 
 export interface ApiResponse<T> {
     StatusCode: number;
@@ -29,9 +29,35 @@ const handleRequest = async <T>(
                     config.data = data;
                     break;
                 case 'params':
+
                     config.params = data;
                     break;
-                default: null;
+                case 'formData':
+                     //如果是檔案上傳，使用 FormData 來處理
+                    const formData = new FormData();
+                    for (const key in data) {
+                        if (key === 'FormFilesDTO') {
+                            // 如果 key 是 Files，表示為檔案，可能是陣列
+                            const files = data[key];
+                            if (files.Files) {
+                                for (let i = 0; i < files.Files.length; i++) {
+                                    formData.append(`${key}.Files`, files.Files[i]);
+                                }
+                            }
+                        } else {
+                            formData.append(key, data[key]);
+                        }
+                    }
+
+                    config.data = formData;
+                    config.headers = {
+                        'Content-Type': 'multipart/form-data',
+                    };
+                    break;
+                case 'blob':
+                    config.responseType = 'blob';
+                    config.params = data;
+                    break;          
             }
         }
 

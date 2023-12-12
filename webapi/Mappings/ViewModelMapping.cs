@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using webapi.DTOs;
 using webapi.Models;
 using webapi.ViewModels;
 
@@ -15,6 +16,9 @@ namespace webapi.Mappings
             CreateMap<TakeLeaveDaysRuleViewModel, TakeLeaveDaysRule>();
             CreateMap<TakeLeaveDaysRule, TakeLeaveDaysRuleViewModel>();
             CreateMap<CooperationUnitViewModel, CooperationUnit>();
+            CreateMap<AnnouncePublishViewModel, AnnouncePublish>();
+            CreateMap<UploadFilesDTO, AnnouncePublishFile>()
+                .ForMember(dest => dest.Path, opt => opt.MapFrom(src => src.FilePath)); 
         }
     
     }

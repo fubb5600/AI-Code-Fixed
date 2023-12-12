@@ -91,10 +91,10 @@ const MainRoutes = {
                 import("@/views/main/system/CooperationUnitView.vue"),
         },
         {
-            name: "AnnexView",
-            path: "/main/Annex",
+            name: "AnnouncePublishView",
+            path: "/main/AnnouncePublish",
             component: () =>
-                import("@/views/main/system/AnnexView.vue"),
+                import("@/views/main/system/AnnouncePublishView.vue"),
         }
     ]
 };
