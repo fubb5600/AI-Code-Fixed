@@ -34,7 +34,13 @@
                                                   clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12">
-                                    <Editor v-model="announcePublishForm.PublishContent" editorStyle="height: 320px" />
+                                    <QuillEditor theme="snow"
+                                                 class="mx-auto"
+                                                 contentType="html"
+                                                 v-model:content="announcePublishForm.PublishContent"
+                                                 placeholder="寫點什麼..."
+                                                 :toolbar="toolbarOptions"
+                                                 style="height: 320px" />
                                 </v-col>
                             </v-row>
                         </v-form>
@@ -89,8 +95,8 @@
     import { RULES } from '@/constants/constants';
     import { type AnnouncePublishViewModel, type AnnouncePublish, type AnnouncePublishFileViewModel, type AnnouncePublishFile } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
-    import Editor from 'primevue/editor';
-
+    import { QuillEditor } from '@vueup/vue-quill';
+    import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
     const props = defineProps({
         modelValue: {
@@ -110,8 +116,8 @@
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
         'result': [val: Boolean],
-    }>();
-
+    }>(); 
+    
     const formTitle = ref('');
     const dialogVisible = ref(false);
     const loading = ref(false);
@@ -127,6 +133,23 @@
     });
     const announceFile = ref<File[]>([]);
     const announcePublishFileData = ref<AnnouncePublishFile[] | null>([]);
+    const myQuillEditor = ref(null)
+    const toolbarOptions = [
+        ['bold', 'italic', 'underline', 'strike'],
+        ['blockquote', 'code-block'],
+        [{ header: 1 }, { header: 2 }],
+        [{ list: 'ordered' }, { list: 'bullet' }],
+        [{ script: 'sub' }, { script: 'super' }],
+        [{ indent: '-1' }, { indent: '+1' }],
+        [{ direction: 'rtl' }],
+        [{ size: ['small', false, 'large', 'huge'] }],
+        [{ header: [1, 2, 3, 4, 5, 6, false] }],
+        [{ color: [] }, { background: [] }],
+        [{ font: [] }],
+        [{ align: [] }],
+        ['clean'],
+        ['link', 'image'],
+    ];
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
@@ -161,8 +184,8 @@
     };
 
     const addData = async () => {
-        const valid = await announcePublishFormRef.value?.validate();
-        if (!valid.valid) return;
+        const { valid } = await announcePublishFormRef.value?.validate();
+        if (!valid) return;
 
         loading.value = true;
 
@@ -189,8 +212,8 @@
     };
 
     const updateData = async () => {
-        const valid = await announcePublishFormRef.value?.validate();
-        if (!valid.valid) return;
+        const { valid } = await announcePublishFormRef.value?.validate();
+        if (!valid) return;
 
         loading.value = true;
 
