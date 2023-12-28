@@ -21,9 +21,8 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<TakeLeaveDaysRule> TakeLeaveDaysRule { get; set; } = null!;
     public virtual DbSet<AnnouncePublish> AnnouncePublish { get; set; } = null!;
     public virtual DbSet<AnnouncePublishFile> AnnouncePublishFile { get; set; } = null!;
-
-
-
+    public virtual DbSet<EventCalendar> EventCalendar { get; set; } = null!;
+    public virtual DbSet<EventCalendarWithPeople> EventCalendarWithPeople { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

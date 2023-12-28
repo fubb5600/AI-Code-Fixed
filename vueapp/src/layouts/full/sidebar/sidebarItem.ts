@@ -8,7 +8,7 @@ const sidebarItem = [
     {
         title: "首頁",
         icon: HomeIcon,
-        to: "/main/home",
+        to: "/main/dashboard",
     },
     {
         header: '基本資料管理',
@@ -84,7 +84,7 @@ const sidebarItem = [
         header: '系統後台管理',
         icon: SettingsIcon,
         subItems:
-            [
+            [  
                 {
                     title: "考勤設定",
                     to: "/main/AttendanceSetting",
@@ -92,6 +92,10 @@ const sidebarItem = [
                 {
                     title: "權限設定",
                     to: "/main/PermissionSetting",
+                },
+                {
+                    title: "行事曆設定",
+                    to: "/main/EventCalendar",
                 },
                 {
                     title: "合作單位維護",

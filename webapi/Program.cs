@@ -109,6 +109,8 @@ builder.Services.AddTransient<IAnnualLeaveRuleRepository, AnnualLeaveRuleReposit
 builder.Services.AddTransient<ITakeLeaveDaysRuleRepository, TakeLeaveDaysRuleRepository>();
 builder.Services.AddTransient<IAnnouncePublishRepository, AnnouncePublishRepository>();
 builder.Services.AddTransient<IAnnouncePublishFileRepository, AnnouncePublishFileRepository>();
+builder.Services.AddTransient<IEventCalendarRepository, EventCalendarRepository>();
+builder.Services.AddTransient<IEventCalendarWithPeopleRepository, EventCalendarWithPeopleRepository>();
 
 
 //資料庫連線  

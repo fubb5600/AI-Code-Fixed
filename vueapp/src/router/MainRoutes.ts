@@ -10,13 +10,13 @@ const MainRoutes = {
             name: "Dashboard",
             path: "/",
             component: () =>
-                import("@/views/main/home/Dashboard.vue"),
+                import("@/views/main/dashboard/Dashboard.vue"),
         },
         {
             name: "Home",
-            path: "/main/home",
+            path: "/main/dashboard",
             component: () =>
-                import("@/views/main/home/Dashboard.vue"),
+                import("@/views/main/dashboard/Dashboard.vue"),
         },
         {
             name: "CompanyOrganizationView",
@@ -85,6 +85,12 @@ const MainRoutes = {
                 import("@/views/main/system/PermissionSettingView.vue"),
         },
         {
+            name: "EventCalendarView",
+            path: "/main/EventCalendar",
+            component: () =>
+                import("@/views/main/system/EventCalendarView.vue"),
+        },
+        {
             name: "CooperationUnitView",
             path: "/main/CooperationUnit",
             component: () =>
@@ -96,6 +102,7 @@ const MainRoutes = {
             component: () =>
                 import("@/views/main/system/AnnouncePublishView.vue"),
         }
+        
     ]
 };
 

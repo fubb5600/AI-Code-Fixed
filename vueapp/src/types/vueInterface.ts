@@ -1,4 +1,5 @@
-import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel, type AnnouncePublish } from '@/types/apiInterface';
+import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel, type AnnouncePublish, type EventCalendarViewModel, type EventCalendarWithPeople } from '@/types/apiInterface';
+import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
 export interface UserEditDialogConfig {
     visible: boolean,
@@ -67,6 +68,12 @@ export interface CooperationUnitEditDialogConfig {
     edit: CooperationUnit | null
 }
 
+export interface EventCalendarEditDialogConfig {
+    visible: boolean,
+    add: DateSelectArg | null,
+    edit: EventApi | null
+}
+
 export interface MessageDialogConfig {
     visible: boolean,
     title: string,
@@ -79,5 +86,21 @@ export interface IconConfig {
     color: string,
 }
 
-
+export interface CalendarConfig {
+    week: {
+        startsOn: 'sunday' | 'monday';
+        nDays: 5 | 7;
+        scrollToHour: number;
+    };
+    month: {
+        showTrailingAndLeadingDates?: boolean;
+    };
+    locale?: string;
+    style: {
+        fontFamily: string;
+    };
+    defaultMode?: 'month' | 'week' | 'day';
+    isSilent?: boolean;
+    showCurrentTime?: boolean;
+}
 

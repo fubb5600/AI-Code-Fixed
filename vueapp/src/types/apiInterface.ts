@@ -112,7 +112,7 @@ export interface AnnouncePublishViewModel {
     ExpirDate: string | null,
     Subject: string,
     PublishContent: string,
-    AnnounceDate: string
+    AnnounceDate: string | null,
 }
 
 export interface AnnouncePublishQueryViewModel {
@@ -127,6 +127,45 @@ export interface AnnouncePublishFileViewModel {
 export interface AnnouncePublishAllViewModel {
     AnnouncePublishFile: AnnouncePublishFile,
     AnnouncePublish: AnnouncePublish
+}
+
+export interface EventCalendarViewModel {
+    Id: number,
+    EventName: string,
+    Description: string,
+    Location: string,
+    AllDay: boolean,
+    StartDate: string,
+    StartTime: string,
+    EndDate: string,
+    EndTime: string,
+    Color: string,
+    UserInfoId: number[]
+}
+
+export interface EventCalendarWithPeopleViewModel {
+    UserInfoId: number[]
+}
+
+export interface EventViewModel {
+    id: number,
+    title: string,
+    start: null,
+    end:null
+    startStr:string,
+    endStr: string,
+    allDay: boolean,
+    backgroundColor: string,
+    extendedProps: ExtendedPropsViewModel
+}
+
+export interface ExtendedPropsViewModel {
+    startTime: string,
+    endTime: string,
+    content: string,
+    location: string,
+    color: string,
+    user: EventCalendarWithPeople[]
 }
 
 // Model
@@ -236,4 +275,23 @@ export interface AnnouncePublishFile {
     UploadDate: string,
     Path: string,
     AnnouncePublishId: number
+}
+
+export interface EventCalendar {
+    Id: number,
+    EventName: string,
+    Description: string,
+    Location: string,
+    AllDay: boolean,
+    StartDate: string,
+    EndDate: string,
+    Color: string,
+    Memo: string,
+    CreateDate: string,
+    EventCalendarWithPeople: EventCalendarWithPeople[] | null
+}
+
+export interface EventCalendarWithPeople {
+    Id: number,
+    UserInfoId: number
 }

@@ -37,6 +37,7 @@ namespace webapi.Migrations
                         .HasColumnType("datetime");
 
                     b.Property<string>("PublishContent")
+                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
@@ -373,6 +374,74 @@ namespace webapi.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("CooperationUnit");
+                });
+
+            modelBuilder.Entity("webapi.Models.EventCalendar", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllDay")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("EventName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EventCalendar");
+                });
+
+            modelBuilder.Entity("webapi.Models.EventCalendarWithPeople", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("EventCalendarId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventCalendarId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("EventCalendarWithPeople");
                 });
 
             modelBuilder.Entity("webapi.Models.FieldWork", b =>
@@ -796,12 +865,31 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.AnnouncePublishFile", b =>
                 {
                     b.HasOne("webapi.Models.AnnouncePublish", "AnnouncePublish")
-                        .WithMany()
+                        .WithMany("AnnouncePublishFile")
                         .HasForeignKey("AnnouncePublishId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AnnouncePublish");
+                });
+
+            modelBuilder.Entity("webapi.Models.EventCalendarWithPeople", b =>
+                {
+                    b.HasOne("webapi.Models.EventCalendar", "EventCalendar")
+                        .WithMany("EventCalendarWithPeople")
+                        .HasForeignKey("EventCalendarId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EventCalendar");
+
+                    b.Navigation("UserInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.FieldWork", b =>
@@ -912,6 +1000,16 @@ namespace webapi.Migrations
                     b.Navigation("TakeLeaveDaysRule");
 
                     b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.AnnouncePublish", b =>
+                {
+                    b.Navigation("AnnouncePublishFile");
+                });
+
+            modelBuilder.Entity("webapi.Models.EventCalendar", b =>
+                {
+                    b.Navigation("EventCalendarWithPeople");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>

@@ -23,3 +23,20 @@ export function SignInNameForTableType(input: string): string[] {
             return []; // 回傳空字串表示未知情況
     }
 }
+
+export function CalendarForEventType(input: string): string {
+    switch (input) {
+        case 'blue':
+            return '#01579b';
+        case 'red':
+            return '#E53935';
+        case 'green':
+            return '#009688';
+        case 'orange':
+            return '#FF5722';
+        case 'gray':
+            return '#546E7A';
+        default:
+            return ''; // 回傳空字串表示未知情況
+    }
+}
