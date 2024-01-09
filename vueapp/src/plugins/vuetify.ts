@@ -13,8 +13,8 @@ const Lighttheme: ThemeDefinition = {
         success: "#05b187",
         accent: "#22668D",
         warning: "#f8f9fa",
-        error: "#fc4b6c",
-        secondary: "#199dba",
+        error: "#F06445",
+        secondary: "#3B7DDD",
         customColor1: "#ededed"
     },
 };
@@ -30,10 +30,7 @@ const vuetify = createVuetify({
     defaults: {
         VBtn: {
             color: "primary",
-            rounded: "md",
-            flat: true,
-            fontWeight: "400",
-            letterSpacing: "0",
+            flat:true
         },
         VCard: {
             flat: true,

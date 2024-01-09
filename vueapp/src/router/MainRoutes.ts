@@ -11,30 +11,35 @@ const MainRoutes = {
             path: "/",
             component: () =>
                 import("@/views/main/dashboard/Dashboard.vue"),
+            meta: { title: '首頁' }
         },
         {
             name: "Home",
             path: "/main/dashboard",
             component: () =>
                 import("@/views/main/dashboard/Dashboard.vue"),
+            meta: { title: '首頁'}
         },
         {
             name: "CompanyOrganizationView",
             path: "/main/CompanyOrganization",
             component: () =>
                 import("@/views/main/basic/CompanyOrganizationView.vue"),
+            meta: { title: '組織架構' }
         },
         {
             name: "UserInfoView",
             path: "/main/UserInfo",
             component: () =>
                 import("@/views/main/basic/UserInfoView.vue"),
+            meta: { title: '員工帳號' },
         },
         {
             name: "SignInView",
             path: "/main/SignIn",
             component: () =>
                 import("@/views/main/attendance/SignInView.vue"),
+            meta: { title: '打卡紀錄' },
         },
         {
             name: "TakeLeaveView",
@@ -102,7 +107,7 @@ const MainRoutes = {
             component: () =>
                 import("@/views/main/system/AnnouncePublishView.vue"),
         }
-        
+
     ]
 };
 

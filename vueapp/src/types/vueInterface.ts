@@ -86,21 +86,4 @@ export interface IconConfig {
     color: string,
 }
 
-export interface CalendarConfig {
-    week: {
-        startsOn: 'sunday' | 'monday';
-        nDays: 5 | 7;
-        scrollToHour: number;
-    };
-    month: {
-        showTrailingAndLeadingDates?: boolean;
-    };
-    locale?: string;
-    style: {
-        fontFamily: string;
-    };
-    defaultMode?: 'month' | 'week' | 'day';
-    isSilent?: boolean;
-    showCurrentTime?: boolean;
-}
 

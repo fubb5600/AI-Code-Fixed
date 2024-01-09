@@ -1,10 +1,25 @@
+.v-navigation-drawer {
+    border-right:none;
+}
+
+.v-navigation-drawer__content {
+    background: transparent;
+    border-right: 0;
+    box-shadow: 0 0 2rem 0 rgba(0,0,0,.05);
+}
+
+.sidebar-brand {
+    background: #153d77;
+    color: #fff;
+}
+
 .scrollnavbar {
     .v-list--one-line {
         .v-list-group__items .v-list-item,
         .v-list-item {
             padding-inline-start: 12px !important;
             padding-left: 12px;
-            //border-radius: 10px;
+            border-radius: 4px;
         }
 
         .v-list-group__items .v-list-item .v-avatar.v-avatar--density-default,
@@ -14,13 +29,17 @@
         }
 
         .v-list-group__items {
-            background: rgb(var(--v-theme-info));
             text-align: center;
-            border-radius: 10px;
         }
 
-        .v-list-item--active {
-            border-radius: 4px;
+        .v-list-group__items .v-list-item--active {
+            transition: color .2s ease;
+            background-color: #3B7DDD;
+            color: #FFFFFF;
+        }
+
+        .v-icon {
+            color: #153d77;
         }
     }
 }

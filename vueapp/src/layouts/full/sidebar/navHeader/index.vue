@@ -1,8 +1,7 @@
 <template>
     <!--有下拉-->
     <v-list-group v-if="item.header"
-                       :value="item.header"
-                       color="primary">
+                       :value="item.header">
              <template v-slot:activator="{props, isOpen}">
                  <v-list-item v-bind="props"
                               :prepend-icon="item.icon"

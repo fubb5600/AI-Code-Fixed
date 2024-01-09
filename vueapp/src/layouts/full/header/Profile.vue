@@ -1,7 +1,7 @@
 <template>
     <v-menu :close-on-content-click="false">
         <template v-slot:activator="{ props }">
-            <v-btn color="#ffff" icon="mdi-account-circle" v-bind="props" style="font-size: 30px; width: 50px; height: 50px;"></v-btn>
+            <v-btn color="#fff" icon="mdi-cog-outline" v-bind="props" style="font-size: 1.125rem;"></v-btn>
         </template>
         <v-sheet rounded="md" width="200" elevation="10" class="mt-2">
             <v-list class="py-0" lines="one" density="compact">

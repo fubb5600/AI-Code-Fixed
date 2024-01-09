@@ -16,9 +16,26 @@
     cursor: pointer;
 }
 
+.wrapper {
+    align-items: stretch;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+    width:100%;
+}
+
+.wrapper:before {
+    background: #153d77;
+    content: "";
+    height: 264px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+}
+
 .page-wrapper {
     padding: 30px;
-    max-width: 1300px;
 }
 
 $sizes: ( "display-1": 44px, "display-2": 40px, "display-3": 30px, "h1": 36px, "h2": 30px, "h3": 21px, "h4": 18px, "h5": 16px, "h6": 14px, "text-10": 10px, "text-13": 13px, "text-18": 18px, "text-20": 20px, "text-24": 24px, "body-text-1": 10px, );
@@ -67,14 +84,13 @@ $sizes: ( "display-1": 44px, "display-2": 40px, "display-3": 30px, "h1": 36px, "
     padding-top: 20px;
 }
 
-
 .sample-table .v-table__wrapper > table > thead > tr > th {
-    color: white;
-    font-size: 14px;
+    color: #fff;
+    font-size: 16px;
     font-weight: 600;
     border: 0;
     background: rgb(var(--v-theme-secondary));
-    height: 50px;   
+    height: 50px;
 }
 
 .sample-table thead th:first-child {
@@ -86,6 +102,22 @@ $sizes: ( "display-1": 44px, "display-2": 40px, "display-3": 30px, "h1": 36px, "
 }
 
 .table-subColor {
-    background-color: #e8f5f8;
+    background-color: #f5f5f5;
 }
 // table
+
+// v-data-table
+.v-data-table-header__content {
+    color: #153d77;
+    font-weight:700;
+}
+
+tr:nth-child(even) td {
+    background-color: #f5f5f5;
+}
+
+.v-btn {
+    width: 90px;
+    height: 40px !important;
+    font-size: 16px;
+}
