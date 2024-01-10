@@ -1,53 +1,52 @@
 <template>
-    <v-dialog v-model="dialogVisible" max-width="800" persistent>
+    <v-dialog v-model="dialogVisible" max-width="600" persistent>
         <v-card>
-            <template v-slot:title>
-                <v-icon icon="mdi-checkbox-marked-outline"
-                        size="24"
-                        color="secondary"
-                        class="me-1 pb-1"></v-icon>
-                <span class="text-h6 font-weight-bold" style="color: #199dba;">{{ formTitle }}</span>
-            </template>
-
-            <v-divider class="mt-3"></v-divider>
-
+            <v-card-title class="d-flex align-center ma-2">
+                <v-icon class="mr-2" icon="mdi-checkbox-marked-outline" color="secondary"></v-icon>
+                <span class="text-h8 font-weight-bold text-secondary" align-center>{{ formTitle }}</span>
+                <v-spacer></v-spacer>
+                <v-btn icon="mdi-close" @click="closeDialog" variant="plain"></v-btn>
+            </v-card-title>
+            <v-divider></v-divider>
             <v-card-text>
                 <v-form ref="registerFormRef">
                     <v-container>
-                        <v-list-subheader><span>(一)</span>基本資料</v-list-subheader>
-                        <v-row no-gutters>
+                        <v-row justify="center">
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">姓名</div>
+                                <div class="font-weight-medium">姓名</div>
                                 <v-text-field v-model="registerForm.UserName"
                                               :rules="rules.required"
                                               placeholder="請填寫中文全名"
                                               density="compact"
                                               variant="outlined"
+                                              hide-details="auto"
                                               clearable>
                                 </v-text-field>
                             </v-col>
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">英文名字</div>
+                                <div class="font-weight-medium">英文名字</div>
                                 <v-text-field v-model="registerForm.EnglishName"
                                               :rules="rules.required"
                                               placeholder="請填寫英文名"
                                               density="compact"
                                               variant="outlined"
+                                              hide-details="auto"
                                               clearable>
                                 </v-text-field>
                             </v-col>
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">帳號</div>
+                                <div class="font-weight-medium">帳號</div>
                                 <v-text-field v-model="registerForm.Account"
                                               :rules="rules.required"
                                               placeholder="請填寫Email"
                                               density="compact"
                                               variant="outlined"
+                                              hide-details="auto"
                                               clearable>
                                 </v-text-field>
                             </v-col>
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">密碼</div>
+                                <div class="font-weight-medium">密碼</div>
                                 <v-text-field v-model="registerForm.Password"
                                               :rules="rules.required"
                                               :append-inner-icon="visible ? 'mdi-eye-off' : 'mdi-eye'"
@@ -56,39 +55,43 @@
                                               placeholder="請填寫密碼"
                                               density="compact"
                                               variant="outlined"
+                                              hide-details="auto"
                                               clearable>
                                 </v-text-field>
                             </v-col>
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">身分證字號</div>
+                                <div class="font-weight-medium">身分證字號</div>
                                 <v-text-field v-model="registerForm.IDNo"
                                               :rules="rules.required"
                                               placeholder="請填寫ID"
                                               density="compact"
                                               variant="outlined"
+                                              hide-details="auto"
                                               clearable>
                                 </v-text-field>
                             </v-col>
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">電話</div>
+                                <div class="font-weight-medium">電話</div>
                                 <v-text-field v-model="registerForm.Tel"
                                               placeholder="請填寫連絡電話"
                                               density="compact"
                                               variant="outlined"
+                                              hide-details="auto"
                                               clearable>
                                 </v-text-field>
                             </v-col>
-                            <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">到職日</div>
+                            <v-col cols="12">
+                                <div class="font-weight-medium">到職日</div>
                                 <v-text-field v-model="registerForm.OnBoardDate"
                                               :rules="rules.required"
                                               density="compact"
                                               variant="outlined"
                                               type="date"
+                                              hide-details="auto"
                                               clearable></v-text-field>
                             </v-col>
                             <v-col cols="6">
-                                <div class="text-subtitle-1 text-medium-emphasis">狀態</div>
+                                <div class="font-weight-medium">狀態</div>
                                 <v-select v-model="registerForm.Status"
                                           :items="statusItems"
                                           item-text="title"
@@ -97,15 +100,13 @@
                                           variant="outlined">
                                 </v-select>
                             </v-col>
-                        </v-row>
-
-                        <v-list-subheader><span>(二)</span>權限設定</v-list-subheader>
-                        <v-row>
                             <v-col cols="12" sm="6">
+                                <div class="font-weight-medium">權限</div>
                                 <v-select v-model="registerForm.Permissions"
                                           :rules="rules.required"
                                           :items="permissionItems"
                                           density="compact"
+                                          hide-details="auto"
                                           variant="outlined"></v-select>
                             </v-col>
                         </v-row>
@@ -122,7 +123,7 @@
 
 <script setup lang="ts">
     import { ref, watch, defineProps, defineEmits } from 'vue';
-    import { get,post, put, type ApiResponse } from '@/services/api';
+    import { post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type UserInfoViewModel, type UserInfo } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';

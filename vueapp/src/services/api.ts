@@ -29,7 +29,6 @@ const handleRequest = async <T>(
                     config.data = data;
                     break;
                 case 'params':
-
                     config.params = data;
                     break;
                 case 'formData':
@@ -117,7 +116,7 @@ export const put = async <T>(url: string, data?: any, dataType?: DataType): Prom
 };
 
 export const del = async<T>(url: string, data?: any, dataType?: DataType): Promise<ApiResponse<T>> => {
-    return await handleRequest<T>('delete', url, data, dataType ?? 'params');
+    return await handleRequest<T>('delete', url, data, dataType ?? 'data');
 };
 
 

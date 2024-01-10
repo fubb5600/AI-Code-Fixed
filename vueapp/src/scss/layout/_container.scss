@@ -108,16 +108,27 @@ $sizes: ( "display-1": 44px, "display-2": 40px, "display-3": 30px, "h1": 36px, "
 
 // v-data-table
 .v-data-table-header__content {
-    color: #153d77;
-    font-weight:700;
+    color: rgb(var(--v-theme-primary));
+    font-weight: 700;
 }
 
-tr:nth-child(even) td {
+.v-data-table tr:nth-child(even) td {
     background-color: #f5f5f5;
 }
 
+.v-data-table__td {
+    border-bottom: 1px solid #ccc;
+}
+
+.v-data-table-footer {
+    padding-top:18px;
+}
+
 .v-btn {
-    width: 90px;
+    width: 92px;
     height: 40px !important;
-    font-size: 16px;
+    font-size: 15px;
+    border-radius: 0.95rem;
+    text-align: center;
+    vertical-align: middle;
 }

@@ -8,31 +8,16 @@
 
             <div class="py-12 text-center">
                 <v-icon class="mb-5"
-                        color="red"
-                        size="50">mdi-alert</v-icon>
-                <div class="text-h4 font-weight-bold">確認刪除 {{name}} 此筆資料。</div>
+                        color="error"
+                        size="112">mdi-alert-circle-outline</v-icon>
+                <h2 class="text-h4 mb-6 font-weight-bold">確認刪除選取的資料 ?</h2>
             </div>
 
             <v-divider></v-divider>
 
-            <div class="pa-4  text-end">
-                <v-btn class="text-none"
-                       color="primary"
-                       :loading="loading"
-                       min-width="92"
-                       rounded
-                       variant="outlined"
-                       @click="deleteData">
-                    確認
-                </v-btn>
-                <v-btn class="text-none"
-                       color="medium-emphasis"
-                       min-width="92"
-                       rounded
-                       variant="outlined"
-                       @click="closeDialog">
-                    關閉
-                </v-btn>
+            <div class="text-end px-6 py-5">
+                <v-btn class="me-2" color="error" variant="flat" @click="deleteData">確認</v-btn>
+                <v-btn color="error" variant="outlined" @click="closeDialog">關閉</v-btn>
             </div>
         </v-card>
     </v-dialog>
@@ -41,8 +26,6 @@
 
 <script setup lang="ts">
     import { ref, watch, defineProps, defineEmits } from 'vue';
-    import { del, type ApiResponse } from '@/services/api';
-
 
     const props = defineProps({
         modelValue: {
@@ -50,24 +33,19 @@
             required: true,
             default: null,
         },
-        userInfoId: {
-            type: Number,
-            Id: 0,
-        },
         deleteParameter: {
-            type: Number,
-            Id: 0,
+            type: Array as any,
+            required: true,
         }
     });
 
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
-        'result': [val: Number],
+        'result': [val: Number[]],
     }>();
 
     const dialogVisible = ref(false);
-    const uId = ref(0);
-    const loading = ref(false);
+    const userInfoId = ref<number[]>([]);
 
 
     watch(() => props.modelValue, (newVal) => {
@@ -75,11 +53,16 @@
     });
 
     watch(() => props.deleteParameter, (newVal) => {
-        uId.value = newVal != null ? newVal: 0;
+        if(Array.isArray(newVal)){
+            userInfoId.value = newVal;
+        }
+        else{
+            userInfoId.value = [newVal];
+        }
     });
 
     const deleteData = () => {
-        emit('result', uId.value);
+        emit('result', userInfoId.value);
         closeDialog();
     };
 

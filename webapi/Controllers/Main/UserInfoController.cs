@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Azure.Core;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
@@ -120,20 +121,30 @@ public class UserInfoController : ControllerBase
     /// <summary>
     /// 刪除 使用者資訊
     /// </summary>
-    /// <param name="Id">使用者Id</param> 
+    /// <param name="request">使用者Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    public IActionResult Delete(int Id)
+    public IActionResult Delete(DeleteViewModel request)
     {
-        var userInfo = _userInfoRepository.GetById(Id);
-
-        if (userInfo == null)
+        if (request.Id.Count > 0)
         {
-            return NotFound("沒有該筆資料");
+            foreach (int id in request.Id)
+            {
+                var userInfo = _userInfoRepository.GetById(id);
+
+                if (userInfo == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                _userInfoRepository.Delete(userInfo); 
+            }
+
+            return Ok("刪除成功");
         }
 
-        _userInfoRepository.Delete(userInfo);
-
-        return Ok("刪除成功");
+        return BadRequest();
     }
+
+   
 }

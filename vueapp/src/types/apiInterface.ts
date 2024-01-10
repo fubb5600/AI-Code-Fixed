@@ -168,6 +168,10 @@ export interface ExtendedPropsViewModel {
     user: EventCalendarWithPeople[]
 }
 
+export interface DeleteViewModel {
+    Id: number[]
+}
+
 // Model
 export interface UserInfo {
     Id: number,

@@ -53,7 +53,7 @@ export interface AnnouncePublishEditDialogConfig {
 
 export interface DeleteDialogConfig {
     visible: boolean,
-    Id: number
+    Id: number[]
 }
 
 export interface FieldWorkEditDialoConfig {
