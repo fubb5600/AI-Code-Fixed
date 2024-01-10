@@ -1,43 +1,47 @@
 <template>
-    <v-col cols="4">
-        <div class="text-subtitle-2 font-weight-black mb-1">查詢日期(起)</div>
+    <v-col cols="3">
+        <div class="font-weight-bold">日期(起)</div>
         <v-text-field v-model="sDateS"
                       type="date"
                       density="compact"
-                      variant="solo"
+                      variant="outlined"
                       clearable
+                      hide-details
                       @update:modelValue="updateValue">
         </v-text-field>
     </v-col>
-    <v-col cols="4">
-        <div class="text-subtitle-2 font-weight-black mb-1">查詢日期(迄)</div>
+    <v-col cols="3">
+        <div class="font-weight-bold">日期(迄)</div>
         <v-text-field v-model="sDateE"
                       type="date"
                       density="compact"
-                      variant="solo"
+                      variant="outlined"
                       clearable
+                      hide-details
                       @update:modelValue="updateValue">
         </v-text-field>
     </v-col>
-    <v-col cols="4">
-        <div class="text-subtitle-2 font-weight-black mb-1">查詢員工</div>
+    <v-col cols="3">
+        <div class="font-weight-bold">員工</div>
         <v-select v-model="sUser"
                   :items="userItems"
                   item-title="text"
                   item-value="value"
                   density="compact"
-                  variant="solo"
+                   variant="outlined"
+                  hide-details
                   @update:modelValue="updateValue">
         </v-select>
     </v-col>
-    <v-col cols="4">
-        <div class="text-subtitle-2 font-weight-black mb-1">快速查詢</div>
+    <v-col cols="3">
+        <div class="font-weight-bold">快速查詢</div>
         <v-select v-model="sTimePeriord"
                   :items="timeItems"
                   item-title="text"
                   item-value="value"
                   density="compact"
-                  variant="solo"
+                  variant="outlined"
+                  hide-details
                   @update:modelValue="updateValue">
         </v-select>
     </v-col>

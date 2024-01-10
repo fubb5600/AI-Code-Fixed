@@ -1,43 +1,90 @@
 <template>
-    <BaseCard heading="打卡紀錄">
-        <v-card class="custom-outlined-card mb-10" variant="outlined">
-            <v-container>
+    <BaseCard>
+        <v-card-item class="pt-5">
+            <v-card class="custom-outlined-card mb-10 py-5" variant="outlined">
                 <v-card-item>
                     <v-row>
-                        <SearchConditionCard v-model="searchCondition" @result="searchResult" />
-
-                        <v-col cols="4">
-                            <v-checkbox class="mt-5"
-                                        v-model="isLateDay"
-                                        label="遲到"></v-checkbox>
-                        </v-col>
+                        <div class="d-flex align-items-center">
+                            <v-col cols="12">
+                                <v-text-field v-model="userName"
+                                              label="關鍵字查詢"
+                                              variant="outlined"
+                                              density="compact"
+                                              single-line
+                                              hide-details
+                                              prepend-inner-icon="mdi-magnify"
+                                              color="secondary">
+                                </v-text-field>
+                            </v-col>
+                            <v-col>
+                                <v-btn color="primary" @click="searchItem">查詢</v-btn>
+                            </v-col>
+                            <v-col>
+                                <v-btn variant="text" @click="show = !show">進階查詢</v-btn>
+                            </v-col>
+                        </div>
                     </v-row>
+
+
+                    <v-expand-transition>
+                        <div v-show="show">
+                            <v-divider class="mt-10" style="border-top: 1px dashed #000;"></v-divider>
+
+                            <v-card-item class="mt-5">
+                                <v-row>
+                                    <SearchConditionCard v-model="searchCondition" @result="searchResult" />
+
+                                </v-row>
+                                <v-row>
+                                    <v-checkbox class="font-weight-bold"
+                                                v-model="isLateDay"
+                                                color="secondary"
+                                                hide-details
+                                                label="遲到"></v-checkbox>
+                                </v-row>
+                            </v-card-item>
+                        </div>
+                    </v-expand-transition>
                 </v-card-item>
-                <v-card-action class="d-flex gap-2 justify-center">
-                    <v-btn prepend-icon="mdi-magnify"
-                           color="primary"
-                           @click="searchItem">
-                        SEARCH
+            </v-card>
+
+            
+            <v-row justify="end">
+                <v-col cols="auto" v-if="selected.length == 0">
+                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                        匯出
                     </v-btn>
-                    <v-btn color="accent"
-                           @click="">
-                        EXPORT
+                </v-col>
+                <v-col cols="auto" v-if="selected.length == 0">
+                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addUser">
+                        新增
                     </v-btn>
-                </v-card-action>
-            </v-container>
-        </v-card>
+                </v-col>
+                <v-col cols="auto" v-else>
+                    <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
+                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiUser(selected)">
+                        刪除
+                    </v-btn>
+                </v-col>
+            </v-row>
 
-
-        <v-data-table :headers="signInHeaders" :items="signInData" class="elevation-1"
-                      :sort-by="[{ key: 'SignInDate', order: 'desc' }]">
-            <template v-slot:body="{ items }">
-                <tr v-for="item in items" :key="item.raw.Id">
-                    <td>{{item.raw.UserInfo.EnglishName}}</td>
-                    <td>{{formatDateToString(item.raw.SignInDate,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                </tr>
-            </template>
-        </v-data-table>
-
+            <v-card class="custom-outlined-card mt-5" variant="outlined">
+                <v-data-table v-model="selected"
+                              :headers="headers"
+                              :items="signInData"
+                              item-value="Id"
+                              :sort-by="[{ key: 'SignInDate', order: 'desc' }]"
+                              return-object
+                              show-select>
+                    <template v-slot:item.UserInfo.EnglishName="{ value }">
+                        <td>{{ value }}</td>
+                    </template>
+                    <template v-slot:item.SignInDate="{ value }">
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
+                    </template>
+                </v-data-table>
+            </v-card>
+        </v-card-item>
 
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
@@ -60,7 +107,7 @@
         text: string;
         value: number | null;
     }
-
+    const show = ref(false);
     const signInData = ref<SignIn[] | null>([]);
     const isLateDay = ref(false);
     const loading = ref(false);
@@ -70,17 +117,17 @@
         sUser: 0,
         sTimePeriord: '',
     });
-    const signInHeaders = ref([
-        { title: '人員', align: 'start', key: 'UserName', sortable: false },
-        { title: '登錄時間', key: 'SignInDate' }
-    ]);
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
         title: '',
         message: '',
         iconConfig: null,
     });
-
+    const selected = ref([]);
+    const headers = ref([
+        { title: '人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
+        { title: '登錄時間', key: 'SignInDate' }
+    ]);
 
     onMounted(async () => {
         await searchItem();
@@ -132,7 +179,7 @@
 
 <style scoped>
     .custom-outlined-card {
-        border: #ffff;
+        border: 1px dashed #EAEAEA;
         border-radius: 10px !important;
         box-shadow: none !important;
         background-color: #f8f9fa;
