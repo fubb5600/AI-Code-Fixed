@@ -24,7 +24,7 @@ public class FieldWork
 
     [Display(Name = "編輯日期")]
     [Column(TypeName = "datetime")]
-    public DateTime EditDate { get; set; }
+    public DateTime EditDate { get; set; } = DateTime.Now;
 
 
     #region 關聯表       

@@ -1,33 +1,30 @@
 <template>
     <v-dialog v-model="dialogVisible" max-width="600px" persistent>
         <v-card>
-            <template v-slot:title>
-                <v-icon icon="mdi-checkbox-marked-outline"
-                        size="24"
-                        color="secondary"
-                        class="me-1 pb-1"></v-icon>
-                <span class="text-h6 font-weight-bold" style="color: #199dba;">{{ formTitle }}</span>
-            </template>
-
-            <v-divider class="mt-3"></v-divider>
-
+            <v-card-title class="d-flex align-center ma-2">
+                <v-icon class="mr-2" icon="mdi-checkbox-marked-outline" color="secondary"></v-icon>
+                <span class="text-h8 font-weight-bold text-secondary" align-center>{{ formTitle }}</span>
+                <v-spacer></v-spacer>
+                <v-btn icon="mdi-close" @click="closeDialog" variant="plain"></v-btn>
+            </v-card-title>
+            <v-divider></v-divider>
             <v-card-text>
                 <v-form ref="fieldFormRef">
                     <v-container>
-                        <v-row>
+                        <v-row justify="center">
                             <v-row no-gutters>
                                 <v-col cols="12">
-                                    <div class="text-subtitle-1 text-medium-emphasis">外勤日期(起)</div>
+                                    <div class="text-subtitle-1 text-medium-emphasis">外勤日期</div>
                                 </v-col>
                                 <v-col cols="6">
                                     <v-text-field v-model="fieldForm.FieldWorkDate"
                                                   :readonly="loading"
                                                   :rules="rules.required"
-                                                  density="compact"
                                                   placeholder="請填寫外勤日期"
-                                                  prepend-inner-icon="mdi-calendar"
+                                                  density="compact"
+                                                  variant="outlined"
                                                   type="date"
-                                                  variant="outlined" clearable></v-text-field>
+                                                  clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="3">
                                     <v-select v-model="fieldForm.TimeS"
@@ -53,7 +50,6 @@
                                     <div class="text-subtitle-1 text-medium-emphasis">外勤地點</div>
                                     <v-autocomplete v-model="fieldForm.CooperationUnitId"
                                                     :rules="rules.required"
-                                                    :readonly="loading"
                                                     :items="unitItems"
                                                     item-title="text"
                                                     item-value="value"
@@ -64,11 +60,11 @@
                                     <div class="text-subtitle-1 text-medium-emphasis">勤務說明</div>
                                     <v-textarea v-model="fieldForm.Memo"
                                                 :rules="rules.required2"
-                                                :readonly="loading"
-                                                variant="outlined"
                                                 placeholder="...請填寫"
-                                                clearable
-                                                clear-icon="mdi-close-circle">
+                                                clear-icon="mdi-close-circle"
+                                                density="compact"
+                                                variant="outlined"
+                                                clearable>
                                     </v-textarea>
                                 </v-col>
                             </v-row>
@@ -91,19 +87,20 @@
     import { type FieldWorkViewModel, type CooperationUnit, type FieldWork } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
+
     const props = defineProps({
         modelValue: {
             type: Boolean,
             required: true,
         },
-        addFieldWork: {
+        add: {
             type: Object as () => FieldWorkViewModel | null,
             default: null,
         },
-        editFieldWork: {
+        edit: {
             type: Object as () => FieldWork | null,
             default: null,
-        },
+        }
     });
 
     const emit = defineEmits<{
@@ -114,7 +111,7 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    }
+    };
 
     const formTitle = ref('');
     const fieldFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
@@ -132,37 +129,39 @@
         Memo: '',
         CooperationUnitId: 0,
     });
-    const initializeFieldForm = (fieldWorkData: any) => {
-        if (fieldWorkData) {
-            if (fieldWorkData.Id === 0) {
-                formTitle.value = "新增使用者";
-                fieldForm.value = fieldWorkData;
-                fieldForm.value.TimeS = "09";
-                fieldForm.value.TimeE = "18";
-            }
-            else if (fieldWorkData.Id > 0) {
-                formTitle.value = "編輯使用者";
-                fieldForm.value.FieldWorkDate = formatDateToString(fieldWorkData.FieldWorkDateS, { pattern: 'YYYY-MM-DD' });
-                fieldForm.value.TimeS = new Date(fieldWorkData.FieldWorkDateS).getHours().toString().padStart(2, '0');
-                fieldForm.value.TimeE = new Date(fieldWorkData.FieldWorkDateE).getHours().toString().padStart(2, '0');
-                fieldForm.value.Memo = fieldWorkData.Memo;
-                fieldForm.value.CooperationUnitId = fieldWorkData.CooperationUnitId;
-                fieldForm.value.Id = fieldWorkData.Id;
-            }
-        }
-    };
+    
 
-    watch(() => props.addFieldWork, (newVal) => {
+    watch(() => props.add, (newVal) => {
         initializeFieldForm(newVal);
     });
 
-    watch(() => props.editFieldWork, (newVal) => {
+    watch(() => props.edit, (newVal) => {
         initializeFieldForm(newVal);
     });
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
     });
+
+    const initializeFieldForm = (data: any) => {
+        if (data) {
+            if (data.Id === 0) {
+                formTitle.value = "新增外勤紀錄";
+                fieldForm.value = data;
+                fieldForm.value.TimeS = "09";
+                fieldForm.value.TimeE = "18";
+            }
+            else if (data.Id > 0) {
+                formTitle.value = "編輯外勤紀錄";
+                fieldForm.value.FieldWorkDate = formatDateToString(data.FieldWorkDateS, { pattern: 'YYYY-MM-DD' });
+                fieldForm.value.TimeS = new Date(data.FieldWorkDateS).getHours().toString().padStart(2, '0');
+                fieldForm.value.TimeE = new Date(data.FieldWorkDateE).getHours().toString().padStart(2, '0');
+                fieldForm.value.Memo = data.Memo;
+                fieldForm.value.CooperationUnitId = data.CooperationUnitId;
+                fieldForm.value.Id = data.Id;
+            }
+        }
+    };
 
     const closeDialog = () => {
         emit('update:modelValue', !dialogVisible.value);
@@ -195,7 +194,7 @@
     };
 
     const save = () => {
-        if (props.addFieldWork?.Id === 0) {
+        if (props.add?.Id === 0) {
             addData();
         }
         else {

@@ -70,6 +70,7 @@ export interface FieldWorkQueryViewModel {
     UserInfoId: number,
     TimePeriod: string,
     CooperationUnitId: number,
+    KeyWords: string
 }
 
 export interface TakeLeaveSettingViewModel {

@@ -1,77 +1,108 @@
 <template>
-    <BaseCard heading="外勤登錄管理">
-        <v-card class="custom-outlined-card mb-10" variant="outlined">
-            <v-container>
+    <BaseCard>
+        <v-card-item class="pt-5">
+            <v-card class="custom-outlined-card mb-10 py-5" variant="outlined">
                 <v-card-item>
                     <v-row>
-                        <SearchConditionCard v-model="searchCondition" @result="searchResult" />
-
-                        <v-col cols="4">
-                            <div class="text-subtitle-2 font-weight-black mb-1">外勤地點</div>
-                            <v-autocomplete v-model="cooperationUnit"
-                                            :items="unitItems"
-                                            item-title="text"
-                                            item-value="value"
-                                            density="compact"
-                                            variant="solo">
-                            </v-autocomplete>
-                        </v-col>
+                        <div class="d-flex align-items-center">
+                            <v-col cols="12">
+                                <v-text-field class="ml-4"
+                                              v-model="keywords"
+                                              label="關鍵字查詢"
+                                              variant="outlined"
+                                              density="compact"
+                                              single-line
+                                              hide-details
+                                              prepend-inner-icon="mdi-magnify"
+                                              color="secondary">
+                                </v-text-field>
+                            </v-col>
+                            <v-col>
+                                <v-btn color="primary" @click="searchItem">查詢</v-btn>
+                            </v-col>
+                            <v-col>
+                                <v-btn variant="text" @click="show = !show">進階查詢</v-btn>
+                            </v-col>
+                        </div>
                     </v-row>
+
+                    <v-expand-transition>
+                        <div v-show="show">
+                            <v-divider class="mt-10" style="border-top: 1px dashed #000;"></v-divider>
+
+                            <v-card-item class="mt-5">
+                                <v-row>
+                                    <SearchCard v-model="searchCard" @result="searchResult" />
+
+                                    <v-col cols="4">
+                                        <div class="font-weight-bold">外勤地點</div>
+                                        <v-autocomplete v-model="cooperationUnit"
+                                                        :items="unitItems"
+                                                        item-title="text"
+                                                        item-value="value"
+                                                        density="compact"
+                                                        variant="outlined"
+                                                        clearable
+                                                        hide-details>
+                                        </v-autocomplete>
+                                    </v-col>
+                                </v-row>
+                            </v-card-item>
+                        </div>
+                    </v-expand-transition>
                 </v-card-item>
-                <v-card-action class="d-flex gap-2 justify-center">
-                    <v-btn prepend-icon="mdi-magnify"
-                           color="primary"
-                           @click="searchItem">
-                        SEARCH
+            </v-card>
+
+            <v-row justify="end">
+                <v-col cols="auto" v-if="selected.length == 0">
+                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                        匯出
                     </v-btn>
-                    <v-btn color="secondary"
-                           @click="addFieldWork">
-                        ADD NEW
+                </v-col>
+                <v-col cols="auto" v-if="selected.length == 0">
+                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addFieldWork">
+                        新增
                     </v-btn>
-                    <v-btn color="accent"
-                           @click="">
-                        EXPORT
+                </v-col>
+                <v-col cols="auto" v-else>
+                    <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
+                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiSignIn(selected)">
+                        刪除
                     </v-btn>
-                </v-card-action>
-            </v-container>
-        </v-card>
+                </v-col>
+            </v-row>
 
 
-        <v-data-table :headers="fieldHeaders" :items="fieldData" class="elevation-1"
-                      :sort-by="[{ key: 'FieldWorkDate', order: 'desc' }]">
-            <template v-slot:body="{ items }">
-                <tr v-for="item in items" :key="item.raw.Id">
-                    <td>{{item.raw.UserInfo.EnglishName}}</td>
-                    <td>{{formatDateToString(item.raw.FieldWorkDateS,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    <td>{{formatDateToString(item.raw.FieldWorkDateE,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    <td>{{item.raw.CooperationUnit.UnitName}}</td>
-                    <td>{{item.raw.Memo}}</td>
-                    <td>{{formatDateToString(item.raw.EditDate,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    <td>
-                        <v-tooltip location="top">
-                            <template v-slot:activator="{ props }">
-                                <v-icon v-bind="props" @click="editFieldWork(item.raw)">
-                                    mdi-lead-pencil
-                                </v-icon>
-                            </template>
-                            <span>編輯</span>
-                        </v-tooltip>
-                        <v-tooltip location="top">
-                            <template v-slot:activator="{ props }">
-                                <v-icon v-bind="props" @click="deleteFieldWork(item.raw.Id)">
-                                    mdi-delete
-                                </v-icon>
-                            </template>
-                            <span>刪除</span>
-                        </v-tooltip>
-                    </td>
-                </tr>
-            </template>
-        </v-data-table>
+            <v-card class="custom-outlined mt-5" variant="outlined">
+                <v-data-table v-model="selected"
+                              :headers="headers"
+                              :items="fieldData"
+                              item-value="Id"
+                              :sort-by="[{ key: 'FieldWorkDate', order: 'desc' }]"
+                              return-object
+                              show-select>
+                    <template v-slot:item.FieldWorkDateS="{ value }">
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
+                    </template>
+                    <template v-slot:item.FieldWorkDateE="{ value }">
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
+                    </template>
+                    <template v-slot:item.EditDate="{ value }">
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
+                    </template>
+                    <template v-slot:item.Action="{ item }">
+                        <v-icon color="primary" @click="editFieldWork(item)">
+                            mdi-lead-pencil
+                        </v-icon>
+                        <v-icon color="primary" @click="deleteFieldWork(item.Id)">mdi-delete</v-icon>
+                    </template>
+                </v-data-table>
+            </v-card>
+        </v-card-item>
 
 
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
-        <FieldWorkEditDialog v-model="fieldEditDialog.visible" @result="fieldDialogResult" :addFieldWork="fieldEditDialog.addField" :editFieldWork="fieldEditDialog.editField" />
+        <FieldWorkEditDialog v-model="fieldEditDialog.visible" @result="fieldDialogResult" :add="fieldEditDialog.add" :edit="fieldEditDialog.edit" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -81,11 +112,11 @@
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type FieldWorkEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type FieldWork, type FieldWorkQueryViewModel, type FieldWorkViewModel, type CooperationUnit } from '@/types/apiInterface';
+    import { type FieldWork, type FieldWorkQueryViewModel, type FieldWorkViewModel, type CooperationUnit, type DeleteViewModel } from '@/types/apiInterface';
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import { formatDateToString } from '@/utils/momentUtils';
-    import SearchConditionCard from '@/components/SearchConditionCard.vue'
+    import SearchCard from '@/components/SearchCard.vue'
     import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue'
     import DeleteDialog from '@/components/DeleteDialog.vue'
 
@@ -94,7 +125,11 @@
         value: number | null;
     }
 
+    const actionMode = ref('');
+    const keywords = ref('');
     const cooperationUnit = ref(0);
+    const show = ref(false);
+    const selected = ref([]);
     const unitItems = ref<SelectedOption[]>([]);
     const fieldData = ref<FieldWork[] | null>([]);
     const defaultData = ref<FieldWorkViewModel>({
@@ -105,11 +140,11 @@
         Memo: '',
         CooperationUnitId: 0,
     });
-    const fieldHeaders = ref([
-        { title: '人員', key: 'UserName', align: 'start', sortable: false },
+    const headers = ref([
+        { title: '人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
         { title: '外勤日期(起)', key: 'FieldWorkDateS' },
         { title: '外勤日期(迄)', key: 'FieldWorkDateE' },
-        { title: '地點', key: 'CooperationUnit' },
+        { title: '地點', key: 'CooperationUnit.UnitName' },
         { title: '勤務說明', key: 'Memo', sortable: false },
         { title: '編輯日期', key: 'EditDate' },
         { title: '動作', key: 'Action', sortable: false }
@@ -120,7 +155,7 @@
         message: '',
         iconConfig: null,
     });
-    const searchCondition = ref({
+    const searchCard = ref({
         sDateS: '',
         sDateE: '',
         sUser: 0,
@@ -128,14 +163,14 @@
     });
     const fieldEditDialog = ref<FieldWorkEditDialoConfig>({
         visible: false,
-        addField: null,
-        editField: null,
+        add: null,
+        edit: null,
     });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
-        Id: 0
+        Id: []
     });
-    const actionMode = ref('');
+    
 
     onMounted(async () => {
         await getCooperationUnit();
@@ -167,11 +202,12 @@
     const searchItem = async () => {
         const url = '/api/Main/FieldWork';
         const param: FieldWorkQueryViewModel = {
-            DateS: searchCondition.value.sDateS,
-            DateE: searchCondition.value.sDateE,
-            UserInfoId: searchCondition.value.sUser,
-            TimePeriod: searchCondition.value.sTimePeriord,
-            CooperationUnitId: cooperationUnit.value
+            DateS: searchCard.value.sDateS,
+            DateE: searchCard.value.sDateE,
+            UserInfoId: searchCard.value.sUser,
+            TimePeriod: searchCard.value.sTimePeriord,
+            CooperationUnitId: cooperationUnit.value,
+            KeyWords: keywords.value
         };
 
         try {
@@ -187,12 +223,14 @@
         }
     };
 
-    const deleteData = async (userInfoId: number) => {
+    const deleteData = async (Id: number[]) => {
         const url = '/api/Main/FieldWork';
-        const param = { Id: userInfoId };
+        const data: DeleteViewModel = {
+            Id: Id
+        }
 
         try {
-            const response: ApiResponse<any> = await del<any>(url, param);
+            const response: ApiResponse<any> = await del<any>(url, data);
             if (response.StatusCode === 200) {
                 openSuccessDialog(`${actionMode.value}成功！`);
                 await searchItem();
@@ -208,31 +246,39 @@
 
     const addFieldWork = () => {
         actionMode.value = '新增';
-        fieldEditDialog.value.addField = Object.assign({}, defaultData.value);
+        fieldEditDialog.value.add = Object.assign({}, defaultData.value);
         fieldEditDialog.value.visible = true;
     };
 
     const editFieldWork = (fieldWork: FieldWork) => {
         actionMode.value = '更新';
-        fieldEditDialog.value.editField = fieldWork;
+        fieldEditDialog.value.edit = fieldWork;
         fieldEditDialog.value.visible = true;
     };
 
     const deleteFieldWork = (Id: number) => {
         actionMode.value = '刪除';
-        deleteDialog.value.Id = Id;
+        deleteDialog.value.Id = [Id];
         deleteDialog.value.visible = true;
+    };
+
+    const deleteMultiFieldWork = (selected: FieldWork[]) => {
+        if (selected.length > 0) {
+            actionMode.value = '刪除';
+            deleteDialog.value.Id = selected.map(i => i.Id);
+            deleteDialog.value.visible = true;
+        }
     };
 
     const searchResult = async (condition: any) => {
         if (condition) {
-            searchCondition.value = condition;
+            searchCard.value = condition;
         }
     };
 
-    const deleteDialogResult = async (userInfoId: number) => {
-        if (userInfoId) {
-            deleteData(userInfoId);
+    const deleteDialogResult = async (Id: number[]) => {
+        if (Id) {
+            deleteData(Id);
         }
     };
 
@@ -245,8 +291,6 @@
             openErrorDialog(`${actionMode.value}失敗！`);
         }
     };
-
-
 
     const openSuccessDialog = (message: string) => {
         messageDialog.value.visible = true;

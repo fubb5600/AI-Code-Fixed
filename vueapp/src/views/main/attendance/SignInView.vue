@@ -61,7 +61,7 @@
                 </v-col>
             </v-row>
 
-            <v-card class="custom-outlined-card mt-5" variant="outlined">
+            <v-card class="custom-outlined mt-5" variant="outlined">
                 <v-data-table v-model="selected"
                               :headers="headers"
                               :items="signInData"
@@ -69,9 +69,6 @@
                               :sort-by="[{ key: 'SignInDate', order: 'desc' }]"
                               return-object
                               show-select>
-                    <template v-slot:item.UserInfo.EnglishName="{ value }">
-                        <td>{{ value }}</td>
-                    </template>
                     <template v-slot:item.SignInDate="{ value }">
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>

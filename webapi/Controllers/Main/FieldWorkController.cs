@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Interface.Repository;
 using webapi.Models;
+using webapi.Repository;
 using webapi.Services;
 using webapi.ViewModels;
 
@@ -103,11 +104,11 @@ public class FieldWorkController : ControllerBase
     public IActionResult Post([FromBody] FieldWorkViewModel request)
     {
         try
-        {
-            UserDTO userDTO = _tokenService.GetUser(User);
-
+        {           
             if (request.Id == 0)
             {
+                UserDTO userDTO = _tokenService.GetUser(User);
+
                 var fieldWorkDateS = DateTime.ParseExact(
                      string.Format("{0:yyyy-MM-dd} {1:D2}", request.FieldWorkDate, request.TimeS), "yyyy-MM-dd HH", CultureInfo.InvariantCulture);
 
@@ -118,7 +119,7 @@ public class FieldWorkController : ControllerBase
                 fieldWork.FieldWorkDateS = fieldWorkDateS;
                 fieldWork.FieldWorkDateE = fieldWorkDateE;
                 fieldWork.UserInfoId = userDTO.UserInfoId;
-                fieldWork.EditDate = DateTime.Now;
+
                 _fieldWorkReponsitory.Add(fieldWork);
 
                 return StatusCode(201, "新增成功");
@@ -140,11 +141,11 @@ public class FieldWorkController : ControllerBase
     public IActionResult Put([FromBody] FieldWorkViewModel request)
     {
         try
-        {
-            UserDTO userDTO = _tokenService.GetUser(User);
-
+        {           
             if (request.Id > 0)
             {
+                UserDTO userDTO = _tokenService.GetUser(User);
+
                 var fieldWork = _fieldWorkReponsitory.GetById(request.Id);
 
                 if (fieldWork == null)
@@ -162,7 +163,7 @@ public class FieldWorkController : ControllerBase
                 fieldWork.FieldWorkDateE = fieldWorkDateE;
                 fieldWork.CooperationUnitId = request.CooperationUnitId;
                 fieldWork.Memo = request.Memo;
-                fieldWork.EditDate = DateTime.Now;
+
                 _fieldWorkReponsitory.Update(fieldWork);
 
                 return Ok("更新成功");
@@ -178,20 +179,28 @@ public class FieldWorkController : ControllerBase
     /// <summary>
     /// 刪除 外勤資訊
     /// </summary>
-    /// <param name="Id">外勤Id</param> 
+    /// <param name="request">外勤Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    public IActionResult Delete(int Id)
+    public IActionResult Delete(DeleteViewModel request)
     {
-        var fieldWork = _fieldWorkReponsitory.GetById(Id);
-
-        if (fieldWork == null)
+        if (request.Id.Count > 0)
         {
-            return NotFound("沒有該筆資料");
+            foreach (int id in request.Id)
+            {
+                var fieldWork = _fieldWorkReponsitory.GetById(id);
+
+                if (fieldWork == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                _fieldWorkReponsitory.Delete(fieldWork);
+            }
+
+            return Ok("刪除成功");
         }
 
-        _fieldWorkReponsitory.Delete(fieldWork);
-
-        return Ok("刪除成功");
+        return BadRequest();
     }
 }

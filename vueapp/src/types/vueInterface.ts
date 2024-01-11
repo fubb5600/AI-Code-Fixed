@@ -58,8 +58,8 @@ export interface DeleteDialogConfig {
 
 export interface FieldWorkEditDialoConfig {
     visible: boolean,
-    addField: FieldWorkViewModel | null,
-    editField: FieldWork | null
+    add: FieldWorkViewModel | null,
+    edit: FieldWork | null
 }
 
 export interface CooperationUnitEditDialogConfig {
