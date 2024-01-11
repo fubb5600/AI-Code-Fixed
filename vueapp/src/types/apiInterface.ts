@@ -19,7 +19,8 @@ export interface SignInQueryViewModel {
     DateE: string,
     UserInfoId: number,
     TimePeriod: string,
-    isLateDay: boolean
+    isLateDay: boolean,
+    KeyWords: string
 }
 
 export interface SignInViewModel {

@@ -9,5 +9,6 @@ namespace webapi.ViewModels
         public int? UserInfoId { get; set; }
         public string? TimePeriod { get; set; } = string.Empty;
         public bool? isLateDay { get; set; }
+        public string? KeyWords { get; set; } = string.Empty;
     }
 }

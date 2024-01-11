@@ -1,10 +1,13 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
+using webapi.Repository;
 using webapi.ViewModels;
+using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
 
 namespace webapi.Controllers.Main;
@@ -13,12 +16,12 @@ namespace webapi.Controllers.Main;
 [Route("api/Main/[controller]")]
 public class SignInController : ControllerBase
 {
-    private readonly ISignInRepository _SignInRepository;
+    private readonly ISignInRepository _signInRepository;
     private readonly IMapper _mapper;
 
-    public SignInController(ISignInRepository SignInRepository, IMapper mapper)
+    public SignInController(ISignInRepository signInRepository, IMapper mapper)
     {
-        _SignInRepository = SignInRepository;
+        _signInRepository = signInRepository;
         _mapper = mapper;
     }
 
@@ -88,10 +91,14 @@ public class SignInController : ControllerBase
                 condition = condition.And(item => item.SignInDate.TimeOfDay > nineAM);
             }
         }
+        if (!string.IsNullOrEmpty(query.KeyWords))
+        {
+            condition = item => EF.Functions.Like(item.UserInfo.EnglishName, $"%{query.KeyWords}%");
+        }
 
-        var SignIn = _SignInRepository.GetByCondition(condition);
+        var signIn = _signInRepository.GetByCondition(condition);
 
-        return Ok(SignIn ?? Enumerable.Empty<SignIn>());
+        return Ok(signIn ?? Enumerable.Empty<SignIn>());
     }
 
     /// <summary>
@@ -103,9 +110,9 @@ public class SignInController : ControllerBase
     {
         Expression<Func<SignIn, bool>> condition = item => item.SignInDate.Date == DateTime.Now.Date;
 
-        var SignIn = _SignInRepository.GetByCondition(condition);
+        var signIn = _signInRepository.GetByCondition(condition);
 
-        return Ok(SignIn ?? Enumerable.Empty<SignIn>());
+        return Ok(signIn ?? Enumerable.Empty<SignIn>());
     }
 
     /// <summary>
@@ -120,8 +127,8 @@ public class SignInController : ControllerBase
         {
             if (request.Id == 0)
             {
-                SignIn SignIn = _mapper.Map<SignIn>(request);
-                _SignInRepository.Add(SignIn);
+                SignIn signIn = _mapper.Map<SignIn>(request);
+                _signInRepository.Add(signIn);
 
                 return StatusCode(201, "新增成功");
             }
@@ -131,5 +138,33 @@ public class SignInController : ControllerBase
         {
             return BadRequest(ex.Message);
         }
+    }
+
+    /// <summary>
+    /// 刪除 登錄資訊
+    /// </summary>
+    /// <param name="request">登錄資訊Id</param> 
+    /// <returns>刪除結果</returns>
+    [HttpDelete]
+    public IActionResult Delete(DeleteViewModel request)
+    {
+        if (request.Id.Count > 0)
+        {
+            foreach (int id in request.Id)
+            {
+                var signIn = _signInRepository.GetById(id);
+
+                if (signIn == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                _signInRepository.Delete(signIn);
+            }
+
+            return Ok("刪除成功");
+        }
+
+        return BadRequest();
     }
 }

@@ -1,5 +1,5 @@
 <template>
-    <v-col cols="3">
+    <v-col cols="4">
         <div class="font-weight-bold">日期(起)</div>
         <v-text-field v-model="sDateS"
                       type="date"
@@ -10,7 +10,7 @@
                       @update:modelValue="updateValue">
         </v-text-field>
     </v-col>
-    <v-col cols="3">
+    <v-col cols="4">
         <div class="font-weight-bold">日期(迄)</div>
         <v-text-field v-model="sDateE"
                       type="date"
@@ -21,7 +21,7 @@
                       @update:modelValue="updateValue">
         </v-text-field>
     </v-col>
-    <v-col cols="3">
+    <v-col cols="4">
         <div class="font-weight-bold">員工</div>
         <v-select v-model="sUser"
                   :items="userItems"
@@ -33,7 +33,7 @@
                   @update:modelValue="updateValue">
         </v-select>
     </v-col>
-    <v-col cols="3">
+    <v-col cols="4">
         <div class="font-weight-bold">快速查詢</div>
         <v-select v-model="sTimePeriord"
                   :items="timeItems"

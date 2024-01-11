@@ -132,3 +132,10 @@ $sizes: ( "display-1": 44px, "display-2": 40px, "display-3": 30px, "h1": 36px, "
     text-align: center;
     vertical-align: middle;
 }
+
+.v-card .custom-outlined-card {
+    border: 1px dashed #EAEAEA;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    background-color: #f8f9fa;
+}
