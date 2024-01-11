@@ -41,6 +41,7 @@ export interface TakeLeaveQueryViewModel {
     UserInfoId: number,
     TimePeriod: string,
     TakeLeaveTypeId: number,
+    KeyWords: string
 }
 
 export interface TakeLeaveViewModel {

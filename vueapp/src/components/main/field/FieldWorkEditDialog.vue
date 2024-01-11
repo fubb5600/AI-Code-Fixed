@@ -14,7 +14,7 @@
                         <v-row justify="center">
                             <v-row no-gutters>
                                 <v-col cols="12">
-                                    <div class="text-subtitle-1 text-medium-emphasis">外勤日期</div>
+                                    <div class="font-weight-medium">外勤日期</div>
                                 </v-col>
                                 <v-col cols="6">
                                     <v-text-field v-model="fieldForm.FieldWorkDate"
@@ -47,7 +47,7 @@
                             </v-row>
                             <v-row no-gutters>
                                 <v-col cols="12">
-                                    <div class="text-subtitle-1 text-medium-emphasis">外勤地點</div>
+                                    <div class="font-weight-medium">外勤地點</div>
                                     <v-autocomplete v-model="fieldForm.CooperationUnitId"
                                                     :rules="rules.required"
                                                     :items="unitItems"
@@ -57,7 +57,7 @@
                                                     variant="outlined"></v-autocomplete>
                                 </v-col>
                                 <v-col cols="12">
-                                    <div class="text-subtitle-1 text-medium-emphasis">勤務說明</div>
+                                    <div class="font-weight-medium">勤務說明</div>
                                     <v-textarea v-model="fieldForm.Memo"
                                                 :rules="rules.required2"
                                                 placeholder="...請填寫"
@@ -203,7 +203,7 @@
     };
 
     const addData = async () => {
-        const valid = await fieldFormRef.value?.validate();
+        const { valid } = await fieldFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
@@ -229,7 +229,7 @@
     };
 
     const updateData = async () => {
-        const valid = await fieldFormRef.value?.validate();
+        const { valid }= await fieldFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;

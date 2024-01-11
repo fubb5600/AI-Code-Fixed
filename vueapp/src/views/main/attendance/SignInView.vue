@@ -61,7 +61,7 @@
                 </v-col>
             </v-row>
 
-            <v-card class="custom-outlined mt-5" variant="outlined">
+            <v-card class="custom-outlined-card mt-5" variant="outlined">
                 <v-data-table v-model="selected"
                               :headers="headers"
                               :items="signInData"

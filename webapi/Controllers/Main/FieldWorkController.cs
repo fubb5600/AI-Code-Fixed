@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 using System.Linq.Expressions;
 using webapi.DTOs;
@@ -84,10 +85,13 @@ public class FieldWorkController : ControllerBase
                     break;
             }
         }
-
         if (query.CooperationUnitId > 0)
         {
             condition = condition.And(item => item.CooperationUnitId == query.CooperationUnitId);
+        }
+        if (!string.IsNullOrEmpty(query.KeyWords))
+        {
+            condition = item => EF.Functions.Like(item.UserInfo.EnglishName, $"%{query.KeyWords}%");
         }
 
         var fieldWork = _fieldWorkReponsitory.GetByCondition(condition);

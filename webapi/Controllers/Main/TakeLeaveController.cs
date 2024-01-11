@@ -9,6 +9,7 @@ using webapi.Models;
 using webapi.Services;
 using webapi.ViewModels;
 using webapi.Utilities;
+using Microsoft.EntityFrameworkCore;
 
 namespace webapi.Controllers.Main;
 
@@ -92,6 +93,11 @@ public class TakeLeaveController : ControllerBase
         {
             condition = condition.And(item => item.TakeLeaveDaysRule.Id == query.TakeLeaveTypeId);
         }
+        if (!string.IsNullOrEmpty(query.KeyWords))
+        {
+            condition = item => EF.Functions.Like(item.UserInfo.EnglishName, $"%{query.KeyWords}%");
+        }
+
         var takeLeave = _takeLeaveReponsitory.GetByCondition(condition);
 
         return Ok(takeLeave ?? Enumerable.Empty<TakeLeave>());
@@ -121,10 +127,10 @@ public class TakeLeaveController : ControllerBase
     {
         try
         {
-            UserDTO userDTO = _tokenService.GetUser(User);
-
             if (request.Id == 0)
             {
+                UserDTO userDTO = _tokenService.GetUser(User);
+
                 var tDateS = DateTime.ParseExact(
                      string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
                 var tDateE = DateTime.ParseExact(
@@ -141,6 +147,7 @@ public class TakeLeaveController : ControllerBase
                 takeLeave.TotalHours = (float)totalHours;
                 takeLeave.SignStatus = false;
                 takeLeave.CreateDate = DateTime.Now;
+
                 _takeLeaveReponsitory.Add(takeLeave);
 
                 return StatusCode(201, "新增成功");
@@ -163,10 +170,10 @@ public class TakeLeaveController : ControllerBase
     {
         try
         {
-            UserDTO userDTO = _tokenService.GetUser(User);
-
             if (request.Id > 0)
             {
+                UserDTO userDTO = _tokenService.GetUser(User);
+
                 var takeLeave = _takeLeaveReponsitory.GetById(request.Id);
 
                 if (takeLeave == null)
@@ -186,7 +193,9 @@ public class TakeLeaveController : ControllerBase
                 takeLeave.TakeLeaveDateS = tDateS;
                 takeLeave.TakeLeaveDateE = tDateE;
                 takeLeave.TotalHours = (float)totalHours;
+                takeLeave.Memo = request.Memo;
                 takeLeave.TakeLeaveDaysRuleId = request.TakeLeaveTypeId;
+
                 _takeLeaveReponsitory.Update(takeLeave);
 
                 return Ok("更新成功");
@@ -202,22 +211,28 @@ public class TakeLeaveController : ControllerBase
     /// <summary>
     /// 刪除 請假資訊
     /// </summary>
-    /// <param name="Id">請假Id</param> 
+    /// <param name="request">請假Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    public IActionResult Delete(int Id)
+    public IActionResult Delete(DeleteViewModel request)
     {
-        var takeLeave = _takeLeaveReponsitory.GetById(Id);
-
-        if (takeLeave == null)
+        if (request.Id.Count > 0)
         {
-            return NotFound("沒有該筆資料");
+            foreach (int id in request.Id)
+            {
+                var takeLeave = _takeLeaveReponsitory.GetById(id);
+
+                if (takeLeave == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                _takeLeaveReponsitory.Delete(takeLeave);
+            }
+
+            return Ok("刪除成功");
         }
 
-        _takeLeaveReponsitory.Delete(takeLeave);
-
-        return Ok("刪除成功");
-    }
-
-
+        return BadRequest();
+    }    
 }

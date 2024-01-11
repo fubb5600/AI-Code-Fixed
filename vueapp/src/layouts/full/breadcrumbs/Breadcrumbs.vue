@@ -3,7 +3,7 @@
         <template v-slot:title="{ item }">
             <v-breadcrumbs-item :to="item.path"
                                 exact>
-                {{ item.meta.title }}
+                  {{ item.meta.title }}
             </v-breadcrumbs-item>
         </template>
     </v-breadcrumbs>
@@ -25,10 +25,12 @@
 
     const getBreadCrumb = () => {
         let matched = currentRoute.value.matched.filter((item) => item.meta && item.meta.title && item.children.length !== 1);
-
+        let mainTitle = currentRoute.value.meta.main;
+    
         if (!isHome()) {
-            matched = [{ path: '/', meta: { title: '首頁' } } as any].concat(matched);
+            matched = [{ path: '/', meta: { title: '首頁' } }, { path: '', meta: { title: mainTitle } } as any].concat(matched);
         }
+     
         breadcrumbList.value = matched;
         console.log(breadcrumbList.value);
     };

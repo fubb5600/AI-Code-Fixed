@@ -73,7 +73,7 @@
             </v-row>
 
 
-            <v-card class="custom-outlined mt-5" variant="outlined">
+            <v-card class="custom-outlined-card mt-5" variant="outlined">
                 <v-data-table v-model="selected"
                               :headers="headers"
                               :items="fieldData"
@@ -312,12 +312,3 @@
         };
     }
 </script>
-
-<style scoped>
-    .custom-outlined-card {
-        border: #ffff;
-        border-radius: 10px !important;
-        box-shadow: none !important;
-        background-color: #f8f9fa;
-    }
-</style>
