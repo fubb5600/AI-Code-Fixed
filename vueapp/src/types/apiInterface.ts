@@ -102,7 +102,7 @@ export interface TakeLeaveDaysRuleViewModel {
 export interface CooperationUnitViewModel {
     Id: number,
     UnitName: string,
-    Status: boolean
+    Status: string
 }
 
 export interface FormFilesDTO {
@@ -217,7 +217,7 @@ export interface TakeLeaveType {
 export interface CooperationUnit {
     Id: number,
     UnitName: string,
-    Status: boolean
+    Status: string
 }
 
 export interface FieldWork {

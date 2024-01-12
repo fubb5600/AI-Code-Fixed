@@ -8,7 +8,6 @@
                                   variant="outlined"
                                   density="compact"
                                   single-line
-                                  hide-details
                                   color="secondary">
                         <template v-slot:prepend-inner>
                             <v-tooltip location="bottom">
@@ -41,23 +40,24 @@
                 </v-col>
             </v-row>
 
-
-            <v-data-table v-model="selected"
-                          :headers="headers"
-                          :items="userData"
-                          item-value="Id"
-                          return-object
-                          show-select>
-                <template v-slot:item.Status="{ value }">
-                    <v-chip :color="getColor(value)"> {{ displayNameForTableType(value.toString()) }} </v-chip>
-                </template>
-                <template v-slot:item.Action="{ item }">
-                    <v-icon color="primary" v-bind="props" @click="editUser(item)">
-                        mdi-lead-pencil
-                    </v-icon>
-                    <v-icon color="primary" v-bind="props" @click="deleteUser(item.Id)">mdi-delete</v-icon>
-                </template>
-            </v-data-table>
+            <v-card class="custom-outlined-card mt-5" variant="outlined">
+                <v-data-table v-model="selected"
+                              :headers="headers"
+                              :items="userData"
+                              item-value="Id"
+                              return-object
+                              show-select>
+                    <template v-slot:item.Status="{ value }">
+                        <v-chip :color="getColor(value)"> {{ displayNameForTableType(value.toString()) }} </v-chip>
+                    </template>
+                    <template v-slot:item.Action="{ item }">
+                        <v-icon color="primary" v-bind="props" @click="editUser(item)">
+                            mdi-lead-pencil
+                        </v-icon>
+                        <v-icon color="primary" v-bind="props" @click="deleteUser(item.Id)">mdi-delete</v-icon>
+                    </template>
+                </v-data-table>
+            </v-card>
         </v-card-item>
 
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />

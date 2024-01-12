@@ -1,82 +1,72 @@
 <template>
-    <BaseCard heading="合作單位維護">
-        <v-container>
-            <v-row justify="end">
-                <v-col cols="4">
-                    <v-text-field v-model="keyWords"
+    <BaseCard>
+        <v-card-item class="pt-5">
+            <v-row>
+                <v-col cols="4" class="me-auto">
+                    <v-text-field v-model="keywords"
                                   label="關鍵字查詢"
                                   variant="outlined"
                                   density="compact"
                                   single-line
-                                  hide-details>
+                                  color="secondary">
                         <template v-slot:prepend-inner>
                             <v-tooltip location="bottom">
                                 <template v-slot:activator="{ props }">
                                     <v-icon v-bind="props"
                                             icon="mdi-magnify" @click="searchItem" :loading="loading"></v-icon>
                                 </template>
-
-                                SEARCH
+                                查詢
                             </v-tooltip>
                             <v-divider class="ms-3" inset vertical></v-divider>
                         </template>
                     </v-text-field>
                 </v-col>
-                <v-col cols="auto">
-                    <v-btn class="mb-10 mt-1" prepend-icon="mdi-plus" color="secondary" @click="addCooperationUnit">
-                        ADDNEW
+
+
+                <v-col cols="auto" v-if="selected.length == 0">
+                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                        匯出
+                    </v-btn>
+                </v-col>
+                <v-col cols="auto" v-if="selected.length == 0">
+                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addCooperationUnit">
+                        新增
+                    </v-btn>
+                </v-col>
+                <v-col cols="auto" v-else>
+                    <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
+                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiCooperationUnit(selected)">
+                        刪除
                     </v-btn>
                 </v-col>
             </v-row>
 
-            <v-card>
-                <v-table class="sample-table">
-                    <thead>
-                        <tr>
-                            <th>合作單位</th>
-                            <th>狀態</th>
-                            <th>動作</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(item,index) in cooperationUnitData" :key="item.Id" v-bind:class="{'table-subColor':index % 2 == 1}">
-                            <td>
-                                <h6 class="text-subtitle-1">{{item.UnitName}}</h6>
-                            </td>
-                            <td v-if="item && item.Status !== undefined" :style="{ color: item.Status.toString() === 'true' ? 'green' : item.Status.toString() === 'false' ? 'red' : '' }">
-                                <v-icon size="small">
-                                    {{ item.Status.toString() === 'true' ? 'mdi-check-circle-outline' : item.Status.toString() === 'false' ? 'mdi-minus-circle-outline' : '' }}
-                                </v-icon>
-                                {{displayNameForTableType(item.Status.toString()) }}
-                            </td>
-                            <td class="justify-center">
-                                <v-tooltip location="top">
-                                    <template v-slot:activator="{ props }">
-                                        <v-icon v-bind="props" @click="editCooperationUnit(item)">
-                                            mdi-account-edit
-                                        </v-icon>
-                                    </template>
-                                    <span>編輯</span>
-                                </v-tooltip>
-                                <v-tooltip location="top">
-                                    <template v-slot:activator="{ props }">
-                                        <v-icon v-bind="props" @click="deleteCooperationUnit(item.Id)">
-                                            mdi-delete
-                                        </v-icon>
-                                    </template>
-                                    <span>刪除</span>
-                                </v-tooltip>
-                            </td>
-                        </tr>
-                    </tbody>
-                </v-table>
+
+            <v-card class="custom-outlined-card mt-5" variant="outlined">
+                <v-data-table v-model="selected"
+                              :headers="headers"
+                              :items="cooperationUnitData"
+                              item-value="Id"
+                              :sort-by="[{ key: 'TakeLeaveDateS', order: 'desc' }]"
+                              return-object
+                              show-select>
+                    <template v-slot:item.Status="{ value }">
+                        <v-chip :color="getColor(value)"> {{ displayNameForTableType(value.toString()) }} </v-chip>
+                    </template>
+                    <template v-slot:item.Action="{ item }">
+                        <v-icon color="primary" @click="editCooperationUnit(item)">
+                            mdi-lead-pencil
+                        </v-icon>
+                        <v-icon color="primary" @click="deleteCooperationUnit(item.Id)">mdi-delete</v-icon>
+                    </template>
+                </v-data-table>
             </v-card>
+        </v-card-item>
 
 
-            <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
-            <CooperationUnitEditDialog v-model="cooperationUnitEditDialog.visible" @result="cooperationUnitDialogResult" :add="cooperationUnitEditDialog.add" :edit="cooperationUnitEditDialog.edit" />
-            <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
-        </v-container>
+        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
+        <CooperationUnitEditDialog v-model="cooperationUnitEditDialog.visible" @result="cooperationUnitDialogResult" :add="cooperationUnitEditDialog.add" :edit="cooperationUnitEditDialog.edit" />
+        <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
 
@@ -85,7 +75,7 @@
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type CooperationUnitEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
-    import { type CooperationUnit } from '@/types/apiInterface';
+    import { type CooperationUnit, type DeleteViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
     import BaseCard from "@/components/BaseCard.vue";
@@ -94,15 +84,21 @@
     import CooperationUnitEditDialog from '@/components/main/system/CooperationUnitEditDialog.vue'
 
 
+    const selected = ref([]);
     const loading = ref(false);
-    const keyWords = ref('');
+    const keywords = ref('');
     const actionMode = ref('');
     const cooperationUnitData = ref<CooperationUnit[] | null>([]);
     const defaultData = ref<CooperationUnit>({
         Id: 0,
         UnitName: '',
-        Status: false,
+        Status: ''
     });
+    const headers = ref([
+        { title: '單位名稱', key: 'UnitName', align: 'start', sortable: false },
+        { title: '狀態', key: 'Status' },
+        { title: '動作', key: 'Action', sortable: false },
+    ]);
     const cooperationUnitEditDialog = ref<CooperationUnitEditDialogConfig>({
         visible: false,
         add: null,
@@ -110,7 +106,7 @@
     });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
-        Id: 0
+        Id: []
     });
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
@@ -126,7 +122,7 @@
 
     const searchItem = async () => {
         const url = '/api/Main/CooperationUnit';
-        const param = { KeyWords: keyWords.value };
+        const param = { KeyWords: keywords.value };
 
         loading.value = true;
 
@@ -145,12 +141,14 @@
         loading.value = false;
     };
 
-    const deleteData = async (userInfoId: number) => {
+    const deleteData = async (Id: number[]) => {
         const url = '/api/Main/CooperationUnit';
-        const param = { Id: userInfoId };
+        const data: DeleteViewModel = {
+            Id: Id
+        }
 
         try {
-            const response: ApiResponse<any> = await del<any>(url, param);
+            const response: ApiResponse<any> = await del<any>(url, data);
             if (response.StatusCode === 200) {
                 openSuccessDialog(`${actionMode.value}成功！`);
                 await searchItem();
@@ -178,13 +176,21 @@
 
     const deleteCooperationUnit = (Id: number) => {
         actionMode.value = '刪除';
-        deleteDialog.value.Id = Id;
+        deleteDialog.value.Id = [Id];
         deleteDialog.value.visible = true;
     };
 
-    const deleteDialogResult = async (id: number) => {
-        if (id) {
-            deleteData(id);
+    const deleteMultiCooperationUnit = (selected: CooperationUnit[]) => {
+        if (selected.length > 0) {
+            actionMode.value = '刪除';
+            deleteDialog.value.Id = selected.map(i => i.Id);
+            deleteDialog.value.visible = true;
+        }
+    };
+
+    const deleteDialogResult = async (Id: number[]) => {
+        if (Id) {
+            deleteData(Id);
         }
     };
 
@@ -196,6 +202,11 @@
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
         }
+    };
+
+    const getColor = (status: boolean) => {
+        if (status) return 'green'
+        else return 'red'
     };
 
     const openSuccessDialog = (message: string) => {

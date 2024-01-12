@@ -4,9 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
-using webapi.Repository;
 using webapi.ViewModels;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace webapi.Controllers.Main;
 
@@ -38,7 +36,7 @@ public class CooperationUnitController : ControllerBase
         {
             condition = item => EF.Functions.Like(item.UnitName, $"%{KeyWords}%");
         }
-       
+
         var cooperationUnit = _cooperationUnitRepository.GetByCondition(condition);
 
         return Ok(cooperationUnit ?? Enumerable.Empty<CooperationUnit>());
@@ -57,6 +55,7 @@ public class CooperationUnitController : ControllerBase
             if (request.Id == 0)
             {
                 CooperationUnit cooperationUnit = _mapper.Map<CooperationUnit>(request);
+
                 _cooperationUnitRepository.Add(cooperationUnit);
 
                 return StatusCode(201, "新增成功");
@@ -81,7 +80,16 @@ public class CooperationUnitController : ControllerBase
         {
             if (request.Id > 0)
             {
-                CooperationUnit cooperationUnit = _mapper.Map<CooperationUnit>(request);
+                var cooperationUnit = _cooperationUnitRepository.GetById(request.Id);
+
+                if (cooperationUnit == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                cooperationUnit.UnitName = request.UnitName;
+                cooperationUnit.Status = request.Status == "true" ? true: false;
+
                 _cooperationUnitRepository.Update(cooperationUnit);
 
                 return Ok("更新成功");
@@ -97,20 +105,28 @@ public class CooperationUnitController : ControllerBase
     /// <summary>
     /// 刪除 合作單位
     /// </summary>
-    /// <param name="Id">合作單位Id</param> 
+    /// <param name="request">合作單位Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    public IActionResult Delete(int Id)
+    public IActionResult Delete(DeleteViewModel request)
     {
-        var cooperationUnit = _cooperationUnitRepository.GetById(Id);
-
-        if (cooperationUnit == null)
+        if (request.Id.Count > 0)
         {
-            return NotFound("沒有該筆資料");
+            foreach (int id in request.Id)
+            {
+                var cooperationUnit = _cooperationUnitRepository.GetById(id);
+
+                if (cooperationUnit == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                _cooperationUnitRepository.Delete(cooperationUnit);
+            }
+
+            return Ok("刪除成功");
         }
 
-        _cooperationUnitRepository.Delete(cooperationUnit);
-
-        return Ok("刪除成功");
+        return BadRequest();
     }
 }

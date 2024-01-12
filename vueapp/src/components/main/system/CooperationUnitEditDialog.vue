@@ -1,31 +1,29 @@
 <template>
     <v-dialog v-model="dialogVisible" max-width="600px" persistent>
         <v-card>
-            <template v-slot:title>
-                <v-icon icon="mdi-checkbox-marked-outline"
-                        size="24"
-                        color="secondary"
-                        class="me-1 pb-1"></v-icon>
-                <span class="text-h6 font-weight-bold" style="color: #199dba;">{{ formTitle }}</span>
-            </template>
-
-            <v-divider class="mt-3"></v-divider>
-
+            <v-card-title class="d-flex align-center ma-2">
+                <v-icon class="mr-2" icon="mdi-checkbox-marked-outline" color="secondary"></v-icon>
+                <span class="text-h8 font-weight-bold text-secondary" align-center>{{ formTitle }}</span>
+                <v-spacer></v-spacer>
+                <v-btn icon="mdi-close" @click="closeDialog" variant="plain"></v-btn>
+            </v-card-title>
+            <v-divider></v-divider>
             <v-card-text>
                 <v-form ref="cooperationUnitFormRef">
                     <v-container>
                         <v-row no-gutters>
                             <v-col cols="12">
-                                <div class="text-subtitle-1 text-medium-emphasis">合作單位</div>
+                                <div class="font-weight-medium">合作單位</div>
                                 <v-text-field v-model="cooperationUnitForm.UnitName"
                                               :rules="rules.required"
                                               placeholder="請填寫單位"
                                               density="compact"
-                                              variant="outlined">
+                                              variant="outlined"
+                                              clearable>
                                 </v-text-field>
                             </v-col>
                             <v-col cols="12">
-                                <div class="text-subtitle-1 text-medium-emphasis">狀態</div>
+                                <div class="font-weight-medium">狀態</div>
                                 <v-select v-model="cooperationUnitForm.Status"
                                           :rules="rules.required"
                                           :items="statusItems"
@@ -48,8 +46,8 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
-    import { get, post, put, type ApiResponse } from '@/services/api';
+    import { ref, watch, defineProps, defineEmits } from 'vue';
+    import { post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type CooperationUnitViewModel, type CooperationUnit} from '@/types/apiInterface';
 
@@ -60,7 +58,7 @@
             required: true,
         },
         add:{
-            type: Object as () => CooperationUnit | null,
+            type: Object as () => CooperationUnitViewModel | null,
             default: null,
         },
         edit: {
@@ -82,11 +80,11 @@
     const cooperationUnitForm = ref<CooperationUnitViewModel>({
         Id: 0,
         UnitName: '',
-        Status: false
+        Status: ''
     });
     const statusItems = ref([
-        { title: '啟用', value: true },
-        { title: '停用', value: false }
+        { title: '啟用', value: 'true' },
+        { title: '停用', value: 'false' }
     ]);
 
     watch(() => props.modelValue, (newVal) => {
@@ -106,10 +104,12 @@
             if (data.Id === 0) {
                 formTitle.value = "新增合作單位";
                 cooperationUnitForm.value = data;
+                cooperationUnitForm.value.Status = data.Status ? 'true' : 'false';
             }
             else if (data.Id > 0) {
                 formTitle.value = "編輯合作單位";
                 cooperationUnitForm.value = data;
+                cooperationUnitForm.value.Status = data.Status ? 'true' : 'false';
             }
         }
     };
@@ -125,7 +125,7 @@
     };
 
     const addData = async () => {
-        const valid = await cooperationUnitFormRef.value?.validate();
+        const { valid } = await cooperationUnitFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
@@ -151,7 +151,7 @@
     };
 
     const updateData = async () => {
-        const valid = await cooperationUnitFormRef.value?.validate();
+        const { valid } = await cooperationUnitFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
@@ -184,13 +184,3 @@
 </script>
 
 
-<style>
-    .form-row {
-        display: flex;
-        align-items: center;
-    }
-
-    .label {
-        margin-right: 8px; /* 調整標籤與元素之間的間距 */
-    }
-</style>
