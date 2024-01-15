@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /dist
 /vueapp/src/assets/images/login.svg
+/webapi/wwwroot/AnnouncePublishFiles
