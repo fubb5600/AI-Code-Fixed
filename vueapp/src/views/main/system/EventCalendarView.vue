@@ -12,7 +12,7 @@
         </FullCalendar>
     </v-card>
 
-    
+
     <EventCalendarEditDialog v-model="eventCalendarEditDialog.visible" @result="eventCalendarDialogResult" :add="eventCalendarEditDialog.add" :edit="eventCalendarEditDialog.edit" />
     <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
 </template>
@@ -22,12 +22,12 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
-    import { type EventCalendarViewModel, type EventViewModel } from '@/types/apiInterface';
+    import { type EventCalendarViewModel, type EventViewModel, type EventCalendarQueryViewModel } from '@/types/apiInterface';
     import { type EventCalendarEditDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { CalendarForEventType } from '@/utils/conversionUtils';
     import MessageDialog from '@/components/MessageDialog.vue';
     import EventCalendarEditDialog from '@/components/main/system/EventCalendarEditDialog.vue'
-   
+
     // FullCalendar
     import FullCalendar from '@fullcalendar/vue3';
     import dayGridPlugin from '@fullcalendar/daygrid';
@@ -35,15 +35,16 @@
     import interactionPlugin from '@fullcalendar/interaction';
     import listPlugin from '@fullcalendar/list';
     import { type CalendarOptions, type EventApi, type DateSelectArg, type EventClickArg, type EventInput } from '@fullcalendar/core';
-
+    import zhLocale from '@fullcalendar/core/locales/zh-tw';
 
     const actionMode = ref('');
+    const fullCalendarRef = ref<InstanceType<typeof FullCalendar>>();
     const currentEvents = ref<EventInput[]>([]);
     const eventCalendarEditDialog = ref<EventCalendarEditDialogConfig>({
         visible: false,
         add: null,
         edit: null
-    });   
+    });
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
         title: '',
@@ -64,6 +65,7 @@
         UserInfoId: []
     });
 
+
     const dateSelect = (selectInfo: DateSelectArg) => {
         const calendarApi = selectInfo.view.calendar;
         calendarApi.unselect(); // clear date selection
@@ -81,6 +83,40 @@
         calendarOptions.value.weekends = !calendarOptions.value.weekends // update a property
     };
 
+    const preMonthClick = () => {
+        if (fullCalendarRef.value) {
+            const calendarApi = fullCalendarRef.value.getApi();
+            calendarApi.prev();
+
+            const startTime = calendarApi.view.activeStart;
+            const endTime = calendarApi.view.activeEnd;
+            console.log('pre:' + startTime, endTime);
+
+            search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+        }
+    };
+
+    const nextMonthClick = () => {
+        if (fullCalendarRef.value) {
+            const calendarApi = fullCalendarRef.value.getApi();
+            calendarApi.prev();
+
+            const startTime = calendarApi.view.activeStart;
+            const endTime = calendarApi.view.activeEnd;
+
+            search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+        }
+    };
+
+    const todayClick = () => {
+        if (fullCalendarRef.value) {
+            const calendarApi = fullCalendarRef.value.getApi();
+            calendarApi.today();
+
+            searchItem();
+        }
+    };
+
     const calendarOptions = ref<CalendarOptions>(
         {
             plugins: [
@@ -96,12 +132,25 @@
                 right: 'dayGridMonth,dayGridWeek,listDay',
             },
             //editable: true, //不可拖曳
+            locale: zhLocale,
             selectable: true,
             weekends: true,
             selectMirror: true,
             dayMaxEvents: true,
             select: dateSelect,
             eventClick: eventClick,
+            customButtons: {
+                prev: {
+                    click: preMonthClick as any
+                },
+                next: {
+                    click: nextMonthClick as any
+                },
+                today: {
+                    text: '今天',
+                    click: todayClick as any
+                }
+            },
         });
 
     onMounted(async () => {
@@ -134,6 +183,37 @@
         }
     };
 
+    const search = async (startTime: string, endTime: string) => {
+        const url = '/api/Main/EventCalendar';
+        const param: EventCalendarQueryViewModel =
+        {
+            StartTime: startTime,
+            EndTime: endTime
+        };
+
+        try {
+            const response: ApiResponse<any> = await get<any>(url, param);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+
+                if (data) {
+                    const getEvents: EventInput[] = data.map((event: EventViewModel) => ({
+                        ...event,
+                        backgroundColor: CalendarForEventType(event.backgroundColor),
+                        borderColor: CalendarForEventType(event.backgroundColor),
+                    }));
+
+                    currentEvents.value = getEvents;
+                    calendarOptions.value.events = currentEvents.value;
+                }
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error);
+        }
+    };
+
     const addEvent = (selectInfo: DateSelectArg) => {
         actionMode.value = '新增';
         eventCalendarEditDialog.value.add = selectInfo;
@@ -144,12 +224,21 @@
         actionMode.value = '更新';
         eventCalendarEditDialog.value.edit = event;
         eventCalendarEditDialog.value.visible = true;
-    };     
+    };
 
     const eventCalendarDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
             openSuccessDialog(`${actionMode.value}成功！`);
-            await searchItem();
+
+            if (fullCalendarRef.value) {
+                const calendarApi = fullCalendarRef.value.getApi();
+
+                const startTime = calendarApi.view.activeStart;
+                const endTime = calendarApi.view.activeEnd;
+
+                search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+            }
+
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);

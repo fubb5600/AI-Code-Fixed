@@ -170,6 +170,12 @@ export interface DeleteViewModel {
     Id: number[]
 }
 
+export interface EventCalendarQueryViewModel {
+    StartTime: string,
+    EndTime: string,
+}
+
+
 // Model
 export interface UserInfo {
     Id: number,
