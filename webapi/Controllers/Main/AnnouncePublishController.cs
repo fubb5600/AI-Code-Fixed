@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -13,11 +14,15 @@ namespace webapi.Controllers.Main;
 public class AnnouncePublishController : ControllerBase
 {
     private readonly IAnnouncePublishRepository _announcePublishRepository;
+    private readonly IAnnouncePublishFileRepository _announcePublishFileRepository;
+    private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly IMapper _mapper;
 
-    public AnnouncePublishController(IAnnouncePublishRepository announcePublishRepository, IMapper mapper)
+    public AnnouncePublishController(IAnnouncePublishRepository announcePublishRepository, IAnnouncePublishFileRepository announcePublishFileRepository, IWebHostEnvironment webHostEnvironment, IMapper mapper)
     {
         _announcePublishRepository = announcePublishRepository;
+        _announcePublishFileRepository = announcePublishFileRepository;
+        _webHostEnvironment = webHostEnvironment;
         _mapper = mapper;
     }
 
@@ -27,13 +32,13 @@ public class AnnouncePublishController : ControllerBase
     /// <param name="KeyWords">關鍵字</param> 
     /// <returns>查詢結果</returns>
     [HttpGet]
-    public IActionResult Get([FromQuery] AnnouncePublishQueryViewModel query)
+    public IActionResult Get([FromQuery] string? KeyWords)
     {
         Expression<Func<AnnouncePublish, bool>> condition = item => true;
 
-        if (!string.IsNullOrEmpty(query.KeyWords))
+        if (!string.IsNullOrEmpty(KeyWords))
         {
-            condition = item => EF.Functions.Like(item.Subject, $"%{query.KeyWords}%");
+            condition = item => EF.Functions.Like(item.Subject, $"%{KeyWords}%");
         }
 
         var announcePublish = _announcePublishRepository.GetByCondition(condition);
@@ -54,7 +59,6 @@ public class AnnouncePublishController : ControllerBase
             if (request.Id == 0)
             {
                 AnnouncePublish announcePublish = _mapper.Map<AnnouncePublish>(request);
-                announcePublish.AnnounceDate = DateTime.Now;
 
                 _announcePublishRepository.Add(announcePublish);
 
@@ -80,7 +84,17 @@ public class AnnouncePublishController : ControllerBase
         {
             if (request.Id > 0)
             {
-                AnnouncePublish announcePublish = _mapper.Map<AnnouncePublish>(request);
+                var announcePublish = _announcePublishRepository.GetById(request.Id);
+
+                if (announcePublish == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                announcePublish.Subject = request.Subject;
+                announcePublish.PublishContent = request.PublishContent;
+                announcePublish.ExpirDate =request.ExpirDate;
+                announcePublish.AnnounceDate = DateTime.Now;
 
                 _announcePublishRepository.Update(announcePublish);
 
@@ -97,20 +111,44 @@ public class AnnouncePublishController : ControllerBase
     /// <summary>
     /// 刪除 公告發布
     /// </summary>
-    /// <param name="Id">公告發布Id</param> 
+    /// <param name="request">公告發布Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    public IActionResult Delete(int Id)
+    public IActionResult Delete(DeleteViewModel request)
     {
-        var announcePublish = _announcePublishRepository.GetById(Id);
-
-        if (announcePublish == null)
+        if (request.Id.Count > 0)
         {
-            return NotFound("沒有該筆資料");
+            foreach (int id in request.Id)
+            { 
+                var announcePublish = _announcePublishRepository.GetById(id);
+
+                if (announcePublish == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                var announcePublishFile = _announcePublishFileRepository.GetByCondition(item => item.AnnouncePublishId == id);
+                if (announcePublishFile != null)
+                {
+                    foreach (var file in announcePublishFile)
+                    {
+                        string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, "AnnouncePublishFiles", file.AnnouncePublishId.ToString());
+
+                        if (Directory.Exists(fileFolder))
+                        {
+                            Directory.Delete(fileFolder, true);
+                        }
+
+                        _announcePublishFileRepository.Delete(file);
+                    }                   
+                }
+
+                _announcePublishRepository.Delete(announcePublish);
+            }
+
+            return Ok("刪除成功");
         }
 
-        _announcePublishRepository.Delete(announcePublish);
-
-        return Ok("刪除成功");
-    }   
+        return BadRequest();
+    } 
 }

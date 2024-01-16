@@ -11,7 +11,7 @@ public class AnnouncePublish
 
     [Display(Name = "發布日期")]
     [Column(TypeName = "datetime")]
-    public DateTime AnnounceDate { get; set; }
+    public DateTime AnnounceDate { get; set; } = DateTime.Now;
 
     [Display(Name = "截止日期")]
     [Column(TypeName = "datetime")]

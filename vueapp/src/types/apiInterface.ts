@@ -112,14 +112,9 @@ export interface FormFilesDTO {
 
 export interface AnnouncePublishViewModel {
     Id: number,
-    ExpirDate: string | null,
+    ExpirDate: string,
     Subject: string,
-    PublishContent: string,
-    AnnounceDate: string | null,
-}
-
-export interface AnnouncePublishQueryViewModel {
-    KeyWords: string
+    PublishContent: string
 }
 
 export interface AnnouncePublishFileViewModel {
