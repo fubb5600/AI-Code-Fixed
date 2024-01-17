@@ -121,8 +121,6 @@
             </v-card-actions>
         </v-card>
     </v-dialog>
-
-    <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
 </template>
 
 <script setup lang="ts">
@@ -154,6 +152,7 @@
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
         'result': [val: Boolean],
+        'param': [val: Number],
     }>();
 
     interface SelectedOption {
@@ -161,6 +160,7 @@
         value: number | null;
     }
 
+    const actionMode = ref('');
     const isRead = ref(false);
     const userItems = ref<SelectedOption[]>([]);
     const sUser = ref<number[]>([]);
@@ -196,11 +196,7 @@
         Color: '',
         UserInfoId: []
     });
-    const deleteDialog = ref<DeleteDialogConfig>({
-        visible: false,
-        Id: []
-    });
-    const actionMode = ref('');
+   
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
@@ -340,38 +336,10 @@
         loading.value = false;
     };
 
-    const deleteData = async (Id: number) => {
-        const url = '/api/Main/EventCalendar';
-        const data: DeleteViewModel = {
-            Id: [Id]
-        }
-
-        try {
-            const response: ApiResponse<any> = await del<any>(url, data);
-            if (response.StatusCode === 200) {
-                confirmResult(true);
-            }
-            else {
-                confirmResult(false);
-            }
-        }
-        catch (error: any) {
-            console.error(error.message);
-            confirmResult(false);
-        }
-    };
-
     const deleteEvent = () => {
         if (eventCalendarForm.value.Id) {
-            actionMode.value = '刪除';
-            deleteDialog.value.Id = [eventCalendarForm.value.Id];
-            deleteDialog.value.visible = true;
-        }
-    };
-
-    const deleteDialogResult = async (id: number) => {
-        if (id) {
-            deleteData(id);
+            emit('param', eventCalendarForm.value.Id);
+            closeDialog();
         }
     };
 

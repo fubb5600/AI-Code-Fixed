@@ -13,20 +13,22 @@
     </v-card>
 
 
-    <EventCalendarEditDialog v-model="eventCalendarEditDialog.visible" @result="eventCalendarDialogResult" :add="eventCalendarEditDialog.add" :edit="eventCalendarEditDialog.edit" />
+    <EventCalendarEditDialog v-model="eventCalendarEditDialog.visible" @result="eventCalendarDialogResult" @param="eventCalendarDialogParam" :add="eventCalendarEditDialog.add" :edit="eventCalendarEditDialog.edit" />
     <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
+    <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
 </template>
 
 
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
-    import { get, type ApiResponse } from '@/services/api';
-    import { type EventCalendarViewModel, type EventViewModel, type EventCalendarQueryViewModel } from '@/types/apiInterface';
-    import { type EventCalendarEditDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
+    import { get, del, type ApiResponse } from '@/services/api';
+    import { type EventCalendarViewModel, type EventViewModel, type EventCalendarQueryViewModel, type DeleteViewModel } from '@/types/apiInterface';
+    import { type EventCalendarEditDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
     import { CalendarForEventType } from '@/utils/conversionUtils';
+    import EventCalendarEditDialog from '@/components/main/system/EventCalendarEditDialog.vue';
     import MessageDialog from '@/components/MessageDialog.vue';
-    import EventCalendarEditDialog from '@/components/main/system/EventCalendarEditDialog.vue'
+    import DeleteDialog from '@/components/DeleteDialog.vue';
 
     // FullCalendar
     import FullCalendar from '@fullcalendar/vue3';
@@ -64,7 +66,10 @@
         Color: '',
         UserInfoId: []
     });
-
+    const deleteDialog = ref<DeleteDialogConfig>({
+        visible: false,
+        Id: []
+    });
 
     const dateSelect = (selectInfo: DateSelectArg) => {
         const calendarApi = selectInfo.view.calendar;
@@ -99,7 +104,7 @@
     const nextMonthClick = () => {
         if (fullCalendarRef.value) {
             const calendarApi = fullCalendarRef.value.getApi();
-            calendarApi.prev();
+            calendarApi.next();
 
             const startTime = calendarApi.view.activeStart;
             const endTime = calendarApi.view.activeEnd;
@@ -214,6 +219,35 @@
         }
     };
 
+    const deleteData = async (Id: number[]) => {
+        const url = '/api/Main/EventCalendar';
+        const data: DeleteViewModel = {
+            Id: Id
+        }
+
+        try {
+            const response: ApiResponse<any> = await del<any>(url, data);
+            if (response.StatusCode === 200) {
+                openSuccessDialog(`刪除成功！`);
+
+                if (fullCalendarRef.value) {
+                    const calendarApi = fullCalendarRef.value.getApi();
+
+                    const startTime = calendarApi.view.activeStart;
+                    const endTime = calendarApi.view.activeEnd;
+
+                    search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+                }
+            }
+            else {
+                openErrorDialog(`刪除失敗！`);
+            }
+        }
+        catch (error: any) {
+            openErrorDialog(error.Message);
+        }
+    };
+
     const addEvent = (selectInfo: DateSelectArg) => {
         actionMode.value = '新增';
         eventCalendarEditDialog.value.add = selectInfo;
@@ -224,6 +258,12 @@
         actionMode.value = '更新';
         eventCalendarEditDialog.value.edit = event;
         eventCalendarEditDialog.value.visible = true;
+    };
+
+    const deleteDialogResult = async (Id: number[]) => {
+        if (Id) {
+            deleteData(Id);
+        }
     };
 
     const eventCalendarDialogResult = async (isSuccess: boolean) => {
@@ -242,6 +282,13 @@
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
+        }
+    };
+
+    const eventCalendarDialogParam = async (Id: number) => {
+        if (Id) {
+            deleteDialog.value.Id = [Id];
+            deleteDialog.value.visible = true;
         }
     };
 

@@ -185,27 +185,35 @@ public class EventCalendarController : ControllerBase
     /// <summary>
     /// 刪除 行事曆
     /// </summary>
-    /// <param name="Id">行事曆Id</param> 
+    /// <param name="request">行事曆Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    public IActionResult Delete(int Id)
+    public IActionResult Delete(DeleteViewModel request)
     {
-        var eventCalendar = _eventCalendarRepository.GetById(Id);
-
-        if (eventCalendar == null)
+        if (request.Id.Count > 0)
         {
-            return NotFound("沒有該筆資料");
+            foreach (int id in request.Id)
+            {
+                var eventCalendar = _eventCalendarRepository.GetById(id);
+
+                if (eventCalendar == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                _eventCalendarRepository.Delete(eventCalendar);
+
+                var eventCalendarWithPeople = _eventCalendarWithPeopleRepository.GetByCondition(item => item.EventCalendarId == id);
+
+                foreach (var item in eventCalendarWithPeople)
+                {
+                    _eventCalendarWithPeopleRepository.Delete(item);
+                }
+            }
+
+            return Ok("刪除成功");
         }
 
-        _eventCalendarRepository.Delete(eventCalendar);
-
-        var eventCalendarWithPeople = _eventCalendarWithPeopleRepository.GetByCondition(item => item.EventCalendarId == Id);
-
-        foreach (var item in eventCalendarWithPeople)
-        {
-            _eventCalendarWithPeopleRepository.Delete(item);
-        }
-
-        return Ok("刪除成功");
+        return BadRequest();
     }
 }

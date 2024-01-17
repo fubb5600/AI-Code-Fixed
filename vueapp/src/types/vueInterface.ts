@@ -74,6 +74,11 @@ export interface EventCalendarEditDialogConfig {
     edit: EventApi | null
 }
 
+export interface EventCalendarDetailDialogConfig {
+    visible: boolean,
+    detail: EventApi | null
+}
+
 export interface MessageDialogConfig {
     visible: boolean,
     title: string,

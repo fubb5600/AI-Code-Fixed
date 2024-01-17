@@ -11,15 +11,23 @@
             </template>
         </FullCalendar>
     </v-card>
+
+
+    <EventCalendarDetailDialog v-model="eventCalendarDetailDialog.visible" @result="eventCalendarDetailResult" :detail="eventCalendarDetailDialog.detail" />
+    <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
 </template>
 
 
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
-    import { get, type ApiResponse } from '@/services/api';
-    import { type EventCalendarViewModel, type EventViewModel } from '@/types/apiInterface';
-    import { CalendarForEventType } from '@/utils/conversionUtils';
+    import { get, del, type ApiResponse } from '@/services/api';
+    import { type EventCalendarDetailDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
+    import { type EventViewModel, type EventCalendarQueryViewModel, type DeleteViewModel } from '@/types/apiInterface';
+    import { CalendarForEventType } from '@/utils/conversionUtils';    
+    import EventCalendarDetailDialog from '@/components/main/dashboard/EventCalendarDetailDialog.vue';
+    import MessageDialog from '@/components/MessageDialog.vue';
+    import DeleteDialog from '@/components/DeleteDialog.vue';
 
     // FullCalendar
     import FullCalendar from '@fullcalendar/vue3';
@@ -27,10 +35,67 @@
     import timeGridPlugin from '@fullcalendar/timegrid';
     import interactionPlugin from '@fullcalendar/interaction';
     import listPlugin from '@fullcalendar/list';
-    import { type CalendarOptions, type EventInput } from '@fullcalendar/core';
+    import { type CalendarOptions, type EventInput, type EventApi, type EventClickArg } from '@fullcalendar/core';
+    import zhLocale from '@fullcalendar/core/locales/zh-tw';
 
-
+    const fullCalendarRef = ref<InstanceType<typeof FullCalendar>>();
     const currentEvents = ref<EventInput[]>([]);
+    const eventCalendarDetailDialog = ref<EventCalendarDetailDialogConfig>({
+        visible: false,
+        detail: null,
+    });
+    const messageDialog = ref<MessageDialogConfig>({
+        visible: false,
+        title: '',
+        message: '',
+        iconConfig: null,
+    });
+    const deleteDialog = ref<DeleteDialogConfig>({
+        visible: false,
+        Id: []
+    });
+
+
+    const eventClick = (clickInfo: EventClickArg) => {
+        if (clickInfo.event.title) {
+            detailEvent(clickInfo.event);
+        }
+    };
+
+    const preMonthClick = () => {
+        if (fullCalendarRef.value) {
+            const calendarApi = fullCalendarRef.value.getApi();
+            calendarApi.prev();
+
+            const startTime = calendarApi.view.activeStart;
+            const endTime = calendarApi.view.activeEnd;
+            console.log('pre:' + startTime, endTime);
+
+            search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+        }
+    };
+
+    const nextMonthClick = () => {
+        if (fullCalendarRef.value) {
+            const calendarApi = fullCalendarRef.value.getApi();
+            calendarApi.next();
+
+            const startTime = calendarApi.view.activeStart;
+            const endTime = calendarApi.view.activeEnd;
+
+            search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+        }
+    };
+
+    const todayClick = () => {
+        if (fullCalendarRef.value) {
+            const calendarApi = fullCalendarRef.value.getApi();
+            calendarApi.today();
+
+            searchItem();
+        }
+    };
+
     const calendarOptions = ref<CalendarOptions>(
         {
             plugins: [
@@ -45,13 +110,25 @@
                 center: 'title',
                 right: 'dayGridMonth,dayGridWeek,listDay',
             },
+            locale: zhLocale,
             selectable: true,
             weekends: true,
             selectMirror: true,
             dayMaxEvents: true,
+            eventClick: eventClick,
+            customButtons: {
+                prev: {
+                    click: preMonthClick as any
+                },
+                next: {
+                    click: nextMonthClick as any
+                },
+                today: {
+                    text: 'today',
+                    click: todayClick as any
+                }
+            },
         });
-
-
 
     onMounted(async () => {
         await searchItem();
@@ -83,6 +160,103 @@
         }
     };
 
+    const search = async (startTime: string, endTime: string) => {
+        const url = '/api/Main/EventCalendar';
+        const param: EventCalendarQueryViewModel =
+        {
+            StartTime: startTime,
+            EndTime: endTime
+        };
+
+        try {
+            const response: ApiResponse<any> = await get<any>(url, param);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+
+                if (data) {
+                    const getEvents: EventInput[] = data.map((event: EventViewModel) => ({
+                        ...event,
+                        backgroundColor: CalendarForEventType(event.backgroundColor),
+                        borderColor: CalendarForEventType(event.backgroundColor),
+                    }));
+
+                    currentEvents.value = getEvents;
+                    calendarOptions.value.events = currentEvents.value;
+                }
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error);
+        }
+    };
+
+    const deleteData = async (Id: number[]) => {
+        const url = '/api/Main/EventCalendar';
+        const data: DeleteViewModel = {
+            Id: Id
+        }
+
+        try {
+            const response: ApiResponse<any> = await del<any>(url, data);
+            if (response.StatusCode === 200) {
+                openSuccessDialog(`刪除成功！`);
+
+                if (fullCalendarRef.value) {
+                    const calendarApi = fullCalendarRef.value.getApi();
+
+                    const startTime = calendarApi.view.activeStart;
+                    const endTime = calendarApi.view.activeEnd;
+
+                    search(startTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }), endTime.toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+                }
+            }
+            else {
+                openErrorDialog(`刪除失敗！`);
+            }
+        }
+        catch (error: any) {
+            openErrorDialog(error.Message);
+        }
+    };
+
+    const detailEvent = (event: EventApi) => {
+        eventCalendarDetailDialog.value.detail = event;
+        eventCalendarDetailDialog.value.visible = true;
+    };
+
+    const deleteDialogResult = async (Id: number[]) => {
+        if (Id) {
+            deleteData(Id);
+        }
+    };
+
+    const eventCalendarDetailResult = async (Id: number) => {
+        if (Id) {
+            deleteDialog.value.Id = [Id];
+            deleteDialog.value.visible = true;
+        }
+    };
+
+    const openSuccessDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '成功';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-check-circle-outline',
+            color: 'success',
+        };
+    }
+
+    const openErrorDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '失敗';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-alert-circle-outline',
+            color: 'error',
+        };
+    }
 </script>
 
 <style>

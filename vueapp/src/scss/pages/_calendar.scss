@@ -4,7 +4,7 @@
 
 //----Plugins.bundle.css----//
 .fc {
-    --fc-border-color: #F6F1E9;
+    --fc-border-color: #dee2e6; //#F6F1E9;
     --fc-small-font-size: 0.95rem;
     --fc-highlight-color: #F8F6F2;
     --fc-bg-event-opacity: 0.3;
@@ -12,13 +12,13 @@
     --fc-neutral-bg-color: #F8F6F2;
     --fc-now-indicator-color: #F06445;
     --fc-list-event-hover-bg-color: #F8F6F2;
-    --fc-button-text-color: #8E887A;
-    --fc-button-bg-color: #F8F6F2;
-    --fc-button-border-color: #F8F6F2;
-    --fc-button-hover-bg-color: #F8F6F2;
-    --fc-button-hover-border-color: #F8F6F2;
-    --fc-button-active-bg-color: #F6F1E9;
-    --fc-button-active-border-color: #F6F1E9;
+    --fc-button-text-color: #fff; //#8E887A;
+    --fc-button-bg-color: #3b7ddd; //#F8F6F2;
+    --fc-button-border-color: #3b7ddd; //#F8F6F2;
+    --fc-button-hover-bg-color: #5891e2; //#F8F6F2;
+    --fc-button-hover-border-color: #4f8ae0; //#F8F6F2;
+    --fc-button-active-bg-color: #6297e4; //#F6F1E9;
+    --fc-button-active-border-color: #4f8ae0 ;//#F6F1E9;
 }
 
 .fc table {
@@ -42,22 +42,6 @@
 .fc .fc-button-primary .fc-icon {
     font-size: 1.35rem;
     margin-bottom: .15rem;
-}
-
-.fc .fc-button-primary:not(:disabled):not(.fc-button-active):active, .fc .fc-button-primary:not(:disabled):not(.fc-button-active):focus, .fc .fc-button-primary:not(:disabled):not(.fc-button-active):hover {
-    color: #211F1C;
-}
-
-.fc .fc-button-primary:not(:disabled):not(.fc-button-active):active .fc-icon, .fc .fc-button-primary:not(:disabled):not(.fc-button-active):focus .fc-icon, .fc .fc-button-primary:not(:disabled):not(.fc-button-active):hover .fc-icon {
-    color: #211F1C;
-}
-
-.fc .fc-button-primary:not(:disabled).fc-button-active {
-    color: #211F1C;
-}
-
-.fc .fc-button-primary:not(:disabled).fc-button-active .fc-icon {
-    color: #211F1C;
 }
 
 .fc .fc-button-group .fc-button {
@@ -330,7 +314,7 @@
 }
 
 .fc .fc-button-primary:not(:disabled).fc-button-active, .fc .fc-button-primary:not(:disabled):active {
-    color: var(--bs-gray-900);
+    color: #fff;
     background-color: #1a252f;
     background-color: var(--fc-button-active-bg-color,#1a252f);
     border-color: #151e27;
@@ -416,7 +400,7 @@
 
 .fc .fc-daygrid-event {
     z-index: 6;
-    -top: 1px
+    top: 1px
 }
 
 .fc .fc-daygrid-event.fc-event-mirror {
