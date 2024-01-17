@@ -1,15 +1,33 @@
 <template>
     <v-card class="calendar-card">
-        <FullCalendar ref="fullCalendarRef"
-                      :options='calendarOptions'>
-            <template v-slot:eventContent='arg'>
-                <div class="event-content">
-                    <div v-if="!arg.event.allDay" class="fc-daygrid-event-dot"></div>
-                    <div v-if="!arg.event.allDay" class="fc-event-time">{{ arg.timeText }}</div>
-                    <div class="fc-event-title">{{ arg.event.title }}</div>
+        <v-card-title>
+            <div class="d-sm-flex align-center">
+                <h5 class="title text-h5 font-weight-black">行事曆</h5>
+                <v-spacer></v-spacer>
+                <div class="ml-auto">
+                    <v-tooltip text="前往行事曆設定" location="bottom">
+                        <template v-slot:activator="{ props }">
+                            <v-btn icon="mdi-apps" variant="plain" color="#968E7E" v-bind="props" @click="navigateToRoute"></v-btn>
+                        </template>
+                    </v-tooltip>
                 </div>
-            </template>
-        </FullCalendar>
+            </div>
+            <v-icon class="me-3 text-grey-darken-1" icon="mdi-tag-multiple" size="x-small"></v-icon>
+            <span class="text-body-1 text-grey-darken-1">首頁僅提供檢視及刪除功能</span>
+        </v-card-title>
+        <hr style="border:1px dashed #ccc;">
+        <v-card-item class="mt-5">
+            <FullCalendar ref="fullCalendarRef"
+                          :options='calendarOptions'>
+                <template v-slot:eventContent='arg'>
+                    <div class="event-content">
+                        <div v-if="!arg.event.allDay" class="fc-daygrid-event-dot"></div>
+                        <div v-if="!arg.event.allDay" class="fc-event-time">{{ arg.timeText }}</div>
+                        <div class="fc-event-title">{{ arg.event.title }}</div>
+                    </div>
+                </template>
+            </FullCalendar>
+        </v-card-item>
     </v-card>
 
 
@@ -22,6 +40,7 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
+    import { useRouter } from 'vue-router';
     import { type EventCalendarDetailDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
     import { type EventViewModel, type EventCalendarQueryViewModel, type DeleteViewModel } from '@/types/apiInterface';
     import { CalendarForEventType } from '@/utils/conversionUtils';    
@@ -37,6 +56,8 @@
     import listPlugin from '@fullcalendar/list';
     import { type CalendarOptions, type EventInput, type EventApi, type EventClickArg } from '@fullcalendar/core';
     import zhLocale from '@fullcalendar/core/locales/zh-tw';
+
+    const router = useRouter();
 
     const fullCalendarRef = ref<InstanceType<typeof FullCalendar>>();
     const currentEvents = ref<EventInput[]>([]);
@@ -129,6 +150,8 @@
                 }
             },
         });
+
+
 
     onMounted(async () => {
         await searchItem();
@@ -237,6 +260,10 @@
             deleteDialog.value.visible = true;
         }
     };
+
+    const  navigateToRoute = () =>{
+      router.push({ name: 'EventCalendarView' });
+    }
 
     const openSuccessDialog = (message: string) => {
         messageDialog.value.visible = true;
