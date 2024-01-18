@@ -1,7 +1,7 @@
 <template>
     <v-card class="calendar-card">
         <v-card-title>
-            <h5 class="title text-h6 font-weight-black">員工出缺勤表</h5>
+            <h6 class="title text-h6 font-weight-black text-primary">員工出缺勤表</h6>
             <v-icon class="me-3 text-grey-darken-1" icon="mdi-calendar-week" size="x-small"></v-icon>
             <span class="text-body-1 text-grey-darken-1"> {{ formattedToday() }}</span>
         </v-card-title>

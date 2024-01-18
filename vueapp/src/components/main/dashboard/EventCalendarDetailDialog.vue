@@ -3,7 +3,11 @@
         <v-card>
             <v-card-title class="d-flex align-center ma-2">
                 <v-spacer></v-spacer>
-                <v-btn icon="mdi-trash-can" @click="deleteEvent" variant="plain"></v-btn>
+                <v-tooltip text="刪除" location="bottom">
+                    <template v-slot:activator="{ props }">
+                            <v-btn icon="mdi-trash-can" variant="plain" color="error" v-bind="props" @click="deleteEvent"></v-btn>
+                    </template>
+                </v-tooltip>
                 <v-btn icon="mdi-close" @click="closeDialog" variant="plain"></v-btn>
             </v-card-title>
             <v-card-text style="padding-top: 0px;">

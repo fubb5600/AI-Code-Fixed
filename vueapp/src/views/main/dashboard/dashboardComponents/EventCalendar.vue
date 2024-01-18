@@ -2,12 +2,14 @@
     <v-card class="calendar-card">
         <v-card-title>
             <div class="d-sm-flex align-center">
-                <h5 class="title text-h6 font-weight-black">行事曆</h5>
+                <h6 class="title text-h6 font-weight-black text-primary">行事曆</h6>
                 <v-spacer></v-spacer>
                 <div class="ml-auto">
                     <v-tooltip text="前往行事曆設定" location="bottom">
                         <template v-slot:activator="{ props }">
-                            <v-btn icon="mdi-apps" variant="plain" color="#968E7E" v-bind="props" @click="navigateToRoute"></v-btn>
+                            <v-avatar color="#2469ce">
+                                <v-btn icon="mdi-rocket" variant="plain" color="#fff" v-bind="props" @click="navigateToRoute"></v-btn>
+                            </v-avatar>                    
                         </template>
                     </v-tooltip>
                 </div>
