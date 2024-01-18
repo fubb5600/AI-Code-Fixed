@@ -2,7 +2,7 @@
     <v-card class="calendar-card">
         <v-card-title>
             <div class="d-sm-flex align-center">
-                <h5 class="title text-h5 font-weight-black">行事曆</h5>
+                <h5 class="title text-h6 font-weight-black">行事曆</h5>
                 <v-spacer></v-spacer>
                 <div class="ml-auto">
                     <v-tooltip text="前往行事曆設定" location="bottom">

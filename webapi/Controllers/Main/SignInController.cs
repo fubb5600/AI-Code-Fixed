@@ -2,6 +2,7 @@
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq.Expressions;
 using webapi.Interface.Repository;
 using webapi.Models;
@@ -17,11 +18,13 @@ namespace webapi.Controllers.Main;
 public class SignInController : ControllerBase
 {
     private readonly ISignInRepository _signInRepository;
+    private readonly IUserInfoRepository _userInfoRepository;
     private readonly IMapper _mapper;
 
-    public SignInController(ISignInRepository signInRepository, IMapper mapper)
+    public SignInController(ISignInRepository signInRepository, IUserInfoRepository userInfoRepository, IMapper mapper)
     {
         _signInRepository = signInRepository;
+        _userInfoRepository = userInfoRepository;
         _mapper = mapper;
     }
 
@@ -106,13 +109,29 @@ public class SignInController : ControllerBase
     /// </summary>
     /// <returns>查詢結果</returns>
     [HttpGet("GetByLoginToday")]
+    [ProducesResponseType(typeof(List<LoginTodayModel>), 200)]
     public IActionResult GetByLoginToday()
     {
         Expression<Func<SignIn, bool>> condition = item => item.SignInDate.Date == DateTime.Now.Date;
 
-        var signIn = _signInRepository.GetByCondition(condition);
+        var userInfo = _userInfoRepository.GetByCondition(item => true);
 
-        return Ok(signIn ?? Enumerable.Empty<SignIn>());
+        var user = userInfo.Where(t => t.Status == true).Select(t => t.EnglishName).ToList(); // 在職
+
+        var signIn = _signInRepository.GetByCondition(condition).ToList();
+
+        var signInList = user.GroupJoin(signIn, a => a, b => b.UserInfo.EnglishName,
+            (a, b) => new { Name = a, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
+            (p, s1) => new LoginTodayModel
+            {
+                Id = s1 == null ? 0 : s1.UserInfo.Id,
+                EnglishName = p.Name,
+                OnBoardDate = s1 == null ? null : s1.UserInfo.OnBoardDate,
+                SignInDate = s1 == null? null : s1.SignInDate,
+                SignInStatusTypeId = s1 == null? 0 : (int)s1.SignInStatusTypeId
+            }).ToList();
+
+        return Ok(signInList ?? Enumerable.Empty<LoginTodayModel>());
     }
 
     /// <summary>

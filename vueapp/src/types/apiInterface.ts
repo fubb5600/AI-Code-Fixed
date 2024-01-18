@@ -175,6 +175,13 @@ export interface EventCalendarQueryViewModel {
     EndTime: string,
 }
 
+export interface LoginTodayModel {
+    Id: number,
+    EnglishName: string,
+    OnBoardDate:string,
+    SignInDate: string,
+    SignInStatusTypeId: number
+}
 
 // Model
 export interface UserInfo {

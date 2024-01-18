@@ -15,10 +15,10 @@ export function SignInNameForTableType(input: string): string[] {
             return ['已登錄', 'teal'];
         case '2':
             return ['未登錄', 'indigo'];
-        case '3':
-            return ['休假中', 'cyan'];
-        case '4':
-            return ['外勤', 'orange'];
+        //case '3':
+        //    return ['休假中', 'cyan'];
+        //case '4':
+        //    return ['外勤', 'orange'];
         default:
             return []; // 回傳空字串表示未知情況
     }
