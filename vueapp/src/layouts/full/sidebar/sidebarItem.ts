@@ -6,7 +6,7 @@ import {
 
 const sidebarItem = [
     {
-        title: "首頁",
+        header: "首頁",
         icon: HomeIcon,
         to: "/main/dashboard",
     },

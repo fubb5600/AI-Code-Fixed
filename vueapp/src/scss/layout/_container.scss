@@ -127,3 +127,34 @@ $sizes: ( "display-1": 44px, "display-2": 40px, "display-3": 30px, "h1": 36px, "
 .v-stepper-window{
     margin:10px;
 }
+
+.sample-table thead th:first-child {
+    border-radius: .95rem 0 0 .95rem
+}
+
+.sample-table thead th:last-child {
+    border-radius: 0 .95rem .95rem 0
+}
+
+.sample-table th {
+    background-color: #2469ce;
+    color: #fff !important;
+    height: 75px;
+}
+
+.sample-table td {
+    background-color: #ffffff;
+    height: 50px;
+}
+
+.sample-table tr {
+    border-bottom: 1px solid #dddddd;
+}
+
+.sample-table tr:last-of-type {
+    border-bottom: 2px solid #009879;
+}
+
+.sample-table tr:nth-of-type(even) td {
+    background-color: #f6f6f6;
+}

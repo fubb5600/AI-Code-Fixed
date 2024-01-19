@@ -1,21 +1,21 @@
 <template>
-    <!--有下拉-->
-    <v-list-group v-if="item.header"
-                       :value="item.header">
-             <template v-slot:activator="{props, isOpen}">
-                 <v-list-item v-bind="props"
-                              :prepend-icon="item.icon"
-                              :title="item.header"></v-list-item>
-             </template>
-             <v-list-item v-for="(subItem, i) in item.subItems"
-                          :key="i"
-                          :title="subItem.title"
-                          :value="subItem.title"
-                          :to="subItem.to"></v-list-item>
-         </v-list-group>
+    <v-list-group v-if="item.subItems"
+                  :value="item.header">
+        <template v-slot:activator="{props, isOpen}">
+            <v-list-item v-bind="props"
+                         :prepend-icon="item.icon"
+                         :title="item.header"></v-list-item>
+        </template>
+        <v-list-item v-for="(subItem, i) in item.subItems"
+                     :key="i"
+                     :title="subItem.title"
+                     :value="subItem.title"
+                     :to="subItem.to"></v-list-item>
+    </v-list-group>
 
-         <v-list-item v-else :prepend-icon="item.icon" :title="item.title" :to="item.to"></v-list-item>
+    <v-list-item v-else class="cousom-home" :prepend-icon="item.icon" :title="item.header" :to="item.to"></v-list-item>
 </template>
+
 
 
 

@@ -3,7 +3,6 @@
 }
 
 .v-navigation-drawer__content {
-    background: transparent;
     border-right: 0;
     box-shadow: 0 0 2rem 0 rgba(0,0,0,.05);
 }
@@ -41,10 +40,15 @@
 
         .v-list-group__items .v-list-item--active {
             transition: color .2s ease;
-            background-color: #3B7DDD;
+            background-color: rgb(var(--v-theme-secondary));
             color: #FFFFFF;
         }
 
+        .cousom-home.v-list-item--active {
+            transition: color .2s ease;
+            color: rgb(var(--v-theme-primary));
+        }
+      
         .v-icon {
             color: #153d77;
         }

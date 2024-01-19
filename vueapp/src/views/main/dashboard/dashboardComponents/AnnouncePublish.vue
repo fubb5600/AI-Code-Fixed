@@ -117,37 +117,3 @@
         };
     }
 </script>
-
-
-<style scoped>
-    .sample-table thead th:first-child {
-        border-radius: 30px 0 0 30px
-    }
-
-    .sample-table thead th:last-child {
-        border-radius: 0 30px 30px 0
-    }
-
-    th {
-        background-color: #2469ce;
-        color: #fff !important;
-        height: 75px;
-    }
-
-    td {
-        background-color: #ffffff;
-        height: 50px;
-    }
-
-    tr {
-        border-bottom: 1px solid #dddddd;
-    }
-
-        tr:last-of-type {
-            border-bottom: 2px solid #009879;
-        }
-
-        tr:nth-of-type(even) td {
-            background-color: #f6f6f6;
-        }
-</style>
