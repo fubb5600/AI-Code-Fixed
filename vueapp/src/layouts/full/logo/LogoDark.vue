@@ -1,8 +1,8 @@
 <template>
     <div class="logo">
-        <RouterLink to="/">
-            <img src="../../../assets/images/logos/newGIS.png" style="width: 60%; height: auto;"/>
-        </RouterLink>
+        <a href="https://www.mygis.com.tw/"  target="_blank">
+            <img src="../../../assets/images/logos/newGIS.png" style="width: 80%;" />
+        </a>
     </div>
 </template>
 

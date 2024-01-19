@@ -10,7 +10,14 @@
 
 .sidebar-brand {
     background: #153d77;
-    color: #fff;
+}
+
+.logo {
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 5vh;
 }
 
 .scrollnavbar {

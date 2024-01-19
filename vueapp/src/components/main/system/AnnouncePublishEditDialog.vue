@@ -138,6 +138,7 @@
         ExpirDate: '',
         Subject: '',
         PublishContent: '',
+        AnnounceDate:'',
     });
     const announceFile = ref<File[]>([]);
     const announcePublishFileData = ref<AnnouncePublishFile[] | null>([]);

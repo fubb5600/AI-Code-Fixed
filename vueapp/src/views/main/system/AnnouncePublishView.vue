@@ -95,7 +95,8 @@
         Id: 0,
         ExpirDate: '',
         Subject: '',
-        PublishContent: ''
+        PublishContent: '',
+        AnnounceDate:''
     });
     const headers = ref([
         { title: '主旨', key: 'Subject', align: 'start', sortable: false },

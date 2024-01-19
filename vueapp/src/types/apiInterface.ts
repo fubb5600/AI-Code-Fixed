@@ -114,7 +114,8 @@ export interface AnnouncePublishViewModel {
     Id: number,
     ExpirDate: string,
     Subject: string,
-    PublishContent: string
+    PublishContent: string,
+    AnnounceDate:string
 }
 
 export interface AnnouncePublishFileViewModel {

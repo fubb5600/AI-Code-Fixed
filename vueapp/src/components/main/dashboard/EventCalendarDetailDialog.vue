@@ -1,43 +1,35 @@
 <template>
-    <v-dialog v-model="dialogVisible" max-width="500px" persistent>
+    <v-dialog v-model="dialogVisible" max-width="600px" persistent>
         <v-card>
-            <v-card-title class="d-flex align-center ma-2">
-                <v-spacer></v-spacer>
-                <v-tooltip text="刪除" location="bottom">
-                    <template v-slot:activator="{ props }">
-                            <v-btn icon="mdi-trash-can" variant="plain" color="error" v-bind="props" @click="deleteEvent"></v-btn>
-                    </template>
-                </v-tooltip>
-                <v-btn icon="mdi-close" @click="closeDialog" variant="plain"></v-btn>
-            </v-card-title>
-            <v-card-text style="padding-top: 0px;">
-                <v-container>
-                    <div class="d-flex">
-                        <v-icon class="me-5 mt-2" icon="mdi-calendar-text" size="small" color="#968E7E"></v-icon>
-                        <div class="mb-9">
-                            <div class="d-flex align-items-center mb-2">
-                                <span class="text-h6 font-weight-bold me-3">{{ eventCalendarForm.EventName }}</span>
-                                <v-chip v-if="eventCalendarForm.AllDay" color="success" size="small">All Day</v-chip>
-                            </div>
-                            <div class="font-weight-medium text-grey-darken-1">{{ eventCalendarForm.Description }}</div>
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center mb-2">
-                        <span class="ml-1 me-4" style="color: #3B7DDD">●</span>
-                        <span class="font-weight-bold me-2">開始日期：</span>
-                        <span data-kt-calendar="event_start_date">{{ eventCalendarForm.StartDate }}</span>
-                    </div>
-                    <div class="d-flex align-items-center mb-9">
-                        <span class="ml-1 me-4" style="color: #F06445;">●</span>
-                        <span class="font-weight-bold me-2">結束日期：</span>
-                        <span class="font-weight-medium">{{ eventCalendarForm.EndDate }}</span>
-                    </div>
-                    <div class="d-flex align-items-center mb-2">
-                        <v-icon class="me-5" icon="mdi-map-marker" size="small" color="#968E7E"></v-icon>
-                        <div class="font-weight-bold">{{ eventCalendarForm.Location }}</div>
-                    </div>
-                </v-container>
+            <v-card-item>
+                <v-card-title class="d-flex align-center ma-2">
+                    <span class="text-h6 font-weight-bold text-secondary text-ellipsis" align-center>{{ eventCalendarForm.EventName }}</span>
+                </v-card-title>
+            </v-card-item>
+            <v-card-text>
+                <div class="mt-8 ml-2">
+                    <span class="font-weight-bold">內容：</span>
+                    <div class="content-box mt-3 font-weight-medium">{{ eventCalendarForm.Description }}</div>
+                </div>
+                <div class="d-flex align-items-center mt-8 ml-1">
+                    <span class="ml-1 me-4" style="color: #3B7DDD">●</span>
+                    <span class="font-weight-bold me-2">開始日期：</span>
+                    <span class="font-weight-medium">{{ eventCalendarForm.StartDate }}</span>
+                </div>
+                <div class="d-flex align-items-center mt-3 ml-1">
+                    <span class="ml-1 me-4" style="color: #F06445;">●</span>
+                    <span class="font-weight-bold me-2">結束日期：</span>
+                    <span class="font-weight-medium">{{ eventCalendarForm.EndDate }}</span>
+                </div>
+                <div class="d-flex align-items-center mt-6 ml-1 mb-4">
+                    <v-icon class="me-5" icon="mdi-map-marker" size="small" color="#968E7E"></v-icon>
+                    <div class="font-weight-bold">{{ eventCalendarForm.Location }}</div>
+                </div>
             </v-card-text>
+            <v-card-actions class="justify-end bg-warning px-6 py-5">
+                <v-btn color="error" variant="flat" @click="deleteEvent">刪除</v-btn>
+                <v-btn color="secondary" variant="outlined" @click="closeDialog">關閉</v-btn>
+            </v-card-actions>
         </v-card>
     </v-dialog>   
 </template>
@@ -127,7 +119,9 @@
 
 
 <style scoped>
-    .custom-selection-input {
-        margin-left: -7px;
+    .content-box {
+        border-radius: .95rem;
+        border: 1px dashed #ccc;
+        padding: 20px;
     }
 </style>

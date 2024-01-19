@@ -15,7 +15,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(item,index) in signInData"
+                    <tr v-for="(item,index) in displayedSignInData"
                         :key="item.EnglishName">
                         <td>{{ item.EnglishName }}</td>
                         <td v-if="item.SignInStatusTypeId > 0">
@@ -28,20 +28,28 @@
                     </tr>
                 </tbody>
             </v-table>
+
+            <v-row>
+                <v-col class="mt-3">
+                    <v-pagination v-model="currentPage" :length="totalPages" @input="updatePage"></v-pagination>
+                </v-col>
+            </v-row>
         </v-card-text>
     </v-card>
 </template>
 
 
 <script setup lang="ts">
-    import { ref, onMounted } from 'vue';
+    import { ref, computed, onMounted } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { formatDateToString } from '@/utils/momentUtils';
     import { SignInNameForTableType } from '@/utils/conversionUtils';
     import { type LoginTodayModel } from '@/types/apiInterface';
     import { type MessageDialogConfig } from '@/types/vueInterface';
 
-   
+
+    const perPage = ref(8);
+    const currentPage = ref(1); 
     const signInData = ref<LoginTodayModel[] | null>([]);
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
@@ -89,6 +97,29 @@
         return `${year}-${month}-${day} (${formattedWeekday})`;
     }
 
+    const displayedSignInData = computed(() => {
+        const start = (currentPage.value - 1) * perPage.value;
+        const end = start + perPage.value;
+
+        if (signInData.value) {
+            return signInData.value.slice(start, end);
+        }
+
+        return [];
+    });
+
+    const totalPages = computed(() => {
+        if (signInData.value) {
+            return Math.ceil(signInData.value.length / perPage.value);
+        }
+
+        return 0;
+    });
+
+    const updatePage = (newPage: number) => {
+        currentPage.value = newPage;
+    }
+
     const openErrorDialog = (message: string) => {
         messageDialog.value.visible = true;
         messageDialog.value.title = '失敗';
@@ -102,66 +133,35 @@
 
 
 <style scoped>
-    .sample-table {
-        border-collapse: collapse;
-    }
-
-        .sample-table th {
-            background-color: #3b7ddd;
-            color: #fff;
-            width: 5vw;
-            height: 45px !important;
-            border: 1px solid #dee2e6;
-            position: sticky;
-            top: 0;
-            z-index: 2;
-        }
-
-        .sample-table td {
-            background-color: #f8f9fa;
-            transition: all 0.3s ease-in-out;
-            width: 5vw;
-            height: 45px !important;
-            border: 1px solid #dee2e6;
-            font-size: 15px;
-        }
-
-        .sample-table tr:hover td {
-            background-color: #e9ecef;
-            transition: all 0.3s ease-in-out;
-        }
-
-        .sample-table tr td:first-child {
-            border-left: 5px solid #3b7ddd;
-            transition: all 0.3s ease-in-out;
-        }
-
-        .sample-table tr:hover td:first-child {
-            border-left: 5px solid #669ae5;
-            transition: all 0.3s ease-in-out;
-        }
-
-    .v-table .v-table__wrapper > table > thead > tr > th {
-        color: #fff !important;
-    }
-
     .sample-table thead th:first-child {
-        border-radius: .95rem 0 0 0;
-        border: 1px solid #dee2e6;
+        border-radius: 30px 0 0 30px
     }
 
     .sample-table thead th:last-child {
-        border-radius: 0 .95rem 0 0;
-        border-right: 1px solid #dee2e6;
+        border-radius: 0 30px 30px 0
     }
 
-    .sample-table tbody tr:last-child td:first-child {
-        border-radius: 0 0 0 .95rem;
-        border-right: 1px solid #dee2e6;
+    th {
+        background-color: #2469ce;
+        color: #fff !important;
+        height: 75px;
     }
 
-    .sample-table tbody tr:last-child td:last-child {
-        border-radius: 0 0 .95rem 0;
-        border: 1px solid #dee2e6;
+    td {
+        transition: all 0.3s ease-in-out;
+        background-color: #ffffff;
+        height: 50px;
     }
+
+    tr {
+        border-bottom: 1px solid #dddddd;
+    }
+
+        tr:last-of-type {
+            border-bottom: 2px solid #009879;
+        }
+
+        tr:nth-of-type(even) td {
+            background-color: #f6f6f6;
+        }
 </style>
