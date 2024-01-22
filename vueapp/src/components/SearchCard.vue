@@ -33,7 +33,7 @@
                   @update:modelValue="updateValue">
         </v-select>
     </v-col>
-    <v-col cols="4">
+    <v-col cols="4" v-show="!isShow">
         <div class="font-weight-bold">快速查詢</div>
         <v-select v-model="sTimePeriord"
                   :items="timeItems"
@@ -48,9 +48,16 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, defineEmits } from 'vue';
+    import { ref, watch, onMounted, defineProps, defineEmits } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type UserInfo } from '@/types/apiInterface';
+
+    const props = defineProps({
+        param: {
+            type: String,
+            required: true,
+        }
+    });
 
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
@@ -62,6 +69,7 @@
         value: number | null;
     }
 
+    const isShow = ref(false);
     const sDateS = ref('');
     const sDateE = ref('');
     const sUser = ref(0);
@@ -75,9 +83,19 @@
         sTimePeriord: '',
     });
 
+    watch(() => props.param, (newVal) => {
+        if (newVal) {
+            isShow.value = true;
+        }
+    });
 
     onMounted(async () => {
         await getUser();
+
+        if (props.param) {
+            isShow.value = true;
+            // 目前僅用在用印申請
+        }
     });
 
     const getUser = async () => {

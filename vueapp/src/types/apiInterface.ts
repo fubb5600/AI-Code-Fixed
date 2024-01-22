@@ -167,6 +167,15 @@ export interface ExtendedPropsViewModel {
     user: EventCalendarWithPeople[]
 }
 
+export interface StampApplyViewModel {
+    Id: number,
+    Description: string,
+    IssueNumber: string,
+    UserInfoId: number,
+    StampTypeId: number,
+    CooperationUnitId: number
+}
+
 export interface DeleteViewModel {
     Id: number[]
 }
@@ -179,9 +188,16 @@ export interface EventCalendarQueryViewModel {
 export interface LoginTodayModel {
     Id: number,
     EnglishName: string,
-    OnBoardDate:string,
+    OnBoardDate: string,
     SignInDate: string,
     SignInStatusTypeId: number
+}
+export interface StampApplyQueryViewModel {
+    DateS: string,
+    DateE: string,
+    UserInfoId: number,
+    StampTypeId: number,
+    KeyWords: string
 }
 
 // Model
@@ -310,4 +326,19 @@ export interface EventCalendar {
 export interface EventCalendarWithPeople {
     Id: number,
     UserInfoId: number
+}
+
+export interface StampApply {
+    Id: number,
+    Description: string,
+    IssueNumber: string,
+    CreateDate: string,
+    UserInfoId: number,
+    StampTypeId: number,
+    CooperationUnitId: number
+}
+
+export interface StampType {
+    Id: number,
+    TypeName: string
 }

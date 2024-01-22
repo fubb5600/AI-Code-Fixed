@@ -111,6 +111,8 @@ builder.Services.AddTransient<IAnnouncePublishRepository, AnnouncePublishReposit
 builder.Services.AddTransient<IAnnouncePublishFileRepository, AnnouncePublishFileRepository>();
 builder.Services.AddTransient<IEventCalendarRepository, EventCalendarRepository>();
 builder.Services.AddTransient<IEventCalendarWithPeopleRepository, EventCalendarWithPeopleRepository>();
+builder.Services.AddTransient<IStampApplyRepository, StampApplyRepository>();
+builder.Services.AddTransient<IStampTypeRepository, StampTypeRepository>();
 
 
 //資料庫連線  

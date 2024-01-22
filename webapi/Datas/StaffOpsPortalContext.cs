@@ -23,7 +23,9 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<AnnouncePublishFile> AnnouncePublishFile { get; set; } = null!;
     public virtual DbSet<EventCalendar> EventCalendar { get; set; } = null!;
     public virtual DbSet<EventCalendarWithPeople> EventCalendarWithPeople { get; set; } = null!;
-
+    public virtual DbSet<StampApply> StampApply { get; set; } = null!;
+    public virtual DbSet<StampType> StampType { get; set; } = null!;
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
@@ -60,5 +62,15 @@ public class StaffOpsPortalContext : DbContext
                       AnnualLeaveYears = e.GetAnnualLeaveYears()
                   })
            );
+        modelBuilder
+          .Entity<StampType>().HasData(
+              System.Enum.GetValues(typeof(StampEnum))
+                  .Cast<StampEnum>()
+                  .Select(e => new StampType()
+                  {
+                      Id = e,
+                      TypeName = e.ToString(),
+                  })
+          );
     }
 }

@@ -574,6 +574,84 @@ namespace webapi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("webapi.Models.StampApply", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CooperationUnitId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IssueNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("StampTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CooperationUnitId");
+
+                    b.HasIndex("StampTypeId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("StampApply");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StampType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            TypeName = "公司登記章"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            TypeName = "發票章"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            TypeName = "公司印鑑登記章"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            TypeName = "騎縫章"
+                        });
+                });
+
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>
                 {
                     b.Property<int>("Id")
@@ -935,6 +1013,33 @@ namespace webapi.Migrations
                         .IsRequired();
 
                     b.Navigation("SignInStatusType");
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampApply", b =>
+                {
+                    b.HasOne("webapi.Models.CooperationUnit", "CooperationUnit")
+                        .WithMany()
+                        .HasForeignKey("CooperationUnitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.StampType", "StampType")
+                        .WithMany()
+                        .HasForeignKey("StampTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CooperationUnit");
+
+                    b.Navigation("StampType");
 
                     b.Navigation("UserInfo");
                 });

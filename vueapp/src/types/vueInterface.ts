@@ -84,6 +84,12 @@ export interface AnnouncePublishDetailDialogConfig {
     detail: AnnouncePublish | null
 }
 
+export interface StampApplyEditDialogConfig {
+    visible: boolean,
+    add: StampApplyViewModel | null,
+    edit: StampApply | null
+}
+
 export interface MessageDialogConfig {
     visible: boolean,
     title: string,

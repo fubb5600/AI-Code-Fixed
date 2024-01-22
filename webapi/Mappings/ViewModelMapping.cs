@@ -26,6 +26,8 @@ namespace webapi.Mappings
                 .ForMember(dest => dest.EndDate, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.EndTime) ?
                     DateTime.ParseExact($"{src.EndDate:yyyy-MM-dd} {src.EndTime}", "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) : DateTime.Parse(src.EndDate)))
                 .ForMember(dest => dest.Color, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.StartTime) ? string.Empty : src.Color));
+            CreateMap<StampApplyViewModel, StampApply>();
+
         }
     }
 }
