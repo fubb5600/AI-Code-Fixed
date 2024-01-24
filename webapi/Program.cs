@@ -113,7 +113,8 @@ builder.Services.AddTransient<IEventCalendarRepository, EventCalendarRepository>
 builder.Services.AddTransient<IEventCalendarWithPeopleRepository, EventCalendarWithPeopleRepository>();
 builder.Services.AddTransient<IStampApplyRepository, StampApplyRepository>();
 builder.Services.AddTransient<IStampTypeRepository, StampTypeRepository>();
-
+builder.Services.AddTransient<IInvoiceRepository, InvoiceRepository>();
+builder.Services.AddTransient<IRequestApprovalRepository, RequestApprovalRepository>();
 
 //資料庫連線  
 //用擴充方法AddDbContext，將服務新增至容器

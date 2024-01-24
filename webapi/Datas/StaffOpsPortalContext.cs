@@ -25,7 +25,11 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<EventCalendarWithPeople> EventCalendarWithPeople { get; set; } = null!;
     public virtual DbSet<StampApply> StampApply { get; set; } = null!;
     public virtual DbSet<StampType> StampType { get; set; } = null!;
-    
+    public virtual DbSet<Invoice> Invoice { get; set; } = null!;
+    public virtual DbSet<RequestType> RequestType { get; set; } = null!;
+    public virtual DbSet<TravelExpense> TravelExpense { get; set; } = null!;
+    public virtual DbSet<RequestApproval> RequestApproval { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
@@ -67,6 +71,16 @@ public class StaffOpsPortalContext : DbContext
               System.Enum.GetValues(typeof(StampEnum))
                   .Cast<StampEnum>()
                   .Select(e => new StampType()
+                  {
+                      Id = e,
+                      TypeName = e.ToString(),
+                  })
+          );
+        modelBuilder
+          .Entity<RequestType>().HasData(
+              System.Enum.GetValues(typeof(RequestTypeEnum))
+                  .Cast<RequestTypeEnum>()
+                  .Select(e => new RequestType()
                   {
                       Id = e,
                       TypeName = e.ToString(),

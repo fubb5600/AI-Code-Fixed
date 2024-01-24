@@ -2,5 +2,5 @@
 
 public class FormFilesDTO
 {
-    public IFormFileCollection Files { get; set; }
+    public IFormFileCollection? Files { get; set; } 
 }
