@@ -21,7 +21,7 @@ public class AnnouncePublishFile
     [Display(Name = "檔案路徑")]
     [MaxLength(128, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "varchar(128)")]
-    public string? Path { get; set; }
+    public string? Path { get; set; } = string.Empty;
 
 
     #region 關聯表
@@ -29,6 +29,6 @@ public class AnnouncePublishFile
 
     [ForeignKey("AnnouncePublishId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual AnnouncePublish AnnouncePublish { get; set; }
+    public virtual AnnouncePublish? AnnouncePublish { get; set; }
     #endregion
 }

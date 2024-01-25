@@ -91,11 +91,11 @@ public class TakeLeaveController : ControllerBase
         }
         if (query.TakeLeaveTypeId > 0)
         {
-            condition = condition.And(item => item.TakeLeaveDaysRule.Id == query.TakeLeaveTypeId);
+            condition = condition.And(item => item.TakeLeaveDaysRule != null && item.TakeLeaveDaysRule.Id == query.TakeLeaveTypeId);
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {
-            condition = item => EF.Functions.Like(item.UserInfo.EnglishName, $"%{query.KeyWords}%");
+            condition = item => EF.Functions.Like(item.UserInfo!.EnglishName, $"%{query.KeyWords}%");
         }
 
         var takeLeave = _takeLeaveReponsitory.GetByCondition(condition);

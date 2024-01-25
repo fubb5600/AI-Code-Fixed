@@ -53,7 +53,6 @@
     // FullCalendar
     import FullCalendar from '@fullcalendar/vue3';
     import dayGridPlugin from '@fullcalendar/daygrid';
-    import timeGridPlugin from '@fullcalendar/timegrid';
     import interactionPlugin from '@fullcalendar/interaction';
     import listPlugin from '@fullcalendar/list';
     import { type CalendarOptions, type EventInput, type EventApi, type EventClickArg } from '@fullcalendar/core';
@@ -123,7 +122,6 @@
         {
             plugins: [
                 dayGridPlugin,
-                timeGridPlugin,
                 interactionPlugin,
                 listPlugin,
             ],

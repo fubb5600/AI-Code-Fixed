@@ -44,7 +44,7 @@ public class TakeLeaveSetting
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual UserInfo UserInfo { get; set; }
+    public virtual UserInfo? UserInfo { get; set; }
 
     public AnnualLeaveRuleEnum? AnnualLeaveRuleId { get; set; }
 

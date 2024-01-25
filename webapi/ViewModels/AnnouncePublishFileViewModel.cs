@@ -6,5 +6,5 @@ public class AnnouncePublishFileViewModel
 {
     public int Id { get; set; }
 
-    public FormFilesDTO FormFilesDTO { get; set; }
+    public FormFilesDTO? FormFilesDTO { get; set; }
 }

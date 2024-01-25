@@ -8,9 +8,9 @@ public static class ExtensionsUtility
 {
     public static string GetEnumDescription(this Enum value)
     {
-        FieldInfo field = value.GetType().GetField(value.ToString());
+        FieldInfo? field = value.GetType().GetField(value.ToString());
 
-        DescriptionAttribute[] attributes = field.GetCustomAttributes(typeof(DescriptionAttribute), false) as DescriptionAttribute[];
+        DescriptionAttribute[]? attributes = field!.GetCustomAttributes(typeof(DescriptionAttribute), false) as DescriptionAttribute[];
 
         if (attributes != null && attributes.Any())
         {

@@ -20,12 +20,12 @@ public class SignIn
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual UserInfo UserInfo { get; set; }
+    public virtual UserInfo? UserInfo { get; set; }
 
     public SignInStatusTypeEnum SignInStatusTypeId { get; set; }
 
     [ForeignKey("SignInStatusTypeId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual SignInStatusType SignInStatusType { get; set; }
+    public virtual SignInStatusType? SignInStatusType { get; set; }
     #endregion
 }

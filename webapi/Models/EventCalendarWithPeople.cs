@@ -16,12 +16,12 @@ public class EventCalendarWithPeople
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual UserInfo UserInfo { get; set; }
+    public virtual UserInfo? UserInfo { get; set; }
 
     public int EventCalendarId { get; set; }
 
     [ForeignKey("EventCalendarId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual EventCalendar EventCalendar { get; set; }
+    public virtual EventCalendar? EventCalendar { get; set; }
     #endregion
 }

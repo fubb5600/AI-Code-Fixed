@@ -1,4 +1,4 @@
-import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel, type AnnouncePublish, type EventCalendarViewModel, type EventCalendarWithPeople } from '@/types/apiInterface';
+import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel, type AnnouncePublish, type StampApplyViewModel, type StampApply } from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
 export interface UserEditDialogConfig {

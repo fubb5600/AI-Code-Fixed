@@ -1,31 +1,46 @@
 <template>
     <v-form ref="loginFormRef" @submit.prevent="login">
-        <v-row align="center" justify="center">
-            <v-col cols="12" sm="10">
-                <v-text-field v-model="loginForm.Account"
-                              :readonly="loading"
-                              :rules="rules.required"
-                              label="帳號"
-                              outlined
-                              dense
-                              class="mt-10" clearable />
+        <v-container>
+            <v-row class="d-flex mb-3">
+                <v-col cols="12">
+                    <div class="font-weight-bold mb-1">帳號</div>
+                    <v-text-field v-model="loginForm.Account"
+                                  :readonly="loading"
+                                  :rules="rules.required"
+                                  label="請輸入EMAIL"
+                                  single-line
+                                  variant="outlined"
+                                  clearable></v-text-field>
+                </v-col>
+                <v-col cols="12">
+                    <div class="font-weight-bold mb-1">密碼</div>
+                    <v-text-field v-model="loginForm.Password"
+                                  :readonly="loading"
+                                  :rules="rules.required"
+                                  label="請輸入密碼"
+                                  single-line
+                                  variant="outlined"
+                                  clearable></v-text-field>
+                </v-col>
+                <v-col cols="12" class="pt-0 mt-5">
+                    <v-btn type="submit"
+                           block
+                           :loading="loading"
+                           color="white"
+                           variant="flat">
+                        登入
+                    </v-btn>
+                </v-col>
+            </v-row>
 
-                <v-text-field v-model="loginForm.Password"
-                              :readonly="loading"
-                              :rules="rules.required"
-                              label="密碼"
-                              outlined
-                              dense clearable />
-                <v-btn class="custom-btn mt-4 btn-sm" :loading="loading" type="submit" block>登入</v-btn>
-                <br />
-                <v-row>
-                    <v-col cols="12">
-                        <v-alert v-if="errorMessage" type="error" class="text-center">{{ errorMessage }}</v-alert>
-                    </v-col>
-                </v-row>
-            </v-col>
-        </v-row>
-            <br />       
+
+            <br />
+            <v-row>
+                <v-col cols="12">
+                    <v-alert v-if="errorMessage" type="error" class="text-center">{{ errorMessage }}</v-alert>
+                </v-col>
+            </v-row>
+        </v-container>
     </v-form>
 </template>
 
@@ -56,7 +71,7 @@
     const loginForm = ref<LoginViewModel>({
         Account: '',
         Password: '',
-    });   
+    });
 
     const errorMessage = ref('');
     const rules = ref(RULES);
@@ -91,12 +106,8 @@
     };
 </script>
 
-<style>
-    .custom-btn {
-        background: #3F51B5;
-        color: #ffff;
-        font-size: medium;
-        font-weight: 600;
-        border-radius: 15px;
+<style scoped>
+    .v-btn {
+        border-radius: 4px !important;
     }
 </style>

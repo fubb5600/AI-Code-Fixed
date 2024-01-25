@@ -54,7 +54,7 @@ public class AnnouncePublishFileController : ControllerBase
     {
         try
         {
-            if (request.Id > 0)
+            if (request.Id > 0 && request.FormFilesDTO != null)
             {
                 string fileName = "AnnouncePublishFiles";
                 string filePath = Path.Combine(fileName, request.Id.ToString());

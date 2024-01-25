@@ -91,7 +91,7 @@ public class FieldWorkController : ControllerBase
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {
-            condition = item => EF.Functions.Like(item.UserInfo.EnglishName, $"%{query.KeyWords}%");
+            condition = item => EF.Functions.Like(item.UserInfo!.EnglishName, $"%{query.KeyWords}%");
         }
 
         var fieldWork = _fieldWorkReponsitory.GetByCondition(condition);

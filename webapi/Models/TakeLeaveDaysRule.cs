@@ -47,6 +47,6 @@ public class TakeLeaveDaysRule
 
     [ForeignKey("TakeLeaveTypeId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual TakeLeaveType TakeLeaveType { get; set; } 
+    public virtual TakeLeaveType? TakeLeaveType { get; set; } 
     #endregion
 }

@@ -2,7 +2,7 @@
 
 public class EmployeeTakeLeaveDaysViewModel
 {
-    public TakeLeaveSettingViewModel takeLeaveSetting { get; set; }
+    public TakeLeaveSettingViewModel? takeLeaveSetting { get; set; }
     public AnnualLeaveRuleViewModel? annualLeaveRule { get; set; }
     public List<TakeLeaveDaysRuleViewModel>? leaveDaysRule { get; set; }
     public float? TakeLeaveUsedHours { get; set; } // 已休時數

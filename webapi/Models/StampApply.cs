@@ -31,19 +31,19 @@ public class StampApply
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual UserInfo UserInfo { get; set; }
+    public virtual UserInfo? UserInfo { get; set; }
 
     public StampEnum StampTypeId { get; set; }
 
     [ForeignKey("StampTypeId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual StampType StampType { get; set; }
+    public virtual StampType? StampType { get; set; }
 
     public int CooperationUnitId { get; set; }
 
     [ForeignKey("CooperationUnitId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual CooperationUnit CooperationUnit { get; set; }
+    public virtual CooperationUnit? CooperationUnit { get; set; }
     #endregion
 }
 

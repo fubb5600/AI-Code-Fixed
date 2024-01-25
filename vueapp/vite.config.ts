@@ -11,7 +11,7 @@ const baseFolder =
         : `${process.env.HOME}/.aspnet/https`;
 
 const certificateArg = process.argv.map(arg => arg.match(/--name=(?<value>.+)/i)).filter(Boolean)[0];
-const certificateName = certificateArg ? certificateArg.groups.value : "vueapp";
+const certificateName = certificateArg ? certificateArg.groups!.value : "vueapp";
 
 if (!certificateName) {
     console.error('Invalid certificate name. Run this script in the context of an npm/yarn script or pass --name=<<app>> explicitly.')
@@ -23,8 +23,8 @@ const keyFilePath = path.join(baseFolder, `${certificateName}.key`);
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    // 建置檔案引用路徑
-    publicPath: process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/',
+    // 建置檔案引用路徑 //打包路徑，類似vue.config.js的“publicPath: './'”
+    base: process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/',
     plugins: [plugin()],
     resolve: {
         alias: {

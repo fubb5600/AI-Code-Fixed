@@ -32,7 +32,7 @@ public class FieldWork
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual UserInfo UserInfo { get; set; }
+    public virtual UserInfo? UserInfo { get; set; }
 
     public int? CooperationUnitId { get; set; }
 

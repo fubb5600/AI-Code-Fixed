@@ -59,7 +59,7 @@ public class StampApplyController : ControllerBase
         }
         if (query.StampTypeId > 0)
         {
-            condition = condition.And(item => (int)item.StampType.Id == query.StampTypeId);
+            condition = condition.And(item => (int)item.StampType!.Id == query.StampTypeId);
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {

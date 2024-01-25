@@ -24,7 +24,7 @@ public class FileManagementService
 
         try
         {
-            for (int i = 0; i < formFile.Files.Count; i++)
+            for (int i = 0; i < formFile.Files!.Count; i++)
             {
                 string fileName = formFile.Files[i].FileName;
                 string absolutePath = Path.Combine(fileFolder, formFile.Files[i].FileName);

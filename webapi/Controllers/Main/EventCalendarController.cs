@@ -68,7 +68,7 @@ public class EventCalendarController : ControllerBase
                                 color = calendar.Color,
                                 content = calendar.Description,
                                 location = calendar.Location,
-                                user = calendar.EventCalendarWithPeople.ToList()
+                                user = calendar.EventCalendarWithPeople!.ToList()
                             }
                         };
 

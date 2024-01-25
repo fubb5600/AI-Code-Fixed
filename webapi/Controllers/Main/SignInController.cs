@@ -93,7 +93,7 @@ public class SignInController : ControllerBase
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {
-            condition = item => EF.Functions.Like(item.UserInfo.EnglishName, $"%{query.KeyWords}%");
+            condition = item => EF.Functions.Like(item.UserInfo!.EnglishName, $"%{query.KeyWords}%");
         }
 
         var signIn = _signInRepository.GetByCondition(condition);
@@ -117,13 +117,13 @@ public class SignInController : ControllerBase
 
         var signIn = _signInRepository.GetByCondition(condition).ToList();
 
-        var signInList = user.GroupJoin(signIn, a => a, b => b.UserInfo.EnglishName,
+        var signInList = user.GroupJoin(signIn, a => a, b => b.UserInfo!.EnglishName,
             (a, b) => new { Name = a, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
             (p, s1) => new LoginTodayModel
             {
-                Id = s1 == null ? 0 : s1.UserInfo.Id,
+                Id = s1 == null ? 0 : s1.UserInfo!.Id,
                 EnglishName = p.Name,
-                OnBoardDate = s1 == null ? null : s1.UserInfo.OnBoardDate,
+                OnBoardDate = s1 == null ? null : s1.UserInfo!.OnBoardDate,
                 SignInDate = s1 == null? null : s1.SignInDate,
                 SignInStatusTypeId = s1 == null? 0 : (int)s1.SignInStatusTypeId
             }).ToList();

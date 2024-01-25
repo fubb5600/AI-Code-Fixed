@@ -29,7 +29,7 @@ namespace webapi.Models
 
         [ForeignKey("TakeLeaveId")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public virtual TakeLeave TakeLeave { get; set; }
+        public virtual TakeLeave? TakeLeave { get; set; }
         #endregion
     }
 }

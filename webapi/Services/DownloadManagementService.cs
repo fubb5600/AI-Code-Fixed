@@ -19,7 +19,7 @@ public class DownloadManagementService
         string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, FilePath);
         if (System.IO.File.Exists(fileFolder))
         {
-            string contentType = "";
+            string? contentType = "";
             new FileExtensionContentTypeProvider().TryGetContentType(fileName, out contentType);
 
             return $"{fileFolder}@{contentType}";

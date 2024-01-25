@@ -10,6 +10,6 @@ public class EventViewModel
     public string endStr { get; set; } = string.Empty;
     public bool allDay { get; set; }
     public string backgroundColor { get; set; } = string.Empty;
-    public  ExtendedPropsViewModel extendedProps { get; set; }
+    public  ExtendedPropsViewModel? extendedProps { get; set; }
    
 }
