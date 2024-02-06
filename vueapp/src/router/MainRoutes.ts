@@ -70,18 +70,18 @@ const MainRoutes = {
             meta: { title: '用印申請', main:'用印申請管理' },
         },
         {
-            name: "TravelExpenseView",
-            path: "/main/TravelExpenseApply",
+            name: "FeeApplyView",
+            path: "/main/FeeApply",
             component: () =>
-                import("@/views/main/expense/TravelExpenseView.vue"),
-            meta: { title: '差旅費申請', main: '費用請款管理' },
+                import("@/views/main/fee/feeApply/FeeApplyView.vue"),
+            meta: { title: '費用申請管理', main: '費用申請管理' },
         },
         {
-            name: "InvoiceView",
-            path: "/main/expense/InvoiceApply",
+            name: "FeeApplyApprovalView",
+            path: "/main/FeeApplyApproval",
             component: () =>
-                import("@/views/main/expense/InvoiceView.vue"),
-            meta: { title: '一般請款申請', main: '費用請款管理' },
+                import("@/views/main/fee/feeApplyApproval/FeeApplyApprovalView.vue"),
+            meta: { title: '費用審核管理', main: '費用申請管理' },
         },
         {
             name: "AttendanceSettingView",

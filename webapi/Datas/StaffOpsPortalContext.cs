@@ -25,11 +25,11 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<EventCalendarWithPeople> EventCalendarWithPeople { get; set; } = null!;
     public virtual DbSet<StampApply> StampApply { get; set; } = null!;
     public virtual DbSet<StampType> StampType { get; set; } = null!;
-    public virtual DbSet<Invoice> Invoice { get; set; } = null!;
-    public virtual DbSet<RequestType> RequestType { get; set; } = null!;
-    public virtual DbSet<TravelExpense> TravelExpense { get; set; } = null!;
-    public virtual DbSet<RequestApproval> RequestApproval { get; set; } = null!;
-
+    public virtual DbSet<FeeApply> FeeApply { get; set; } = null!;
+    public virtual DbSet<PaymentType> PaymentType { get; set; } = null!;
+    public virtual DbSet<FeeApplyApproval> FeeApplyApproval { get; set; } = null!;
+    public virtual DbSet<ProjectManagement> ProjectManagement { get; set; } = null!;
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder
@@ -77,10 +77,10 @@ public class StaffOpsPortalContext : DbContext
                   })
           );
         modelBuilder
-          .Entity<RequestType>().HasData(
-              System.Enum.GetValues(typeof(RequestTypeEnum))
-                  .Cast<RequestTypeEnum>()
-                  .Select(e => new RequestType()
+          .Entity<PaymentType>().HasData(
+              System.Enum.GetValues(typeof(PaymentTypeEnum))
+                  .Cast<PaymentTypeEnum>()
+                  .Select(e => new PaymentType()
                   {
                       Id = e,
                       TypeName = e.ToString(),

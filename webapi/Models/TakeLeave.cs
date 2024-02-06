@@ -49,11 +49,11 @@ public class TakeLeave
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual TakeLeaveDaysRule? TakeLeaveDaysRule { get; set; } // 假別
 
-    public int? SignOfUserInfoId { get; set; }
+    public int? ApprovalPersonId { get; set; }
 
-    [ForeignKey("SignOfUserInfoId")]
+    [ForeignKey("ApprovalPersonId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] //簽核人員
-    public virtual UserInfo? SignOfUserInfo { get; set; }
+    public virtual UserInfo? ApprovalPerson { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual SickLeaveFile? SickLeaveFile { get; set; }

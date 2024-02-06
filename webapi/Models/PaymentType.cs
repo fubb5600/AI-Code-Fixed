@@ -4,11 +4,11 @@ using webapi.Enums;
 
 namespace webapi.Models;
 
-public class RequestType
+public class PaymentType
 {
     [Key]
     [DatabaseGenerated(DatabaseGeneratedOption.None)]
-    public RequestTypeEnum Id { get; set; } // Primary Key
+    public PaymentTypeEnum Id { get; set; } // Primary Key
 
     [Display(Name = "請款類別")]
     [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]

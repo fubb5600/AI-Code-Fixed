@@ -444,6 +444,123 @@ namespace webapi.Migrations
                     b.ToTable("EventCalendarWithPeople");
                 });
 
+            modelBuilder.Entity("webapi.Models.FeeApply", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("FeeApplyApprovalId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("InvoiceDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("InvoiceNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("PaymentTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Price")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ReceiptNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FeeApplyApprovalId");
+
+                    b.HasIndex("PaymentTypeId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("FeeApply");
+                });
+
+            modelBuilder.Entity("webapi.Models.FeeApplyApproval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ApprovalContent")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("ApprovalPersonId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("ApprovalStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("FeeApplyName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("PaymentDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool?>("PaymentStatus")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ProjectManagementId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovalPersonId");
+
+                    b.HasIndex("ProjectManagementId");
+
+                    b.ToTable("FeeApplyApproval");
+                });
+
             modelBuilder.Entity("webapi.Models.FieldWork", b =>
                 {
                     b.Property<int>("Id")
@@ -478,6 +595,63 @@ namespace webapi.Migrations
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("FieldWork");
+                });
+
+            modelBuilder.Entity("webapi.Models.PaymentType", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PaymentType");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            TypeName = "管銷成本"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            TypeName = "專案成本"
+                        });
+                });
+
+            modelBuilder.Entity("webapi.Models.ProjectManagement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ProjectName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("ProjectManagement");
                 });
 
             modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>
@@ -660,15 +834,15 @@ namespace webapi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ApprovalPersonId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime");
 
                     b.Property<string>("Memo")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
-
-                    b.Property<int?>("SignOfUserInfoId")
-                        .HasColumnType("int");
 
                     b.Property<bool>("SignStatus")
                         .HasColumnType("bit");
@@ -690,7 +864,7 @@ namespace webapi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("SignOfUserInfoId");
+                    b.HasIndex("ApprovalPersonId");
 
                     b.HasIndex("TakeLeaveDaysRuleId");
 
@@ -970,6 +1144,46 @@ namespace webapi.Migrations
                     b.Navigation("UserInfo");
                 });
 
+            modelBuilder.Entity("webapi.Models.FeeApply", b =>
+                {
+                    b.HasOne("webapi.Models.FeeApplyApproval", "FeeApplyApproval")
+                        .WithMany("FeeApply")
+                        .HasForeignKey("FeeApplyApprovalId");
+
+                    b.HasOne("webapi.Models.PaymentType", "PaymentType")
+                        .WithMany()
+                        .HasForeignKey("PaymentTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FeeApplyApproval");
+
+                    b.Navigation("PaymentType");
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.FeeApplyApproval", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "ApprovalPerson")
+                        .WithMany()
+                        .HasForeignKey("ApprovalPersonId");
+
+                    b.HasOne("webapi.Models.ProjectManagement", "ProjectManagement")
+                        .WithMany()
+                        .HasForeignKey("ProjectManagementId");
+
+                    b.Navigation("ApprovalPerson");
+
+                    b.Navigation("ProjectManagement");
+                });
+
             modelBuilder.Entity("webapi.Models.FieldWork", b =>
                 {
                     b.HasOne("webapi.Models.CooperationUnit", "CooperationUnit")
@@ -983,6 +1197,17 @@ namespace webapi.Migrations
                         .IsRequired();
 
                     b.Navigation("CooperationUnit");
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.ProjectManagement", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("UserInfo");
                 });
@@ -1046,9 +1271,9 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>
                 {
-                    b.HasOne("webapi.Models.UserInfo", "SignOfUserInfo")
+                    b.HasOne("webapi.Models.UserInfo", "ApprovalPerson")
                         .WithMany()
-                        .HasForeignKey("SignOfUserInfoId");
+                        .HasForeignKey("ApprovalPersonId");
 
                     b.HasOne("webapi.Models.TakeLeaveDaysRule", "TakeLeaveDaysRule")
                         .WithMany()
@@ -1060,7 +1285,7 @@ namespace webapi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("SignOfUserInfo");
+                    b.Navigation("ApprovalPerson");
 
                     b.Navigation("TakeLeaveDaysRule");
 
@@ -1115,6 +1340,11 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.EventCalendar", b =>
                 {
                     b.Navigation("EventCalendarWithPeople");
+                });
+
+            modelBuilder.Entity("webapi.Models.FeeApplyApproval", b =>
+                {
+                    b.Navigation("FeeApply");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>

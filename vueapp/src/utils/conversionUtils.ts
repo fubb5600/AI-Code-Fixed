@@ -40,3 +40,14 @@ export function CalendarForEventType(input: string): string {
             return ''; // 回傳空字串表示未知情況
     }
 }
+
+export function displayNameForApprovalType(input: string): string {
+    switch (input) {
+        case 'true':
+            return '已審核';
+        case 'false':
+            return '未審核';
+        default:
+            return ''; // 回傳空字串表示未知情況
+    }
+}

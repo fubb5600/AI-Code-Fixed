@@ -15,7 +15,7 @@ const Lighttheme: ThemeDefinition = {
         warning: "#f8f9fa",
         error: "#F06445",
         secondary: "#3B7DDD",
-        customColor1: "#ededed"
+        customColor: "#FCAF1C"
     },
 };
 
@@ -30,7 +30,9 @@ const vuetify = createVuetify({
     defaults: {
         VBtn: {
             color: "primary",
-            flat:true
+            flat: true,
+            fontWeight: "400",
+            rounded: "md",
         },
         VCard: {
             flat: true,

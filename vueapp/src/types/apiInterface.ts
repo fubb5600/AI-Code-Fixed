@@ -200,6 +200,49 @@ export interface StampApplyQueryViewModel {
     KeyWords: string
 }
 
+export interface FeeApplyViewModel {
+    Id: number,
+    ProductName: string,
+    Type: string,
+    Unit: string,
+    Count: number,
+    Price: number,
+    ReceiptNumber: string,
+    InvoiceNumber: string,
+    InvoiceDate: string,
+    Memo: string,
+    UserInfoId: number,
+    PaymentTypeId: number,
+    FeeApplyApprovalId: number
+}
+
+export interface FeeApplyApprovalViewModel {
+    Id: number,
+    FeeApplyName: string,
+    Total: number,
+    ApprovalStatus: boolean,
+    ApprovalDate: string,
+    ApprovalContent: string,
+    PaymentStatus: boolean,
+    PaymentDate: string,
+    InvoiceId: number[]
+}
+
+export interface FeeApplyApprovalQueryViewModel {
+    DateS: null,
+    DateE:null,
+    ApprovalStatus: null,
+    PaymentStatus: null,
+    User: number
+}
+
+export interface FeeApplyQueryViewModel {
+    DateS: string,
+    DateE: string,
+    PaymentTypeId: number
+}
+
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -231,7 +274,7 @@ export interface TakeLeave {
     CreateDate:string,
     UserInfoId: number,
     TakeLeaveTypeId: number,
-    SignOfUserInfoId: number
+    ApprovalPersonId: number
 }
 
 export interface TakeLeaveType {
@@ -339,6 +382,44 @@ export interface StampApply {
 }
 
 export interface StampType {
+    Id: number,
+    TypeName: string
+}
+
+export interface FeeApply {
+    Id: number,
+    ProductName: string,
+    Type:string,
+    Unit: string,
+    Count: number,
+    Price: number,
+    ReceiptNumber: string,
+    InvoiceNumber: string,
+    InvoiceDate: string,
+    Memo: string,
+    CreateDate: string,
+    UserInfoId: number,
+    PaymentTypeId: number,
+    FeeApplyApprovalId: number,
+    FeeApplyApproval: [],
+}
+
+export interface FeeApplyApproval{
+    Id: number,
+    FeeApplyName: string,
+    Total: number,
+    ApprovalStatus: boolean,
+    ApprovalDate: string,
+    ApprovalContent:string,
+    PaymentStatus: boolean,
+    PaymentDate: string,
+    CreateDate: string,
+    ApprovalPersonId: number,
+    ProjectManagementId: number,
+    FeeApply: []
+}
+
+export interface PaymentType {
     Id: number,
     TypeName: string
 }

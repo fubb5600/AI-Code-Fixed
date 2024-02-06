@@ -66,17 +66,17 @@ const sidebarItem = [
         ],
     },
     {
-        header: '費用請款管理',
+        header: '費用申請管理',
         icon: MoneybagIcon,
         subItems:
             [
                 {
-                    title: "差旅費申請",
-                    to: "/main/TravelExpenseApply",
+                    title: "費用申請管理",
+                    to: "/main/FeeApply",
                 },
                 {
-                    title: "一般請款申請",
-                    to: "/main/InvoiceApply",
+                    title: "費用審核管理",
+                    to: "/main/FeeApplyApproval",
                 }
             ]
     },

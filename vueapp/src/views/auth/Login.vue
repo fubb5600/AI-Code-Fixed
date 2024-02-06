@@ -15,7 +15,7 @@
                                     <h4 class="text-h4 font-weight-bold text-primary">
                                         管理系統
                                     </h4>
-                                    <LogoDark width="400" />
+                                    <img src="/src/assets/images/login.svg" width="400" class="mt-5"/>
                                 </v-card-text>
                             </v-col>
                             <v-col class="bg-primary text-white" cols="12" md="6">
@@ -36,7 +36,6 @@
 <script setup lang="ts">
     import { ref } from 'vue';
     import LoginForm from '@/components/auth/LoginForm.vue';
-    import LogoDark from '@/assets/images/login.svg';
 </script>
 
 

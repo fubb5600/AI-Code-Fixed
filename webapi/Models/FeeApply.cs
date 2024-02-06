@@ -5,20 +5,25 @@ using webapi.Enums;
 
 namespace webapi.Models;
 
-public class Invoice
+public class FeeApply
 {
     [Key]
     public int Id { get; set; } // Primary Key
 
-    [Display(Name = "費用項目")]
+    [Display(Name = "品名")]
     [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(30)")]
-    public string ExpenseItem { get; set; } = string.Empty;
+    public string ProductName { get; set; } = string.Empty;
+
+    [Display(Name = "類型")]
+    [MaxLength(4, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(4)")]
+    public string Type { get; set; } = string.Empty;
 
     [Display(Name = "單位")]
     [MaxLength(2, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(2)")]
-    public string Unit { get; set; } = string.Empty;
+    public string? Unit { get; set; } = string.Empty;
 
     [Display(Name = "數量")]
     public int Count { get; set; }
@@ -26,19 +31,24 @@ public class Invoice
     [Display(Name = "金額")]
     public int Price { get; set; } 
 
+    [Display(Name = "收據號碼")]
+    [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(30)")]
+    public string? ReceiptNumber { get; set; } = string.Empty;
+
     [Display(Name = "發票號碼")]
     [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(30)")]
-    public string InvoiceNumber { get; set; } = string.Empty;
+    public string? InvoiceNumber { get; set; } = string.Empty;
 
     [Display(Name = "發票日期")]
     [Column(TypeName = "datetime")]
-    public DateTime? InvoiceDate { get; set; }
+    public DateTime? InvoiceDate { get; set; }    
 
     [Display(Name = "備註說明")]
-    [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
-    [Column(TypeName = "nvarchar(30)")]
-    public string Memo { get; set; } = string.Empty;
+    [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(50)")]
+    public string? Memo { get; set; } = string.Empty;
 
     [Display(Name = "建立日期")]
     [Column(TypeName = "datetime")]
@@ -52,16 +62,16 @@ public class Invoice
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual UserInfo? UserInfo { get; set; }
 
-    public RequestTypeEnum RequestTypeId { get; set; }
+    public PaymentTypeEnum PaymentTypeId { get; set; }
 
-    [ForeignKey("RequestTypeId")]
+    [ForeignKey("PaymentTypeId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual RequestType? RequestType { get; set; }
+    public virtual PaymentType? PaymentType { get; set; }
 
-    public int RequestApprovalId { get; set; }
+    public int? FeeApplyApprovalId { get; set; }
 
-    [ForeignKey("RequestApprovalId")]
+    [ForeignKey("FeeApplyApprovalId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual RequestApproval? RequestApproval { get; set; }
+    public virtual FeeApplyApproval? FeeApplyApproval { get; set; }
     #endregion
 }

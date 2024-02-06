@@ -1,4 +1,9 @@
-import { type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo, type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel, type AnnouncePublish, type StampApplyViewModel, type StampApply } from '@/types/apiInterface';
+import {
+    type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
+    type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
+    type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel,
+    type AnnouncePublish, type StampApplyViewModel, type StampApply, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel
+} from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
 export interface UserEditDialogConfig {
@@ -88,6 +93,48 @@ export interface StampApplyEditDialogConfig {
     visible: boolean,
     add: StampApplyViewModel | null,
     edit: StampApply | null
+}
+
+export interface FeeApplyTableConfig {
+    visible: boolean,
+    edit: FeeApply[] | null
+}
+
+export interface FeeApplyEditDialogConfig {
+    visible: boolean,
+    add: FeeApplyViewModel | null,
+    edit: FeeApply | null
+}
+
+export interface FeeApplyFormDialogConfig {
+    visible: boolean,
+    add: FeeApplyViewModel | null,
+    edit: FeeApply | null
+}
+
+export interface FeeApplyApprovalEditDialogConfig {
+    visible: boolean,
+    edit: FeeApplyApproval | null
+}
+
+export interface PaymentEditDialogConfig {
+    visible: boolean,
+    edit: FeeApplyApproval | null
+}
+
+export interface ApprovalDialogConfig {
+    visible: boolean,
+    edit: FeeApplyApproval | null,
+    kind:string
+}
+
+export interface FeeApplyEditFormDialogConfig {
+    visible: boolean,
+    edit: FeeApply | null
+}
+
+export interface SearchApprovalConfig {
+    search: FeeApplyApprovalQueryViewModel | null,
 }
 
 export interface MessageDialogConfig {

@@ -66,7 +66,7 @@
                 </v-col>
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiSignIn(selected)">
+                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFieldWork(selected)">
                         刪除
                     </v-btn>
                 </v-col>
