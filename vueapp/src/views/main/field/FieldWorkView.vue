@@ -109,7 +109,7 @@
     import FieldWorkMasterCard from '@/views/main/field/fieldTabsComponents/FieldWorkMasterCard.vue';
     import FieldWorkCard from '@/views/main/field/fieldTabsComponents/FieldWorkCard.vue';
     import StatisticsCard from '@/views/main/field/fieldTabsComponents/StatisticsCard.vue';
-    import FieldWorkEditDialog from '@/components/main/field/fieldApply/FieldWorkEditDialog.vue';
+    import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue';
 
 
     interface SelectedOption {

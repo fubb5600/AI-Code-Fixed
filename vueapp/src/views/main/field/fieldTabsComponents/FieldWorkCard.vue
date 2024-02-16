@@ -42,7 +42,7 @@
 
     import MessageDialog from '@/components/MessageDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue';
-    import FieldWorkEditDialog from '@/components/main/field/fieldApply/FieldWorkEditDialog.vue';
+    import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue';
 
 
     const props = defineProps({
