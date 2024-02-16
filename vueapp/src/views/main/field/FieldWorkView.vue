@@ -33,19 +33,6 @@
                             <v-card-item class="mt-5">
                                 <v-row>
                                     <SearchCard v-model="searchCard" @result="searchResult" />
-
-                                    <v-col cols="4">
-                                        <div class="font-weight-bold">外勤地點</div>
-                                        <v-autocomplete v-model="cooperationUnit"
-                                                        :items="unitItems"
-                                                        item-title="text"
-                                                        item-value="value"
-                                                        density="compact"
-                                                        variant="outlined"
-                                                        clearable
-                                                        hide-details>
-                                        </v-autocomplete>
-                                    </v-col>
                                 </v-row>
                             </v-card-item>
                         </div>
@@ -73,36 +60,36 @@
             </v-row>
 
 
-            <v-card class="custom-outlined-card mt-5" variant="outlined">
-                <v-data-table v-model="selected"
-                              :headers="headers"
-                              :items="fieldData"
-                              item-value="Id"
-                              :sort-by="[{ key: 'FieldWorkDate', order: 'desc' }]"
-                              return-object
-                              show-select>
-                    <template v-slot:item.FieldWorkDateS="{ value }">
-                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    </template>
-                    <template v-slot:item.FieldWorkDateE="{ value }">
-                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    </template>
-                    <template v-slot:item.EditDate="{ value }">
-                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    </template>
-                    <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editFieldWork(item)">
-                            mdi-lead-pencil
-                        </v-icon>
-                        <v-icon color="primary" @click="deleteFieldWork(item.Id)">mdi-delete</v-icon>
-                    </template>
-                </v-data-table>
-            </v-card>
+
+            <div>
+                <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
+                    <v-tab :value="1">外勤管理(管理者)</v-tab>
+                    <v-tab :value="2">外勤申請</v-tab>
+                    <v-tab :value="3">統計表</v-tab>
+                </v-tabs>
+                <v-window v-model="tab">
+                    <v-window-item :value="1">
+                        <v-container fluid>
+                            <FieldWorkMasterCard :data="fieldViewModelData"  @select="selectedResult" />
+                        </v-container>
+                    </v-window-item>
+                    <v-window-item :value="2">
+                        <v-container fluid>
+                            <FieldWorkCard :data="fieldData"  @select="selectedResult" @delete="deleteResult"  @result="fieldDialogResult" />
+                        </v-container>
+                    </v-window-item>
+                    <v-window-item :value="3">
+                        <v-container fluid>
+                            <StatisticsCard />
+                        </v-container>
+                    </v-window-item>
+                </v-window>
+            </div>
         </v-card-item>
 
 
-        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <FieldWorkEditDialog v-model="fieldEditDialog.visible" @result="fieldDialogResult" :add="fieldEditDialog.add" :edit="fieldEditDialog.edit" />
+        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -112,26 +99,34 @@
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type FieldWorkEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type FieldWork, type FieldWorkQueryViewModel, type FieldWorkViewModel, type CooperationUnit, type DeleteViewModel } from '@/types/apiInterface';
-    import BaseCard from "@/components/BaseCard.vue";
-    import MessageDialog from '@/components/MessageDialog.vue';
+    import { type FieldWork, type FieldWorkQueryViewModel, type FieldWorkViewModel, type FieldWorkStatisticsViewModel, type CooperationUnit, type DeleteViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
+
+    import BaseCard from "@/components/BaseCard.vue";
     import SearchCard from '@/components/SearchCard.vue'
-    import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue'
-    import DeleteDialog from '@/components/DeleteDialog.vue'
+    import DeleteDialog from '@/components/DeleteDialog.vue';
+    import MessageDialog from '@/components/MessageDialog.vue';
+    import FieldWorkMasterCard from '@/views/main/field/fieldTabsComponents/FieldWorkMasterCard.vue';
+    import FieldWorkCard from '@/views/main/field/fieldTabsComponents/FieldWorkCard.vue';
+    import StatisticsCard from '@/views/main/field/fieldTabsComponents/StatisticsCard.vue';
+    import FieldWorkEditDialog from '@/components/main/field/fieldApply/FieldWorkEditDialog.vue';
+
 
     interface SelectedOption {
         text: string;
         value: number | null;
     }
 
+    const isManager = ref(false); // 管理者
+    const tab = ref(null);
+    const show = ref(false);
     const actionMode = ref('');
     const keywords = ref('');
     const cooperationUnit = ref(0);
-    const show = ref(false);
     const selected = ref([]);
     const unitItems = ref<SelectedOption[]>([]);
     const fieldData = ref<FieldWork[] | null>([]);
+    const fieldViewModelData = ref<FieldWorkStatisticsViewModel[] | null>([]);
     const defaultData = ref<FieldWorkViewModel>({
         Id: 0,
         FieldWorkDate: '',
@@ -139,21 +134,6 @@
         TimeE: '',
         Memo: '',
         CooperationUnitId: 0,
-    });
-    const headers = ref([
-        { title: '人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
-        { title: '外勤日期(起)', key: 'FieldWorkDateS' },
-        { title: '外勤日期(迄)', key: 'FieldWorkDateE' },
-        { title: '地點', key: 'CooperationUnit.UnitName' },
-        { title: '勤務說明', key: 'Memo', sortable: false },
-        { title: '編輯日期', key: 'EditDate' },
-        { title: '動作', key: 'Action', sortable: false }
-    ]);
-    const messageDialog = ref<MessageDialogConfig>({
-        visible: false,
-        title: '',
-        message: '',
-        iconConfig: null,
     });
     const searchCard = ref({
         sDateS: '',
@@ -166,15 +146,22 @@
         add: null,
         edit: null,
     });
+    const messageDialog = ref<MessageDialogConfig>({
+        visible: false,
+        title: '',
+        message: '',
+        iconConfig: null,
+    });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
         Id: []
     });
-    
+
 
     onMounted(async () => {
         await getCooperationUnit();
         await searchItem();
+        await searchManagerItem();
     });
 
     const getCooperationUnit = async () => {
@@ -215,6 +202,30 @@
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 fieldData.value = data || [];
+            } else {
+                openErrorDialog(response.Message);
+            }
+        } catch (error: any) {
+            openErrorDialog(error.message);
+        }
+    };
+
+    const searchManagerItem = async () => {
+        const url = '/api/Main/FieldWork/GetStatistics';
+        const param: FieldWorkQueryViewModel = {
+            DateS: searchCard.value.sDateS,
+            DateE: searchCard.value.sDateE,
+            UserInfoId: searchCard.value.sUser,
+            TimePeriod: searchCard.value.sTimePeriord,
+            CooperationUnitId: cooperationUnit.value,
+            KeyWords: keywords.value
+        };
+
+        try {
+            const response: ApiResponse<FieldWorkStatisticsViewModel[]> = await get<FieldWorkStatisticsViewModel[]>(url, param);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                fieldViewModelData.value = data || [];
             } else {
                 openErrorDialog(response.Message);
             }
@@ -270,15 +281,24 @@
         }
     };
 
-    const searchResult = async (condition: any) => {
-        if (condition) {
-            searchCard.value = condition;
-        }
-    };
-
     const deleteDialogResult = async (Id: number[]) => {
         if (Id) {
             deleteData(Id);
+        }
+    };
+
+    const deleteResult = async (Id: number) => {
+        // From FieldWorkCard
+        if (Id) {
+            actionMode.value = '刪除';
+            deleteDialog.value.Id = [Id];
+            deleteDialog.value.visible = true;
+        }
+    };
+
+    const searchResult = async (condition: any) => {
+        if (condition) {
+            searchCard.value = condition;
         }
     };
 
@@ -290,6 +310,10 @@
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
         }
+    };
+
+    const selectedResult = async (select: any) => {
+        selected.value = select;
     };
 
     const openSuccessDialog = (message: string) => {

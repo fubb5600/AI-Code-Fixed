@@ -24,6 +24,7 @@
                                                   density="compact"
                                                   variant="outlined"
                                                   type="date"
+                                                  hide-details="auto"
                                                   clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="3">
@@ -33,7 +34,8 @@
                                               :items="tItemS"
                                               suffix="時"
                                               density="compact"
-                                              variant="outlined"></v-select>
+                                              variant="outlined"
+                                              hide-details="auto"></v-select>
                                 </v-col>
                                 <v-col cols="3">
                                     <v-select v-model="fieldForm.TimeE"
@@ -42,11 +44,12 @@
                                               :items="tItemE"
                                               suffix="時"
                                               density="compact"
-                                              variant="outlined"></v-select>
+                                              variant="outlined"
+                                              hide-details="auto"></v-select>
                                 </v-col>
                             </v-row>
-                            <v-row no-gutters>
-                                <v-col cols="12">
+                            <v-row>
+                                <v-col cols="9">
                                     <div class="font-weight-medium">外勤地點</div>
                                     <v-autocomplete v-model="fieldForm.CooperationUnitId"
                                                     :rules="rules.required"
@@ -54,7 +57,11 @@
                                                     item-title="text"
                                                     item-value="value"
                                                     density="compact"
-                                                    variant="outlined"></v-autocomplete>
+                                                    variant="outlined"
+                                                    hide-details="auto"></v-autocomplete>
+                                </v-col>
+                                <v-col cols="3" class="mt-6">
+                                    <v-btn color="secondary" variant="flat" @click="addCooperationUnit">新增外勤地點</v-btn>
                                 </v-col>
                                 <v-col cols="12">
                                     <div class="font-weight-medium">勤務說明</div>
@@ -64,6 +71,7 @@
                                                 clear-icon="mdi-close-circle"
                                                 density="compact"
                                                 variant="outlined"
+                                                hide-details="auto"
                                                 clearable>
                                     </v-textarea>
                                 </v-col>
@@ -73,8 +81,8 @@
                 </v-form>
             </v-card-text>
             <v-card-actions class="justify-end bg-warning px-6 py-5">
-                <v-btn color="secondary" variant="flat" :loading="loading" @click="save">儲存</v-btn>
-                <v-btn color="secondary" variant="outlined" @click="closeDialog">關閉</v-btn>
+                <v-btn color="secondary" variant="flat" size="large" :loading="loading" @click="save">儲存</v-btn>
+                <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog">關閉</v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
@@ -142,6 +150,7 @@
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
     });
+
 
     const initializeFieldForm = (data: any) => {
         if (data) {

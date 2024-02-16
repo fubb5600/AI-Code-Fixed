@@ -11,6 +11,7 @@
     <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
   </PropertyGroup>
   <ItemGroup>
+    <Folder Include="src\components\main\field\fieldApplyApproval\" />
     <Folder Include="src\layouts\full\logo\" />
     <Folder Include="src\types\" />
     <Folder Include="src\assets\images\" />

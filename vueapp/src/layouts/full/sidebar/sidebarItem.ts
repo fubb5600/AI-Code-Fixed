@@ -41,18 +41,11 @@ const sidebarItem = [
                 {
                     title: "員工特休查詢",
                     to: "/main/AnnualLeave",
-                }
-            ]
-    },
-    {
-        header: '外勤登錄管理',
-        icon: StretchingIcon,
-        subItems:
-            [
-                {
-                    title: "外勤紀錄",
-                    to: "/main/FieldWork",
                 },
+                {
+                    title: "外勤管理",
+                    to: "/main/FieldWork",
+                }
             ]
     },
     {

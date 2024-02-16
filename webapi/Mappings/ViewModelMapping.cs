@@ -29,6 +29,7 @@ namespace webapi.Mappings
             CreateMap<StampApplyViewModel, StampApply>();
             CreateMap<FeeApplyViewModel, FeeApply>();
             CreateMap<FeeApplyApprovalViewModel, FeeApplyApproval>();
+            CreateMap<FieldWork, FieldWorkStatisticsViewModel>();
         }
     }
 }

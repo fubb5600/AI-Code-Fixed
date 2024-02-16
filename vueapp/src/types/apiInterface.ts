@@ -74,6 +74,14 @@ export interface FieldWorkQueryViewModel {
     KeyWords: string
 }
 
+export interface FieldWorkStatisticsViewModel {
+    UserInfoId: number,
+    EnglishName: string,
+    OnBoardDate: string,
+    FieldTime: string,
+    FieldTimes: number
+}
+
 export interface TakeLeaveSettingViewModel {
     Id: number,
     Year: number,

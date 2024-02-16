@@ -2,6 +2,7 @@
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic.FileIO;
 using System.Globalization;
 using System.Linq.Expressions;
 using webapi.DTOs;
@@ -99,6 +100,88 @@ public class FieldWorkController : ControllerBase
         return Ok(fieldWork ?? Enumerable.Empty<FieldWork>());
     }
 
+    /// <summary>
+    /// 取得 外勤資訊(管理員)
+    /// </summary>
+    /// <param name="UserInfoId">員工</param> 
+    /// <param name="DateS">查詢時間(起)</param> 
+    /// <param name="DateE">查詢時間(迄)</param> 
+    /// <param name="TimePeriod">時間區間</param> 
+    /// <param name="CooperationUnitId">外勤單位</param> 
+    /// <returns>查詢結果</returns>
+    [HttpGet("GetStatistics")]
+    public IActionResult GetStatistics([FromQuery] FieldWorkQueryViewModel query)
+    {
+        Expression<Func<FieldWork, bool>> condition = item => true;
+
+        if (query.UserInfoId > 0)
+        {
+            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+        }
+        if (query.DateS.HasValue)
+        {
+            condition = condition.And(item => item.FieldWorkDateS >= query.DateS.Value);
+        }
+        if (query.DateE.HasValue)
+        {
+            condition = condition.And(item => item.FieldWorkDateE < query.DateE.Value.AddDays(1));
+        }
+        if (!string.IsNullOrEmpty(query.TimePeriod))
+        {
+            DateTime today = DateTime.Today;
+            DateTime thisWeekStart = today.AddDays(-(int)today.DayOfWeek);
+            DateTime thisWeekEnd = thisWeekStart.AddDays(7).AddSeconds(-1);
+            DateTime firstDayOfMonth = new DateTime(today.Year, today.Month, 1);
+            DateTime lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddSeconds(-1);
+            DateTime firstDayOfLastMonth = new DateTime(today.Year, today.Month, 1).AddMonths(-1);
+            DateTime lastDayOfLastMonth = firstDayOfLastMonth.AddMonths(1).AddSeconds(-1);
+            DateTime lastWeekStart = thisWeekStart.AddDays(-7);
+            DateTime lastWeekEnd = thisWeekStart.AddSeconds(-1);
+
+            switch (query.TimePeriod)
+            {
+                case "今日":
+                    condition = condition.And(item => item.FieldWorkDateS.Date == today.Date);
+                    break;
+                case "最近一週":
+                    condition = condition.And(item => item.FieldWorkDateS >= thisWeekStart && item.FieldWorkDateS <= thisWeekEnd);
+                    break;
+                case "本月":
+                    condition = condition.And(item => item.FieldWorkDateS >= firstDayOfMonth && item.FieldWorkDateS <= lastDayOfMonth);
+                    break;
+                case "上個月":
+                    condition = condition.And(item => item.FieldWorkDateS >= firstDayOfLastMonth && item.FieldWorkDateS <= lastDayOfLastMonth);
+                    break;
+                case "上週":
+                    condition = condition.And(item => item.FieldWorkDateS >= lastWeekStart && item.FieldWorkDateS <= lastWeekEnd);
+                    break;
+            }
+        }
+        if (query.CooperationUnitId > 0)
+        {
+            condition = condition.And(item => item.CooperationUnitId == query.CooperationUnitId);
+        }
+        if (!string.IsNullOrEmpty(query.KeyWords))
+        {
+            condition = item => EF.Functions.Like(item.UserInfo!.EnglishName, $"%{query.KeyWords}%");
+        }
+
+        var fieldWork = _fieldWorkReponsitory.GetByCondition(condition);
+
+        var fieldWorkViewModels = new List<FieldWorkStatisticsViewModel>();
+
+        fieldWorkViewModels = fieldWork.GroupBy(field => field.UserInfoId)
+       .Select(g => new FieldWorkStatisticsViewModel
+       {
+           EnglishName = g.ToList().Select(item => item.UserInfo!.EnglishName).First(),
+           OnBoardDate = g.ToList().Select(item => item.UserInfo!.OnBoardDate).First(),
+           FieldTime = g.Sum(field => (field.FieldWorkDateE - field.FieldWorkDateS).TotalHours),// 計算時間累加
+           FieldTimes = g.Count()
+       }).ToList();
+
+        return Ok(fieldWorkViewModels ?? Enumerable.Empty<FieldWorkStatisticsViewModel>());
+    }
+   
     /// <summary>
     /// 新增 外勤資訊
     /// </summary>

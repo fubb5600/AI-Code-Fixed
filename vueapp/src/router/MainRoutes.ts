@@ -60,7 +60,7 @@ const MainRoutes = {
             path: "/main/FieldWork",
             component: () =>
                 import("@/views/main/field/FieldWorkView.vue"),
-            meta: { title: '外勤紀錄', main: '外勤登錄管理' },
+            meta: { title: '外勤管理', main: '考勤資料管理' },
         },
         {
             name: "StampApplyView",
