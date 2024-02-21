@@ -95,6 +95,11 @@ export interface StampApplyEditDialogConfig {
     edit: StampApply | null
 }
 
+export interface StampApplyDetailDialogConfig {
+    visible: boolean,
+    detail: StampApply | null
+}
+
 export interface FeeApplyTableConfig {
     visible: boolean,
     edit: FeeApply[] | null
@@ -124,8 +129,16 @@ export interface PaymentEditDialogConfig {
 
 export interface ApprovalDialogConfig {
     visible: boolean,
-    edit: FeeApplyApproval | null,
-    kind:string
+    id:number,
+    title: string,
+    content: string,
+    kind: string,
+    func:string
+}
+
+export interface StampApprovalDialogConfig {
+    visible: boolean,
+    edit: StampApply | null
 }
 
 export interface FeeApplyEditFormDialogConfig {

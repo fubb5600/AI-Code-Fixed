@@ -67,7 +67,7 @@ const MainRoutes = {
             path: "/main/StampApply",
             component: () =>
                 import("@/views/main/stamp/StampApplyView.vue"),
-            meta: { title: '用印申請', main:'用印申請管理' },
+            meta: { main: '用印申請管理' },
         },
         {
             name: "FeeApplyView",

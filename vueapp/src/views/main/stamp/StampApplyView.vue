@@ -33,12 +33,22 @@
 
                             <v-card-item class="mt-5">
                                 <v-row>
-                                    <SearchCard v-model="searchCard" @result="searchResult" :param="'stamp'"/>
+                                    <SearchCard v-model="searchCard" @result="searchResult" :param="'stamp'" />
 
                                     <v-col cols="4">
                                         <div class="font-weight-bold">用印類別</div>
                                         <v-select v-model="stampTypeId"
                                                   :items="stampItems"
+                                                  item-title="text"
+                                                  item-value="value"
+                                                  density="compact"
+                                                  variant="outlined">
+                                        </v-select>
+                                    </v-col>
+                                    <v-col cols="4">
+                                        <div class="font-weight-bold">用印文書類別</div>
+                                        <v-select v-model="documentTypeId"
+                                                  :items="documentItems"
                                                   item-title="text"
                                                   item-value="value"
                                                   density="compact"
@@ -71,7 +81,8 @@
                 </v-col>
             </v-row>
 
-            <v-card class="custom-outlined-card mt-5" variant="outlined">
+
+            <v-card class="custom-outlined-card mt-10">
                 <v-data-table v-model="selected"
                               :headers="headers"
                               :items="stampApplyData"
@@ -82,37 +93,47 @@
                     <template v-slot:item.CreateDate="{ value }">
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
+                    <template v-slot:item.StampDate="{ value }">
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
+                    </template>
+                    <template v-slot:item.ApprovalStatus="{ item }">
+                        <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'approvalStatus')"></v-btn></td>
+                    </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editStampApply(item)">
-                            mdi-lead-pencil
-                        </v-icon>
-                        <v-icon color="primary" @click="deleteStampApply(item.Id)">mdi-delete</v-icon>
+                        <div>
+                            <v-icon color="primary" @click="editStampApply(item)">mdi-lead-pencil</v-icon>
+                            <v-icon color="primary" @click="deleteStampApply(item.Id)">mdi-delete</v-icon>
+                            <v-icon color="primary" @click="detailStampApply(item)">mdi-file-multiple</v-icon>
+                        </div>
                     </template>
                 </v-data-table>
             </v-card>
         </v-card-item>
 
-
-        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
+        <StampApplyDetailDialog v-model="stampApplyDetailDialog.visible" :detail="stampApplyDetailDialog.detail"  />
         <StampApplyEditDialog v-model="stampApplyEditDialog.visible" @result="stampApplyDialogResult" :add="stampApplyEditDialog.add" :edit="stampApplyEditDialog.edit" />
+        <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :title="approvalDialog.title" :content="approvalDialog.content" :kind="approvalDialog.kind" :func="approvalDialog.func" :param="approvalDialog.id" />
+        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
 
 
 
-
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
-    import { type StampApplyEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
-    import { type StampApply, type StampApplyViewModel, type DeleteViewModel, type StampType, type StampApplyQueryViewModel } from '@/types/apiInterface';
+    import { type StampApplyEditDialogConfig, type StampApplyDetailDialogConfig, type DeleteDialogConfig, type MessageDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
+    import { type StampApply, type StampApplyViewModel, type DeleteViewModel, type StampType, type DocumentType, type StampApplyQueryViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
+
     import BaseCard from "@/components/BaseCard.vue";
-    import DeleteDialog from '@/components/DeleteDialog.vue'
+    import SearchCard from '@/components/SearchCard.vue';
+    import DeleteDialog from '@/components/DeleteDialog.vue';
     import MessageDialog from '@/components/MessageDialog.vue';
-    import StampApplyEditDialog from '@/components/main/stamp/StampApplyEditDialog.vue'
-    import SearchCard from '@/components/SearchCard.vue'
+    import ApprovalDialog from '@/components/ApprovalDialog.vue';
+    import StampApplyEditDialog from '@/components/main/stamp/StampApplyEditDialog.vue';
+    import StampApplyDetailDialog from '@/components/main/stamp/StampApplyDetailDialog.vue';
 
 
     interface SelectedOption {
@@ -120,33 +141,48 @@
         value: number | null;
     }
 
+    const isManager = ref(true); // 管理者
     const show = ref(false);
     const selected = ref([]);
     const loading = ref(false);
     const keywords = ref('');
     const actionMode = ref('');
     const stampTypeId = ref(0);
+    const documentTypeId = ref(0);
     const stampItems = ref<SelectedOption[]>([]);
+    const documentItems = ref<SelectedOption[]>([]);
     const stampApplyData = ref<StampApply[] | null>([]);
     const defaultData = ref<StampApplyViewModel>({
         Id: 0,
+        StampDate: '',
         Description: '',
         IssueNumber: '',
+        ApprovalStatus: null,
+        ApprovalContent: '',
+        ApprovalDate: '',
+        DocumentCategoryOther: '',
         UserInfoId: 0,
         StampTypeId: 0,
+        DocumentTypeId: 0,
         CooperationUnitId: 0,
+        ApprovalPersonId: 0
     });
     const headers = ref([
-        { title: '用印人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
-        { title: '用印類別', key: 'StampType.TypeName' },
+        { title: '申請人', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
+        { title: '登錄日期', key: 'CreateDate', sortable: false },
+        { title: '用印日期', key: 'StampDate', sortable: false },
+        { title: '用印文書類別', key: 'DocumentType.TypeName' },
+        { title: '印章類別', key: 'StampType.TypeName' },
         { title: '用印單位', key: 'CooperationUnit.UnitName' },
-        { title: '建立日期', key: 'CreateDate' },
+        { title: '發文字號', key: 'IssueNumber' },
+        { title: '簽核狀態', key: 'ApprovalStatus', sortable: false },
         { title: '動作', key: 'Action', sortable: false }
     ]);
-    const stampApplyEditDialog = ref<StampApplyEditDialogConfig>({
-        visible: false,
-        add: null,
-        edit: null
+    const searchCard = ref({
+        sDateS: '',
+        sDateE: '',
+        sUser: 0,
+        sTimePeriord: '',
     });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
@@ -158,14 +194,28 @@
         message: '',
         iconConfig: null,
     });
-    const searchCard = ref({
-        sDateS: '',
-        sDateE: '',
-        sUser: 0
+    const stampApplyEditDialog = ref<StampApplyEditDialogConfig>({
+        visible: false,
+        add: null,
+        edit: null
     });
+    const stampApplyDetailDialog = ref<StampApplyDetailDialogConfig>({
+        visible: false,
+        detail: null
+    });
+    const approvalDialog = ref<ApprovalDialogConfig>({
+        visible: false,
+        id: 0,
+        title: '',
+        content: '',
+        kind: '',
+        func: ''
+    });
+
 
     onMounted(async () => {
         await getStampType();
+        await getDocumentType();
         await searchItem();
     });
 
@@ -219,6 +269,28 @@
         }
     };
 
+    const getDocumentType = async () => {
+        const url = '/api/Main/StampApply/GetDocumentType';
+
+        try {
+            const response: ApiResponse<DocumentType[]> = await get<DocumentType[]>(url);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                if (data != null) {
+                    const options: SelectedOption[] = data.map((item) => ({
+                        text: item.TypeName,
+                        value: item.Id,
+                    }));
+                    documentItems.value = [{ text: '請選擇用印文書類別', value: 0 }, ...options];
+                }
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error.message);
+        }
+    };
+
     const deleteData = async (Id: number[]) => {
         const url = '/api/Main/StampApply';
         const data: DeleteViewModel = {
@@ -250,6 +322,11 @@
         actionMode.value = '更新';
         stampApplyEditDialog.value.edit = stamp;
         stampApplyEditDialog.value.visible = true;
+    };
+
+    const detailStampApply = (stamp: StampApply) => {
+        stampApplyDetailDialog.value.detail = stamp;
+        stampApplyDetailDialog.value.visible = true;
     };
 
     const deleteStampApply = (Id: number) => {
@@ -285,6 +362,59 @@
     const searchResult = async (condition: any) => {
         if (condition) {
             searchCard.value = condition;
+        }
+    };
+
+    const bindApproval = (item: any, func: any) => {
+        let Status;
+        Status = item.ApprovalStatus;
+
+        let isFinish;
+        if (Status == true) {
+            isFinish = true;
+        }
+        else if (Status == false) {
+            isFinish = false;
+        }
+
+
+        switch (func) {
+            case 'style':
+                return isFinish;
+                break;
+
+            case 'text':
+                if (Status == true) {
+                    return '通過';
+                }
+                else if (Status == false) {
+                    return '不通過';
+                }
+                else {
+                    return '審核';
+                }
+                break;
+
+            default:
+        }
+    };
+
+    const editApproval = (item: StampApply, kind: string) => {
+        approvalDialog.value.title = '用印申請審核';
+        approvalDialog.value.func = 'StampApply';
+        approvalDialog.value.id = item.Id;
+        approvalDialog.value.content = item.ApprovalContent;
+        approvalDialog.value.kind = kind;
+        approvalDialog.value.visible = true;
+    };
+
+    const approvalDialogResult = async (isSuccess: boolean) => {
+        if (isSuccess) {
+            await searchItem();
+            openSuccessDialog('儲存成功！');
+        }
+        else {
+            openErrorDialog('儲存失敗！');
         }
     };
 

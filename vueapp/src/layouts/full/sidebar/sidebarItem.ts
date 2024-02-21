@@ -1,5 +1,5 @@
 import {
-    HomeIcon, StretchingIcon, RubberStampIcon,  SettingsIcon, ClipboardTextIcon,
+    HomeIcon, RubberStampIcon,  SettingsIcon, ClipboardTextIcon,
     MoneybagIcon, MapPinFilledIcon 
 } from 'vue-tabler-icons';
 
@@ -39,7 +39,7 @@ const sidebarItem = [
                     to: "/main/TakeLeave",
                 },
                 {
-                    title: "員工特休查詢",
+                    title: "特休管理",
                     to: "/main/AnnualLeave",
                 },
                 {
@@ -51,12 +51,7 @@ const sidebarItem = [
     {
         header: '用印申請管理',
         icon: RubberStampIcon,
-        subItems: [
-            {
-                title: "用印紀錄",
-                to: "/main/StampApply",
-            }
-        ],
+        to: "/main/StampApply"
     },
     {
         header: '費用申請管理',

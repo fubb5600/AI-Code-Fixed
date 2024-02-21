@@ -126,7 +126,7 @@ export interface AnnouncePublishViewModel {
     AnnounceDate:string
 }
 
-export interface AnnouncePublishFileViewModel {
+export interface FileViewModel {
     Id: number,
     FormFilesDTO: FormFilesDTO 
 }
@@ -177,11 +177,18 @@ export interface ExtendedPropsViewModel {
 
 export interface StampApplyViewModel {
     Id: number,
+    StampDate: string,
     Description: string,
     IssueNumber: string,
+    ApprovalStatus: null,
+    ApprovalContent: string,
+    ApprovalDate: string,
+    DocumentCategoryOther: string,
     UserInfoId: number,
     StampTypeId: number,
-    CooperationUnitId: number
+    DocumentTypeId: number,
+    CooperationUnitId: number,
+    ApprovalPersonId: number
 }
 
 export interface DeleteViewModel {
@@ -234,6 +241,13 @@ export interface FeeApplyApprovalViewModel {
     PaymentStatus: boolean,
     PaymentDate: string,
     InvoiceId: number[]
+}
+
+export interface ApprovalStatusViewModel {
+    Id: number,
+    ApprovalStatus: boolean,
+    ApprovalContent: string,
+    PaymentStatus: boolean
 }
 
 export interface FeeApplyApprovalQueryViewModel {
@@ -381,15 +395,36 @@ export interface EventCalendarWithPeople {
 
 export interface StampApply {
     Id: number,
+    StampDate: string,
     Description: string,
     IssueNumber: string,
-    CreateDate: string,
+    ApprovalStatus: null,
+    ApprovalContent: string,
+    ApprovalDate: string,
+    DocumentCategoryOther: string,
     UserInfoId: number,
     StampTypeId: number,
-    CooperationUnitId: number
+    DocumentTypeId: number,
+    CooperationUnitId: number,
+    ApprovalPersonId: number,
+    CooperationUnit: CooperationUnit,
+    StampApplyFile: StampApplyFile[]
+}
+
+export interface StampApplyFile {
+    Id: number,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    StampApplyId: number
 }
 
 export interface StampType {
+    Id: number,
+    TypeName: string
+}
+
+export interface DocumentType {
     Id: number,
     TypeName: string
 }

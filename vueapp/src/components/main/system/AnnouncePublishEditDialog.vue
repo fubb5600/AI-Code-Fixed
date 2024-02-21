@@ -103,7 +103,7 @@
     import { ref, watch, defineProps, defineEmits } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type AnnouncePublishViewModel, type AnnouncePublish, type AnnouncePublishFileViewModel, type AnnouncePublishFile } from '@/types/apiInterface';
+    import { type AnnouncePublishViewModel, type AnnouncePublish, type FileViewModel, type AnnouncePublishFile } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { QuillEditor } from '@vueup/vue-quill';
     import '@vueup/vue-quill/dist/vue-quill.snow.css';
@@ -258,7 +258,7 @@
             loading.value = true;
 
             const url = '/api/Main/AnnouncePublishFile';
-            const formData: AnnouncePublishFileViewModel = {
+            const formData: FileViewModel = {
                 Id: announcePublishForm.value.Id,
                 FormFilesDTO: {
                     Files: announceFile.value

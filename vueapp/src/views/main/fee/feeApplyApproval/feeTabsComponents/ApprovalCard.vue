@@ -28,7 +28,7 @@
 
 
     <FeeApplyTableDialog v-model="feeApplyTableDialog.visible" @result="feeApplyTableDialogResult" :edit="feeApplyTableDialog.edit" />
-    <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :edit="approvalDialog.edit" :kind="approvalDialog.kind" />
+    <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :title="approvalDialog.title" :content="approvalDialog.content" :kind="approvalDialog.kind" :func="approvalDialog.func" :param="approvalDialog.id" />
     <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
 </template>
@@ -38,13 +38,14 @@
     import { ref, watch, onMounted, defineProps } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type FeeApplyApproval, type FeeApplyApprovalQueryViewModel } from '@/types/apiInterface';
-    import { type ApprovalDialogConfig, type FeeApplyTableConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
+    import { type FeeApplyTableConfig, type MessageDialogConfig, type DeleteDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
-
-    import FeeApplyTableDialog from '@/components/main/fee/feeApplyApproval/FeeApplyTableDialog.vue';
-    import ApprovalDialog from '@/components/main/fee/feeApplyApproval/ApprovalDialog.vue';
+  
     import MessageDialog from '@/components/MessageDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue';
+    import ApprovalDialog from '@/components/ApprovalDialog.vue';
+    import FeeApplyTableDialog from '@/components/main/fee/feeApplyApproval/FeeApplyTableDialog.vue';
+    
 
     const props = defineProps({
         search: {
@@ -75,15 +76,6 @@
         { title: '撥款狀態', key: 'FeeApplyApproval.PaymentStatus', sortable: false },
         { title: '動作', key: 'Action', sortable: false, align: 'center' }
     ]);
-    const feeApplyTableDialog = ref<FeeApplyTableConfig>({
-        visible: false,
-        edit: null
-    });
-    const approvalDialog = ref<ApprovalDialogConfig>({
-        visible: false,
-        edit: null,
-        kind: ''
-    });
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
         title: '',
@@ -101,6 +93,19 @@
         PaymentStatus: null,
         User: 0,
     });
+    const feeApplyTableDialog = ref<FeeApplyTableConfig>({
+        visible: false,
+        edit: null
+    });
+    const approvalDialog = ref<ApprovalDialogConfig>({
+        visible: false,
+        id: 0,
+        title: '',
+        content: '',
+        kind: '',
+        func: ''
+    });
+    
 
 
     watch(() => selected.value, (newVal: any) => {
@@ -213,7 +218,10 @@
     };
 
     const editApproval = (item: FeeApplyApproval, kind: string) => {
-        approvalDialog.value.edit = item;
+        approvalDialog.value.title = '申請事由：' + item.FeeApplyName;
+        approvalDialog.value.func = 'FeeApply';
+        approvalDialog.value.id = item.Id;
+        approvalDialog.value.content = item.ApprovalContent;
         approvalDialog.value.kind = kind;
         approvalDialog.value.visible = true;
     };
@@ -241,10 +249,10 @@
     const approvalDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
             await searchItem();
-            openSuccessDialog('成功！');
+            openSuccessDialog('儲存成功！');
         }
         else {
-            openErrorDialog('失敗！');
+            openErrorDialog('儲存失敗！');
         }
     };
 

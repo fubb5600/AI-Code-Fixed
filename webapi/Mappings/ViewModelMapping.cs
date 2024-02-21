@@ -30,6 +30,8 @@ namespace webapi.Mappings
             CreateMap<FeeApplyViewModel, FeeApply>();
             CreateMap<FeeApplyApprovalViewModel, FeeApplyApproval>();
             CreateMap<FieldWork, FieldWorkStatisticsViewModel>();
+            CreateMap<UploadFilesDTO, StampApplyFile>()
+                .ForMember(dest => dest.Path, opt => opt.MapFrom(src => src.FilePath));
         }
     }
 }

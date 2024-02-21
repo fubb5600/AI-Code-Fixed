@@ -376,6 +376,24 @@ namespace webapi.Migrations
                     b.ToTable("CooperationUnit");
                 });
 
+            modelBuilder.Entity("webapi.Models.DocumentType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TypeName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DocumentType");
+                });
+
             modelBuilder.Entity("webapi.Models.EventCalendar", b =>
                 {
                     b.Property<int>("Id")
@@ -756,6 +774,20 @@ namespace webapi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApprovalContent")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("ApprovalPersonId")
+                        .HasColumnType("int");
+
+                    b.Property<bool?>("ApprovalStatus")
+                        .HasColumnType("bit");
+
                     b.Property<int>("CooperationUnitId")
                         .HasColumnType("int");
 
@@ -767,10 +799,21 @@ namespace webapi.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("DocumentCategoryOther")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("DocumentTypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("IssueNumber")
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("StampDate")
+                        .HasColumnType("datetime");
 
                     b.Property<int>("StampTypeId")
                         .HasColumnType("int");
@@ -780,13 +823,47 @@ namespace webapi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ApprovalPersonId");
+
                     b.HasIndex("CooperationUnitId");
+
+                    b.HasIndex("DocumentTypeId");
 
                     b.HasIndex("StampTypeId");
 
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("StampApply");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampApplyFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("StampApplyId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StampApplyId");
+
+                    b.ToTable("StampApplyFile");
                 });
 
             modelBuilder.Entity("webapi.Models.StampType", b =>
@@ -1244,11 +1321,19 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.StampApply", b =>
                 {
+                    b.HasOne("webapi.Models.UserInfo", "ApprovalPerson")
+                        .WithMany()
+                        .HasForeignKey("ApprovalPersonId");
+
                     b.HasOne("webapi.Models.CooperationUnit", "CooperationUnit")
                         .WithMany()
                         .HasForeignKey("CooperationUnitId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("webapi.Models.DocumentType", "DocumentType")
+                        .WithMany()
+                        .HasForeignKey("DocumentTypeId");
 
                     b.HasOne("webapi.Models.StampType", "StampType")
                         .WithMany()
@@ -1262,11 +1347,26 @@ namespace webapi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("ApprovalPerson");
+
                     b.Navigation("CooperationUnit");
+
+                    b.Navigation("DocumentType");
 
                     b.Navigation("StampType");
 
                     b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampApplyFile", b =>
+                {
+                    b.HasOne("webapi.Models.StampApply", "StampApply")
+                        .WithMany()
+                        .HasForeignKey("StampApplyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StampApply");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>

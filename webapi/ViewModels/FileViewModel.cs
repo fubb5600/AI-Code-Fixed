@@ -2,7 +2,7 @@
 
 namespace webapi.ViewModels;
 
-public class AnnouncePublishFileViewModel
+public class FileViewModel
 {
     public int Id { get; set; }
 

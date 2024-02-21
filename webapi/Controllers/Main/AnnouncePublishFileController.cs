@@ -50,7 +50,7 @@ public class AnnouncePublishFileController : ControllerBase
     /// <param name="request">公告附件模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
-    public IActionResult Post([FromForm] AnnouncePublishFileViewModel request)
+    public IActionResult Post([FromForm] FileViewModel request)
     {
         try
         {

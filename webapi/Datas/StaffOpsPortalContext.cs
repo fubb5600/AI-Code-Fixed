@@ -24,12 +24,18 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<EventCalendar> EventCalendar { get; set; } = null!;
     public virtual DbSet<EventCalendarWithPeople> EventCalendarWithPeople { get; set; } = null!;
     public virtual DbSet<StampApply> StampApply { get; set; } = null!;
+    public virtual DbSet<StampApplyFile> StampApplyFile { get; set; } = null!;
     public virtual DbSet<StampType> StampType { get; set; } = null!;
     public virtual DbSet<FeeApply> FeeApply { get; set; } = null!;
     public virtual DbSet<PaymentType> PaymentType { get; set; } = null!;
     public virtual DbSet<FeeApplyApproval> FeeApplyApproval { get; set; } = null!;
     public virtual DbSet<ProjectManagement> ProjectManagement { get; set; } = null!;
-    
+    public virtual DbSet<DocumentType> DocumentType { get; set; } = null!;
+
+
+
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder

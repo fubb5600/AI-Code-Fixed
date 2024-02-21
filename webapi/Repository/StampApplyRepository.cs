@@ -26,6 +26,8 @@ public class StampApplyRepository: IStampApplyRepository
             .Include(user => user.UserInfo)
             .Include(unit => unit.CooperationUnit)
             .Include(stamp => stamp.StampType)
+            .Include(file => file.StampApplyFile)
+            .Include(doc => doc.DocumentType)     
             .Where(condition).ToList();
     }
 

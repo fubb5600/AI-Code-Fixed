@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using LinqKit;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -7,8 +8,8 @@ using webapi.DTOs;
 using webapi.Enums;
 using webapi.Interface.Repository;
 using webapi.Models;
+using webapi.Repository;
 using webapi.Services;
-using webapi.Utilities;
 using webapi.ViewModels;
 
 namespace webapi.Controllers.Main;
@@ -20,14 +21,20 @@ public class StampApplyController : ControllerBase
     private readonly TokenService _tokenService;
     private readonly IStampApplyRepository _stampApplyRepository;
     private readonly IStampTypeRepository _stampTypeRepository;
+    private readonly IDocumentTypeRepository _documentTypeRepository;
+    private readonly IStampApplyFileRepository _stampApplyFileRepository;
+    private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly IMapper _mapper;
 
-    public StampApplyController(TokenService tokenService, IStampApplyRepository stampApplyRepository, IStampTypeRepository stampTypeRepository,IMapper mapper)
+    public StampApplyController(TokenService tokenService, IStampApplyRepository stampApplyRepository, IStampTypeRepository stampTypeRepository, IDocumentTypeRepository documentTypeRepository, IStampApplyFileRepository stampApplyFileRepository, IWebHostEnvironment webHostEnvironment, IMapper mapper)
     {
         _tokenService = tokenService;
         _stampApplyRepository = stampApplyRepository;
         _stampTypeRepository = stampTypeRepository;
-        _mapper = mapper;
+        _documentTypeRepository = documentTypeRepository;
+        _stampApplyFileRepository = stampApplyFileRepository;
+        _webHostEnvironment = webHostEnvironment;
+       _mapper = mapper;
     }
 
 
@@ -84,6 +91,18 @@ public class StampApplyController : ControllerBase
     }
 
     /// <summary>
+    /// 取得 用印文書類別
+    /// </summary>
+    /// <returns>查詢結果</returns>
+    [HttpGet("GetDocumentType")]
+    public IActionResult GetDocumentType()
+    {
+        var documentType = _documentTypeRepository.GetByCondition(item => true);
+
+        return Ok(documentType ?? Enumerable.Empty<DocumentType>());
+    }
+
+    /// <summary>
     /// 新增 用印申請
     /// </summary>
     /// <param name="request">用印申請模型</param>
@@ -137,7 +156,49 @@ public class StampApplyController : ControllerBase
                 stampApply.IssueNumber = request.IssueNumber;
                 stampApply.Description = request.Description;
                 stampApply.CooperationUnitId = request.CooperationUnitId;
+                stampApply.DocumentCategoryOther = request.DocumentCategoryOther;
+                stampApply.StampDate = request.StampDate;
+                stampApply.DocumentTypeId = request.DocumentTypeId;
                 stampApply.StampTypeId = (StampEnum)request.StampTypeId;
+
+                _stampApplyRepository.Update(stampApply);
+
+                return Ok("更新成功");
+            }
+            else { return BadRequest(); }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 更新 簽核狀態
+    /// </summary>
+    /// <param name="request">簽核狀態模型</param>
+    /// <returns>更新結果</returns>
+    [HttpPut("GetApproval")]
+    public IActionResult Put([FromBody] ApprovalStatusViewModel request)
+    {
+        try
+        {
+            if (request.Id > 0)
+            {
+                UserDTO userDTO = _tokenService.GetUser(User);
+
+                var stampApply = _stampApplyRepository.GetById(request.Id);
+
+                if (stampApply == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                stampApply.ApprovalPersonId = userDTO.UserInfoId;
+                stampApply.ApprovalContent = request.ApprovalContent;
+                stampApply.ApprovalStatus = request.ApprovalStatus;
+                stampApply.ApprovalDate = DateTime.Now;
+
 
                 _stampApplyRepository.Update(stampApply);
 
@@ -168,6 +229,22 @@ public class StampApplyController : ControllerBase
                 if (stampApply == null)
                 {
                     return NotFound("沒有該筆資料");
+                }
+
+                var stampApplyFile = _stampApplyFileRepository.GetByCondition(item => item.StampApplyId == id);
+                if (stampApplyFile != null)
+                {
+                    foreach (var file in stampApplyFile)
+                    {
+                        string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, "StampApplyFiles", file.StampApplyId.ToString());
+
+                        if (Directory.Exists(fileFolder))
+                        {
+                            Directory.Delete(fileFolder, true);
+                        }
+
+                        _stampApplyFileRepository.Delete(file);
+                    }
                 }
 
                 _stampApplyRepository.Delete(stampApply);
