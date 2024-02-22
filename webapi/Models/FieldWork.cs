@@ -34,10 +34,10 @@ public class FieldWork
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual UserInfo? UserInfo { get; set; }
 
-    public int? CooperationUnitId { get; set; }
+    public int? FieldLocationId { get; set; }
 
-    [ForeignKey("CooperationUnitId")]
+    [ForeignKey("FieldLocationId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual CooperationUnit? CooperationUnit { get; set; }
+    public virtual FieldLocation? FieldLocation { get; set; }
     #endregion
 }

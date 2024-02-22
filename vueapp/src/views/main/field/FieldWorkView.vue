@@ -98,8 +98,8 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
-    import { type FieldWorkEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type FieldWork, type FieldWorkQueryViewModel, type FieldWorkViewModel, type FieldWorkStatisticsViewModel, type CooperationUnit, type DeleteViewModel } from '@/types/apiInterface';
+    import { type FieldWorkEditDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
+    import { type FieldWork, type FieldWorkQueryViewModel, type FieldWorkViewModel, type FieldWorkStatisticsViewModel, type FieldLocation, type DeleteViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
     import BaseCard from "@/components/BaseCard.vue";
@@ -122,7 +122,7 @@
     const show = ref(false);
     const actionMode = ref('');
     const keywords = ref('');
-    const cooperationUnit = ref(0);
+    const FieldLocation = ref(0);
     const selected = ref([]);
     const unitItems = ref<SelectedOption[]>([]);
     const fieldData = ref<FieldWork[] | null>([]);
@@ -133,7 +133,7 @@
         TimeS: '',
         TimeE: '',
         Memo: '',
-        CooperationUnitId: 0,
+        FieldLocationId: 0,
     });
     const searchCard = ref({
         sDateS: '',
@@ -141,7 +141,7 @@
         sUser: 0,
         sTimePeriord: '',
     });
-    const fieldEditDialog = ref<FieldWorkEditDialoConfig>({
+    const fieldEditDialog = ref<FieldWorkEditDialogConfig>({
         visible: false,
         add: null,
         edit: null,
@@ -159,21 +159,21 @@
 
 
     onMounted(async () => {
-        await getCooperationUnit();
+        await getFieldLocation();
         await searchItem();
         await searchManagerItem();
     });
 
-    const getCooperationUnit = async () => {
-        const url = '/api/Main/CooperationUnit';
+    const getFieldLocation = async () => {
+        const url = '/api/Main/FieldLocation';
 
         try {
-            const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url);
+            const response: ApiResponse<FieldLocation[]> = await get<FieldLocation[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.UnitName,
+                        text: item.Location,
                         value: item.Id,
                     }));
                     unitItems.value = [{ text: '全部', value: 0 }, ...options];
@@ -193,7 +193,7 @@
             DateE: searchCard.value.sDateE,
             UserInfoId: searchCard.value.sUser,
             TimePeriod: searchCard.value.sTimePeriord,
-            CooperationUnitId: cooperationUnit.value,
+            FieldLocationId: FieldLocation.value,
             KeyWords: keywords.value
         };
 
@@ -217,7 +217,7 @@
             DateE: searchCard.value.sDateE,
             UserInfoId: searchCard.value.sUser,
             TimePeriod: searchCard.value.sTimePeriord,
-            CooperationUnitId: cooperationUnit.value,
+            FieldLocationId: FieldLocation.value,
             KeyWords: keywords.value
         };
 

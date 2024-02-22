@@ -24,7 +24,7 @@ public class StampApplyRepository: IStampApplyRepository
     {
         return _context.StampApply
             .Include(user => user.UserInfo)
-            .Include(unit => unit.CooperationUnit)
+            .Include(field => field.FieldLocation)
             .Include(stamp => stamp.StampType)
             .Include(file => file.StampApplyFile)
             .Include(doc => doc.DocumentType)     

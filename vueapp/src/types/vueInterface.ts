@@ -1,7 +1,7 @@
 import {
     type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
     type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
-    type UserInfoViewModel, type CooperationUnit, type CooperationUnitViewModel, type AnnouncePublishViewModel,
+    type UserInfoViewModel, type FieldLocation, type FieldLocationViewModel, type AnnouncePublishViewModel,
     type AnnouncePublish, type StampApplyViewModel, type StampApply, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel
 } from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
@@ -61,16 +61,16 @@ export interface DeleteDialogConfig {
     Id: number[]
 }
 
-export interface FieldWorkEditDialoConfig {
+export interface FieldWorkEditDialogConfig {
     visible: boolean,
     add: FieldWorkViewModel | null,
     edit: FieldWork | null
 }
 
-export interface CooperationUnitEditDialogConfig {
+export interface FieldLocationEditDialogConfig {
     visible: boolean,
-    add: CooperationUnitViewModel | null,
-    edit: CooperationUnit | null
+    add: FieldLocationViewModel | null,
+    edit: FieldLocation | null
 }
 
 export interface EventCalendarEditDialogConfig {

@@ -9,14 +9,14 @@
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text>
-                <v-form ref="cooperationUnitFormRef">
+                <v-form ref="fieldLocationFormRef">
                     <v-container>
                         <v-row no-gutters>
                             <v-col cols="12">
-                                <div class="font-weight-medium">合作單位</div>
-                                <v-text-field v-model="cooperationUnitForm.UnitName"
+                                <div class="font-weight-medium">外勤地點</div>
+                                <v-text-field v-model="fieldLocationForm.Location"
                                               :rules="rules.required"
-                                              placeholder="請填寫單位"
+                                              placeholder="請填寫地點"
                                               density="compact"
                                               variant="outlined"
                                               clearable>
@@ -24,7 +24,7 @@
                             </v-col>
                             <v-col cols="12">
                                 <div class="font-weight-medium">狀態</div>
-                                <v-select v-model="cooperationUnitForm.Status"
+                                <v-select v-model="fieldLocationForm.Status"
                                           :rules="rules.required"
                                           :items="statusItems"
                                           item-text="title"
@@ -33,23 +33,32 @@
                                           variant="outlined">
                                 </v-select>
                             </v-col>
+                            <v-col cols="12">
+                                <div class="font-weight-medium">備註</div>
+                                <v-text-field v-model="fieldLocationForm.Memo"
+                                              placeholder="請填寫備註"
+                                              density="compact"
+                                              variant="outlined"
+                                              clearable>
+                                </v-text-field>
+                            </v-col>
                         </v-row>
                     </v-container>
                 </v-form>
             </v-card-text>
             <v-card-actions class="justify-end bg-warning px-6 py-5">
-                <v-btn color="secondary" variant="flat" :loading="loading" @click="save">儲存</v-btn>
-                <v-btn color="secondary" variant="outlined" @click="closeDialog">關閉</v-btn>
+                <v-btn color="secondary" variant="flat" size="large" :loading="loading" @click="save">儲存</v-btn>
+                <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog">關閉</v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
 </template>
 
 <script setup lang="ts">
-    import { ref, watch, defineProps, defineEmits } from 'vue';
+    import { ref, watch, computed , defineProps, defineEmits } from 'vue';
     import { post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type CooperationUnitViewModel, type CooperationUnit} from '@/types/apiInterface';
+    import { type FieldLocationViewModel, type FieldLocation} from '@/types/apiInterface';
 
 
     const props = defineProps({
@@ -58,11 +67,11 @@
             required: true,
         },
         add:{
-            type: Object as () => CooperationUnitViewModel | null,
+            type: Object as () => FieldLocationViewModel | null,
             default: null,
         },
         edit: {
-            type: Object as () => CooperationUnit | null,
+            type: Object as () => FieldLocation | null,
             default: null,
         },
     });
@@ -76,47 +85,44 @@
     const dialogVisible = ref(false);
     const loading = ref(false);
     const rules = ref(RULES);
-    const cooperationUnitFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
-    const cooperationUnitForm = ref<CooperationUnitViewModel>({
+    const fieldLocationFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
+    const fieldLocationForm = ref<FieldLocationViewModel>({
         Id: 0,
-        UnitName: '',
-        Status: ''
+        Location: '',
+        Status: '',
+        Memo:''
     });
     const statusItems = ref([
         { title: '啟用', value: 'true' },
         { title: '停用', value: 'false' }
     ]);
 
+
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
     });
 
     watch(() => props.add, (newVal) => {
-        initializeAnnualForm(newVal);
+        if (newVal) {
+            formTitle.value = "新增外勤地點";
+            fieldLocationForm.value = newVal;
+            fieldLocationForm.value.Status = newVal.Status ? 'true' : 'false';
+        }
     });
 
     watch(() => props.edit, (newVal) => {
-        initializeAnnualForm(newVal);
+        if (newVal) {
+            formTitle.value = "編輯外勤地點";
+            fieldLocationForm.value = newVal;
+            fieldLocationForm.value.Status = newVal.Status ? 'true': 'false';
+        }
     });
 
-    const initializeAnnualForm = (data: any) => {
-        if (data) {
-            if (data.Id === 0) {
-                formTitle.value = "新增合作單位";
-                cooperationUnitForm.value = data;
-                cooperationUnitForm.value.Status = data.Status ? 'true' : 'false';
-            }
-            else if (data.Id > 0) {
-                formTitle.value = "編輯合作單位";
-                cooperationUnitForm.value = data;
-                cooperationUnitForm.value.Status = data.Status ? 'true' : 'false';
-            }
-        }
-    };
+
 
 
     const save = () => {
-        if (props.add?.Id === 0) {
+        if (fieldLocationForm.value.Id === 0) {
             addData();
         }
         else {
@@ -125,13 +131,13 @@
     };
 
     const addData = async () => {
-        const { valid } = await cooperationUnitFormRef.value?.validate();
+        const { valid } = await fieldLocationFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
 
-        const url = '/api/Main/CooperationUnit';
-        const data = cooperationUnitForm.value;
+        const url = '/api/Main/FieldLocation';
+        const data = fieldLocationForm.value;
 
         try {
             const response: ApiResponse<any> = await post<any>(url, data);
@@ -151,13 +157,13 @@
     };
 
     const updateData = async () => {
-        const { valid } = await cooperationUnitFormRef.value?.validate();
+        const { valid } = await fieldLocationFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
 
-        const url = '/api/Main/CooperationUnit';
-        const data = cooperationUnitForm.value;
+        const url = '/api/Main/FieldLocation';
+        const data = fieldLocationForm.value;
 
         try {
             const response: ApiResponse<any> = await put<any>(url, data);

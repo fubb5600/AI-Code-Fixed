@@ -103,7 +103,7 @@ builder.Services.AddTransient<ISignInRepository, SignInRepository>();
 builder.Services.AddTransient<ITakeLeaveTypeRepository, TakeLeaveTypeRepository>();
 builder.Services.AddTransient<ITakeLeaveRepository, TakeLeaveRepository>();
 builder.Services.AddTransient<IFieldWorkRepository, FieldWorkRepository>();
-builder.Services.AddTransient<ICooperationUnitRepository, CooperationUnitRepository>();
+builder.Services.AddTransient<IFieldLocationRepository, FieldLocationRepository>();
 builder.Services.AddTransient<ITakeLeaveSettingRepository, TakeLeaveSettingRepository>();
 builder.Services.AddTransient<IAnnualLeaveRuleRepository, AnnualLeaveRuleRepository>();
 builder.Services.AddTransient<ITakeLeaveDaysRuleRepository, TakeLeaveDaysRuleRepository>();

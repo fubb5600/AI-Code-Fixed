@@ -7,5 +7,5 @@ public class FieldWorkViewModel
     public string TimeS { get; set; } = string.Empty;
     public string TimeE { get; set; } = string.Empty;
     public string? Memo { get; set; } = string.Empty;
-    public int CooperationUnitId { get; set; }
+    public int FieldLocationId { get; set; }
 }

@@ -75,7 +75,7 @@
                                         </v-col>
                                         <v-col cols="12">
                                             <div class="font-weight-medium">用印單位</div>
-                                            <v-autocomplete v-model="stampApplyForm.CooperationUnitId"
+                                            <v-autocomplete v-model="stampApplyForm.FieldLocationId"
                                                             :rules="rules.required"
                                                             :items="unitItems"
                                                             item-title="text"
@@ -153,7 +153,7 @@
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import {
-        type StampApplyViewModel, type StampApply, type StampType, type DocumentType, type CooperationUnit,
+        type StampApplyViewModel, type StampApply, type StampType, type DocumentType, type FieldLocation,
         type FileViewModel, type StampApplyFile
     } from '@/types/apiInterface';
 
@@ -206,7 +206,7 @@
         UserInfoId: 0,
         StampTypeId: 0,
         DocumentTypeId: 0,
-        CooperationUnitId: 0,
+        FieldLocationId: 0,
         ApprovalPersonId: 0,
     });
 
@@ -239,7 +239,7 @@
     onMounted(() => {
         getStampType();
         getDocumentType();
-        getCooperationUnit();
+        getFieldLocation();
     });
 
     const getStampType = async () => {
@@ -286,11 +286,11 @@
         }
     };
 
-    const getCooperationUnit = async () => {
-        const url = '/api/Main/CooperationUnit';
+    const getFieldLocation = async () => {
+        const url = '/api/Main/FieldLocation';
 
         try {
-            const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url);
+            const response: ApiResponse<FieldLocation[]> = await get<FieldLocation[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {

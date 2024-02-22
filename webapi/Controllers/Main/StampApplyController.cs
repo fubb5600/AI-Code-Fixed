@@ -155,7 +155,7 @@ public class StampApplyController : ControllerBase
                 stampApply.UserInfoId = userDTO.UserInfoId;
                 stampApply.IssueNumber = request.IssueNumber;
                 stampApply.Description = request.Description;
-                stampApply.CooperationUnitId = request.CooperationUnitId;
+                stampApply.FieldLocationId = request.FieldLocationId;
                 stampApply.DocumentCategoryOther = request.DocumentCategoryOther;
                 stampApply.StampDate = request.StampDate;
                 stampApply.DocumentTypeId = request.DocumentTypeId;

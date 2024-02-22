@@ -62,7 +62,7 @@ export interface FieldWorkViewModel {
     TimeS: string,
     TimeE: string,
     Memo: string,
-    CooperationUnitId: number,
+    FieldLocationId: number,
 }
 
 export interface FieldWorkQueryViewModel {
@@ -70,7 +70,7 @@ export interface FieldWorkQueryViewModel {
     DateE: string,
     UserInfoId: number,
     TimePeriod: string,
-    CooperationUnitId: number,
+    FieldLocationId: number,
     KeyWords: string
 }
 
@@ -107,10 +107,18 @@ export interface TakeLeaveDaysRuleViewModel {
     TakeLeaveTypeId: number
 }
 
-export interface CooperationUnitViewModel {
+export interface FieldLocationQueryViewModel {
+    DateS: string,
+    DateE: string,
+    KeyWords: string,
+    UseCount: number
+}
+
+export interface FieldLocationViewModel {
     Id: number,
-    UnitName: string,
-    Status: string
+    Location: string,
+    Status: string,
+    Memo: string
 }
 
 export interface FormFilesDTO {
@@ -187,7 +195,7 @@ export interface StampApplyViewModel {
     UserInfoId: number,
     StampTypeId: number,
     DocumentTypeId: number,
-    CooperationUnitId: number,
+    FieldLocationId: number,
     ApprovalPersonId: number
 }
 
@@ -304,10 +312,12 @@ export interface TakeLeaveType {
     TypeName: string,
 }
 
-export interface CooperationUnit {
+export interface FieldLocation {
     Id: number,
-    UnitName: string,
-    Status: string
+    Location: string,
+    Status: string,
+    Memo: string,
+    UserInfoId: number
 }
 
 export interface FieldWork {
@@ -317,7 +327,7 @@ export interface FieldWork {
     Memo: string,
     EditDate: string,
     UserInfoId: number,
-    CooperationUnitId: number,
+    FieldLocationId: number,
 }
 
 export interface TakeLeaveSetting {
@@ -405,9 +415,9 @@ export interface StampApply {
     UserInfoId: number,
     StampTypeId: number,
     DocumentTypeId: number,
-    CooperationUnitId: number,
+    FieldLocationId: number,
     ApprovalPersonId: number,
-    CooperationUnit: CooperationUnit,
+    FieldLocation: FieldLocation,
     StampApplyFile: StampApplyFile[]
 }
 

@@ -164,7 +164,7 @@
         UserInfoId: 0,
         StampTypeId: 0,
         DocumentTypeId: 0,
-        CooperationUnitId: 0,
+        FieldLocationId: 0,
         ApprovalPersonId: 0
     });
     const headers = ref([
@@ -173,7 +173,7 @@
         { title: '用印日期', key: 'StampDate', sortable: false },
         { title: '用印文書類別', key: 'DocumentType.TypeName' },
         { title: '印章類別', key: 'StampType.TypeName' },
-        { title: '用印單位', key: 'CooperationUnit.UnitName' },
+        { title: '用印單位', key: 'FieldLocation.UnitName' },
         { title: '發文字號', key: 'IssueNumber' },
         { title: '簽核狀態', key: 'ApprovalStatus', sortable: false },
         { title: '動作', key: 'Action', sortable: false }

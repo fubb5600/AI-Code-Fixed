@@ -42,23 +42,22 @@
                                 label="未撥發"></v-checkbox>
                 </div>
             </v-row>
-            <div class="d-flex flex-wrap gap-2 mt-5">
+            <div class="d-flex align-center gap-2 mt-5">
                 <v-btn prepend-icon="mdi-magnify" color="primary" @click="searchAction" :loading="loading">
                     查詢
                 </v-btn>
                 <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
                     匯出
                 </v-btn>
-            </div>
 
-            <v-row justify="end">
-                <v-col cols="auto" v-if="selected.length > 0">
+                <v-spacer></v-spacer>
+                <div v-if="selected.length > 0">
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
                     <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFeeApplyApproval(selected)">
                         刪除
                     </v-btn>
-                </v-col>
-            </v-row>
+                </div>
+            </div>
 
             <!--tab-->
             <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">

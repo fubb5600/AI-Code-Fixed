@@ -36,7 +36,7 @@ public class FieldWorkController : ControllerBase
     /// <param name="DateS">查詢時間(起)</param> 
     /// <param name="DateE">查詢時間(迄)</param> 
     /// <param name="TimePeriod">時間區間</param> 
-    /// <param name="CooperationUnitId">外勤單位</param> 
+    /// <param name="FieldLocationId">外勤單位</param> 
     /// <returns>查詢結果</returns>
     [HttpGet]
     public IActionResult Get([FromQuery] FieldWorkQueryViewModel query)
@@ -86,9 +86,9 @@ public class FieldWorkController : ControllerBase
                     break;
             }
         }
-        if (query.CooperationUnitId > 0)
+        if (query.FieldLocationId > 0)
         {
-            condition = condition.And(item => item.CooperationUnitId == query.CooperationUnitId);
+            condition = condition.And(item => item.FieldLocationId == query.FieldLocationId);
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {
@@ -107,7 +107,7 @@ public class FieldWorkController : ControllerBase
     /// <param name="DateS">查詢時間(起)</param> 
     /// <param name="DateE">查詢時間(迄)</param> 
     /// <param name="TimePeriod">時間區間</param> 
-    /// <param name="CooperationUnitId">外勤單位</param> 
+    /// <param name="FieldLocationId">外勤單位</param> 
     /// <returns>查詢結果</returns>
     [HttpGet("GetStatistics")]
     public IActionResult GetStatistics([FromQuery] FieldWorkQueryViewModel query)
@@ -157,9 +157,9 @@ public class FieldWorkController : ControllerBase
                     break;
             }
         }
-        if (query.CooperationUnitId > 0)
+        if (query.FieldLocationId > 0)
         {
-            condition = condition.And(item => item.CooperationUnitId == query.CooperationUnitId);
+            condition = condition.And(item => item.FieldLocationId == query.FieldLocationId);
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {
@@ -248,7 +248,7 @@ public class FieldWorkController : ControllerBase
 
                 fieldWork.FieldWorkDateS = fieldWorkDateS;
                 fieldWork.FieldWorkDateE = fieldWorkDateE;
-                fieldWork.CooperationUnitId = request.CooperationUnitId;
+                fieldWork.FieldLocationId = request.FieldLocationId;
                 fieldWork.Memo = request.Memo;
 
                 _fieldWorkReponsitory.Update(fieldWork);

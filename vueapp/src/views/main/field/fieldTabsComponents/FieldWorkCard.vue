@@ -37,7 +37,7 @@
     import { ref, watch, defineProps } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type FieldWork, type FeeApplyApprovalQueryViewModel } from '@/types/apiInterface';
-    import { type ApprovalDialogConfig, type FeeApplyTableConfig, type MessageDialogConfig, type DeleteDialogConfig, type FieldWorkEditDialoConfig } from '@/types/vueInterface';
+    import { type ApprovalDialogConfig, type FeeApplyTableConfig, type MessageDialogConfig, type DeleteDialogConfig, type FieldWorkEditDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
     import MessageDialog from '@/components/MessageDialog.vue';
@@ -67,11 +67,11 @@
         { title: '外勤日期(起)', key: 'FieldWorkDateS' },
         { title: '外勤日期(迄)', key: 'FieldWorkDateE' },
         { title: '合計時間(單位: 時)', key: 'FieldTime' },
-        { title: '地點', key: 'CooperationUnit.UnitName' },
+        { title: '地點', key: 'FieldLocation.UnitName' },
         { title: '勤務說明', key: 'Memo', sortable: false },
         { title: '動作', key: 'Action', sortable: false }
     ]);
-    const fieldEditDialog = ref<FieldWorkEditDialoConfig>({
+    const fieldEditDialog = ref<FieldWorkEditDialogConfig>({
         visible: false,
         add: null,
         edit: null,

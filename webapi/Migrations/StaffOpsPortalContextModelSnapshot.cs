@@ -355,27 +355,6 @@ namespace webapi.Migrations
                         });
                 });
 
-            modelBuilder.Entity("webapi.Models.CooperationUnit", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<bool>("Status")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("UnitName")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("CooperationUnit");
-                });
-
             modelBuilder.Entity("webapi.Models.DocumentType", b =>
                 {
                     b.Property<int>("Id")
@@ -579,6 +558,40 @@ namespace webapi.Migrations
                     b.ToTable("FeeApplyApproval");
                 });
 
+            modelBuilder.Entity("webapi.Models.FieldLocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Location")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Memo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("FieldLocation");
+                });
+
             modelBuilder.Entity("webapi.Models.FieldWork", b =>
                 {
                     b.Property<int>("Id")
@@ -587,11 +600,11 @@ namespace webapi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CooperationUnitId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("EditDate")
                         .HasColumnType("datetime");
+
+                    b.Property<int?>("FieldLocationId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("FieldWorkDateE")
                         .HasColumnType("datetime");
@@ -608,7 +621,7 @@ namespace webapi.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CooperationUnitId");
+                    b.HasIndex("FieldLocationId");
 
                     b.HasIndex("UserInfoId");
 
@@ -788,9 +801,6 @@ namespace webapi.Migrations
                     b.Property<bool?>("ApprovalStatus")
                         .HasColumnType("bit");
 
-                    b.Property<int>("CooperationUnitId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime");
 
@@ -805,6 +815,9 @@ namespace webapi.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.Property<int?>("DocumentTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FieldLocationId")
                         .HasColumnType("int");
 
                     b.Property<string>("IssueNumber")
@@ -825,9 +838,9 @@ namespace webapi.Migrations
 
                     b.HasIndex("ApprovalPersonId");
 
-                    b.HasIndex("CooperationUnitId");
-
                     b.HasIndex("DocumentTypeId");
+
+                    b.HasIndex("FieldLocationId");
 
                     b.HasIndex("StampTypeId");
 
@@ -1261,11 +1274,22 @@ namespace webapi.Migrations
                     b.Navigation("ProjectManagement");
                 });
 
+            modelBuilder.Entity("webapi.Models.FieldLocation", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserInfo");
+                });
+
             modelBuilder.Entity("webapi.Models.FieldWork", b =>
                 {
-                    b.HasOne("webapi.Models.CooperationUnit", "CooperationUnit")
+                    b.HasOne("webapi.Models.FieldLocation", "FieldLocation")
                         .WithMany()
-                        .HasForeignKey("CooperationUnitId");
+                        .HasForeignKey("FieldLocationId");
 
                     b.HasOne("webapi.Models.UserInfo", "UserInfo")
                         .WithMany()
@@ -1273,7 +1297,7 @@ namespace webapi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("CooperationUnit");
+                    b.Navigation("FieldLocation");
 
                     b.Navigation("UserInfo");
                 });
@@ -1325,15 +1349,13 @@ namespace webapi.Migrations
                         .WithMany()
                         .HasForeignKey("ApprovalPersonId");
 
-                    b.HasOne("webapi.Models.CooperationUnit", "CooperationUnit")
-                        .WithMany()
-                        .HasForeignKey("CooperationUnitId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("webapi.Models.DocumentType", "DocumentType")
                         .WithMany()
                         .HasForeignKey("DocumentTypeId");
+
+                    b.HasOne("webapi.Models.FieldLocation", "FieldLocation")
+                        .WithMany()
+                        .HasForeignKey("FieldLocationId");
 
                     b.HasOne("webapi.Models.StampType", "StampType")
                         .WithMany()
@@ -1349,9 +1371,9 @@ namespace webapi.Migrations
 
                     b.Navigation("ApprovalPerson");
 
-                    b.Navigation("CooperationUnit");
-
                     b.Navigation("DocumentType");
+
+                    b.Navigation("FieldLocation");
 
                     b.Navigation("StampType");
 
@@ -1361,7 +1383,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.StampApplyFile", b =>
                 {
                     b.HasOne("webapi.Models.StampApply", "StampApply")
-                        .WithMany()
+                        .WithMany("StampApplyFile")
                         .HasForeignKey("StampApplyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1445,6 +1467,11 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.FeeApplyApproval", b =>
                 {
                     b.Navigation("FeeApply");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampApply", b =>
+                {
+                    b.Navigation("StampApplyFile");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>

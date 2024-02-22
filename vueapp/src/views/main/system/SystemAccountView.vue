@@ -3,8 +3,8 @@
         <v-card-item class="pt-5">
             <v-row>
                 <v-col cols="4" class="me-auto">
-                    <v-text-field v-model="keywords"
-                                  label="關鍵字查詢"
+                    <v-text-field v-model="userName"
+                                  label="名字查詢"
                                   variant="outlined"
                                   density="compact"
                                   single-line
@@ -22,50 +22,46 @@
                     </v-text-field>
                 </v-col>
 
-
                 <v-col cols="auto" v-if="selected.length == 0">
                     <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
                         匯出
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addCooperationUnit">
+                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addUser">
                         新增
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiCooperationUnit(selected)">
+                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiUser(selected)">
                         刪除
                     </v-btn>
                 </v-col>
             </v-row>
 
-
             <v-card class="custom-outlined-card mt-5" variant="outlined">
                 <v-data-table v-model="selected"
                               :headers="headers"
-                              :items="cooperationUnitData"
+                              :items="userData"
                               item-value="Id"
-                              :sort-by="[{ key: 'TakeLeaveDateS', order: 'desc' }]"
                               return-object
                               show-select>
                     <template v-slot:item.Status="{ value }">
                         <v-chip :color="getColor(value)"> {{ displayNameForTableType(value.toString()) }} </v-chip>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editCooperationUnit(item)">
+                        <v-icon color="primary" v-bind="props" @click="editUser(item)">
                             mdi-lead-pencil
                         </v-icon>
-                        <v-icon color="primary" @click="deleteCooperationUnit(item.Id)">mdi-delete</v-icon>
+                        <v-icon color="primary" v-bind="props" @click="deleteUser(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>
         </v-card-item>
 
-
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
-        <CooperationUnitEditDialog v-model="cooperationUnitEditDialog.visible" @result="cooperationUnitDialogResult" :add="cooperationUnitEditDialog.add" :edit="cooperationUnitEditDialog.edit" />
+        <UserInfoEditDialog v-model="userEditDialog.visible" @result="userDialogResult" :add="userEditDialog.add" :edit="userEditDialog.edit" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -73,33 +69,37 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
-    import { get, del, type ApiResponse } from '@/services/api';
-    import { type CooperationUnitEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
-    import { type CooperationUnit, type DeleteViewModel } from '@/types/apiInterface';
+    import { get, del, post,type ApiResponse } from '@/services/api';
+    import { type UserEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
+    import { type UserInfo, type UserInfoViewModel, type DeleteViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
     import BaseCard from "@/components/BaseCard.vue";
+    import UserInfoEditDialog from '@/components/main/basic/UserInfoEditDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue'
     import MessageDialog from '@/components/MessageDialog.vue';
-    import CooperationUnitEditDialog from '@/components/main/system/CooperationUnitEditDialog.vue'
 
 
-    const selected = ref([]);
-    const loading = ref(false);
-    const keywords = ref('');
     const actionMode = ref('');
-    const cooperationUnitData = ref<CooperationUnit[] | null>([]);
-    const defaultData = ref<CooperationUnit>({
+    const loading = ref(false);
+    const userName = ref('');
+    const userData = ref<UserInfo[] | null>([]);
+    const defaultData = ref<UserInfoViewModel>({
         Id: 0,
-        UnitName: '',
-        Status: ''
+        UserName: '',
+        EnglishName: '',
+        IDNo: '',
+        Tel: '',
+        Account: '',
+        Password: '',
+        Permissions: '',
+        OnBoardDate: '',
+        Status: true,
+        Title: '',
+        Group: '',
+        Seniority: '',
     });
-    const headers = ref([
-        { title: '單位名稱', key: 'UnitName', align: 'start', sortable: false },
-        { title: '狀態', key: 'Status' },
-        { title: '動作', key: 'Action', sortable: false },
-    ]);
-    const cooperationUnitEditDialog = ref<CooperationUnitEditDialogConfig>({
+    const userEditDialog = ref<UserEditDialogConfig>({
         visible: false,
         add: null,
         edit: null
@@ -114,6 +114,14 @@
         message: '',
         iconConfig: null,
     });
+    const selected = ref([]);
+    const headers = ref([
+        { title: '姓名', key: 'EnglishName', align: 'start', sortable: false },
+        { title: '狀態', key: 'Status' },
+        { title: '帳號(EMAIL)', key: 'Account' },
+        { title: '權限', key: 'Permissions' },
+        { title: '動作', key: 'Action', sortable: false },
+    ]);
 
 
     onMounted(async () => {
@@ -121,16 +129,16 @@
     });
 
     const searchItem = async () => {
-        const url = '/api/Main/CooperationUnit';
-        const param = { KeyWords: keywords.value };
+        const url = '/api/Main/UserInfo/GetByUser';
+        const param = { UserName: userName.value };
 
         loading.value = true;
 
         try {
-            const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url, param);
+            const response: ApiResponse<UserInfo[]> = await get<UserInfo[]>(url, param);
             if (response.StatusCode === 200) {
                 const data = response.Data;
-                cooperationUnitData.value = data || [];
+                userData.value = data || [];
             } else {
                 openErrorDialog(response.Message);
             }
@@ -141,10 +149,10 @@
         loading.value = false;
     };
 
-    const deleteData = async (Id: number[]) => {
-        const url = '/api/Main/CooperationUnit';
+    const deleteData = async (userInfoId: number[]) => {
+        const url = '/api/Main/UserInfo';       
         const data: DeleteViewModel = {
-            Id: Id
+            Id: userInfoId,
         }
 
         try {
@@ -162,39 +170,39 @@
         }
     };
 
-    const addCooperationUnit = () => {
+    const addUser = () => {
         actionMode.value = '新增';
-        cooperationUnitEditDialog.value.add = Object.assign({}, defaultData.value);
-        cooperationUnitEditDialog.value.visible = true;
+        userEditDialog.value.add = Object.assign({}, defaultData.value);
+        userEditDialog.value.visible = true;
     };
 
-    const editCooperationUnit = (unit: CooperationUnit) => {
+    const editUser = (user: UserInfo) => {
         actionMode.value = '更新';
-        cooperationUnitEditDialog.value.edit = unit;
-        cooperationUnitEditDialog.value.visible = true;
+        userEditDialog.value.edit = user;
+        userEditDialog.value.visible = true;
     };
 
-    const deleteCooperationUnit = (Id: number) => {
+    const deleteUser = (Id: number) => {
         actionMode.value = '刪除';
         deleteDialog.value.Id = [Id];
         deleteDialog.value.visible = true;
     };
 
-    const deleteMultiCooperationUnit = (selected: CooperationUnit[]) => {
+    const deleteMultiUser = (selected: UserInfo[]) => {
         if (selected.length > 0) {
             actionMode.value = '刪除';
             deleteDialog.value.Id = selected.map(i => i.Id);
             deleteDialog.value.visible = true;
+        }        
+    };
+
+    const deleteDialogResult = async (userInfoId: number[]) => {
+        if (userInfoId) {
+            deleteData(userInfoId);
         }
     };
 
-    const deleteDialogResult = async (Id: number[]) => {
-        if (Id) {
-            deleteData(Id);
-        }
-    };
-
-    const cooperationUnitDialogResult = async (isSuccess: boolean) => {
+    const userDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
             openSuccessDialog(`${actionMode.value}成功！`);
             await searchItem();

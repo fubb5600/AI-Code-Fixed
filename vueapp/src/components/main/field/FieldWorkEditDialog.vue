@@ -51,7 +51,7 @@
                             <v-row>
                                 <v-col cols="9">
                                     <div class="font-weight-medium">外勤地點</div>
-                                    <v-autocomplete v-model="fieldForm.CooperationUnitId"
+                                    <v-autocomplete v-model="fieldForm.FieldLocationId"
                                                     :rules="rules.required"
                                                     :items="unitItems"
                                                     item-title="text"
@@ -61,7 +61,7 @@
                                                     hide-details="auto"></v-autocomplete>
                                 </v-col>
                                 <v-col cols="3" class="mt-6">
-                                    <v-btn color="secondary" variant="flat" @click="addCooperationUnit">新增外勤地點</v-btn>
+                                    <v-btn color="secondary" variant="flat" @click="addFieldLocation">新增外勤地點</v-btn>
                                 </v-col>
                                 <v-col cols="12">
                                     <div class="font-weight-medium">勤務說明</div>
@@ -92,7 +92,7 @@
     import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type FieldWorkViewModel, type CooperationUnit, type FieldWork } from '@/types/apiInterface';
+    import { type FieldWorkViewModel, type FieldLocation, type FieldWork } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
 
@@ -135,7 +135,7 @@
         TimeS: '',
         TimeE: '',
         Memo: '',
-        CooperationUnitId: 0,
+        FieldLocationId: 0,
     });
     
 
@@ -166,7 +166,7 @@
                 fieldForm.value.TimeS = new Date(data.FieldWorkDateS).getHours().toString().padStart(2, '0');
                 fieldForm.value.TimeE = new Date(data.FieldWorkDateE).getHours().toString().padStart(2, '0');
                 fieldForm.value.Memo = data.Memo;
-                fieldForm.value.CooperationUnitId = data.CooperationUnitId;
+                fieldForm.value.FieldLocationId = data.FieldLocationId;
                 fieldForm.value.Id = data.Id;
             }
         }
@@ -177,14 +177,14 @@
     };
 
     onMounted(() => {
-        getCooperationUnit();
+        getFieldLocation();
     });
 
-    const getCooperationUnit = async () => {
-        const url = '/api/Main/CooperationUnit';
+    const getFieldLocation = async () => {
+        const url = '/api/Main/FieldLocation';
 
         try {
-            const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url);
+            const response: ApiResponse<FieldLocation[]> = await get<FieldLocation[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {

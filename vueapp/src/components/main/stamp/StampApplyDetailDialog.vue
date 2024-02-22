@@ -57,7 +57,7 @@
                         </v-col>
                         <v-col cols="12">
                             <div class="font-weight-medium">用印單位</div>
-                            <v-autocomplete v-model="stampApplyForm.CooperationUnitId"
+                            <v-autocomplete v-model="stampApplyForm.FieldLocationId"
                                             :items="unitItems"
                                             item-title="text"
                                             item-value="value"
@@ -101,7 +101,7 @@
 <script setup lang="ts">
     import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
-    import { type StampApplyViewModel, type StampApply, type StampType, type DocumentType, type CooperationUnit, type StampApplyFile } from '@/types/apiInterface';
+    import { type StampApplyViewModel, type StampApply, type StampType, type DocumentType, type FieldLocation, type StampApplyFile } from '@/types/apiInterface';
     import { formatDateToString } from '../../../utils/momentUtils';
 
 
@@ -144,7 +144,7 @@
         UserInfoId: 0,
         StampTypeId: 0,
         DocumentTypeId: 0,
-        CooperationUnitId: 0,
+        FieldLocationId: 0,
         ApprovalPersonId: 0
     });
 
@@ -167,7 +167,7 @@
     onMounted(() => {
         getStampType();
         getDocumentType();
-        getCooperationUnit();
+        getFieldLocation();
     });
 
     const getStampType = async () => {
@@ -214,11 +214,11 @@
         }
     };
 
-    const getCooperationUnit = async () => {
-        const url = '/api/Main/CooperationUnit';
+    const getFieldLocation = async () => {
+        const url = '/api/Main/FieldLocation';
 
         try {
-            const response: ApiResponse<CooperationUnit[]> = await get<CooperationUnit[]>(url);
+            const response: ApiResponse<FieldLocation[]> = await get<FieldLocation[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {

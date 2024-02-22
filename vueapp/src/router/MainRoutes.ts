@@ -21,39 +21,32 @@ const MainRoutes = {
             meta: { title: '首頁'}
         },
         {
-            name: "CompanyOrganizationView",
-            path: "/main/CompanyOrganization",
+            name: "UserAccountView",
+            path: "/main/UserAccount",
             component: () =>
-                import("@/views/main/basic/CompanyOrganizationView.vue"),
-            meta: { title: '組織架構', main: '基本資料管理' }
+                import("@/views/main/basic/UserAccountView.vue"),
+            meta: { title: '帳號管理', main: '基本資料管理' },
         },
         {
             name: "UserInfoView",
             path: "/main/UserInfo",
             component: () =>
                 import("@/views/main/basic/UserInfoView.vue"),
-            meta: { title: '員工帳號', main: '基本資料管理' },
-        },
-        {
-            name: "SignInView",
-            path: "/main/SignIn",
-            component: () =>
-                import("@/views/main/attendance/SignInView.vue"),
-            meta: { title: '打卡紀錄', main: '考勤資料管理' },
+            meta: { title: '個人資料管理', main: '基本資料管理' },
         },
         {
             name: "TakeLeaveView",
             path: "/main/TakeLeave",
             component: () =>
                 import("@/views/main/attendance/TakeLeaveView.vue"),
-            meta: { title: '請假紀錄', main: '考勤資料管理' },
+            meta: { title: '請休管理', main: '考勤資料管理' },
         },
         {
             name: "AnnualLeaveView",
             path: "/main/AnnualLeave",
             component: () =>
                 import("@/views/main/attendance/AnnualLeaveView.vue"),
-            meta: { title: '特休查詢', main: '考勤資料管理' },
+            meta: { title: '特休管理', main: '考勤資料管理' },
         },
         {
             name: "FieldWorkView",
@@ -84,18 +77,18 @@ const MainRoutes = {
             meta: { title: '費用審核管理', main: '費用申請管理' },
         },
         {
-            name: "AttendanceSettingView",
-            path: "/main/AttendanceSetting",
+            name: "CompanyBenefitsView",
+            path: "/main/CompanyBenefits",
             component: () =>
-                import("@/views/main/system/AttendanceSettingView.vue"),
-            meta: { title: '考勤設定', main: '系統後台管理' },
+                import("@/views/main/company/CompanyBenefitsView.vue"),
+            meta: { title: '福利金', main: '公司福利' },
         },
         {
-            name: "PermissionSettingView",
-            path: "/main/PermissionSetting",
+            name: "CompanyVoteView",
+            path: "/main/CompanyVote",
             component: () =>
-                import("@/views/main/system/PermissionSettingView.vue"),
-            meta: { title: '權限設定', main: '系統後台管理' },
+                import("@/views/main/company/CompanyVoteView.vue"),
+            meta: { title: '投票', main: '公司福利' },
         },
         {
             name: "EventCalendarView",
@@ -105,20 +98,47 @@ const MainRoutes = {
             meta: { title: '行事曆設定', main: '系統後台管理' },
         },
         {
-            name: "CooperationUnitView",
-            path: "/main/CooperationUnit",
+            name: "FieldLocationView",
+            path: "/main/FieldLocation",
             component: () =>
-                import("@/views/main/system/CooperationUnitView.vue"),
-            meta: { title: '合作單位維護', main: '系統後台管理' },
+                import("@/views/main/system/FieldLocationView.vue"),
+            meta: { title: '外勤地點管理', main: '系統後台管理' },
+        },
+        {
+            name: "ProjectView",
+            path: "/main/Project",
+            component: () =>
+                import("@/views/main/system/ProjectView.vue"),
+            meta: { title: '專案名稱管理', main: '系統後台管理' },
+        },
+        {
+            name: "StampManageView",
+            path: "/main/StampManage",
+            component: () =>
+                import("@/views/main/system/StampManageView.vue"),
+            meta: { title: '用印管理', main: '系統後台管理' },
         },
         {
             name: "AnnouncePublishView",
             path: "/main/AnnouncePublish",
             component: () =>
                 import("@/views/main/system/AnnouncePublishView.vue"),
-            meta: { title: '公文發布維護', main: '系統後台管理' },
-        }
-
+            meta: { title: '公告管理', main: '系統後台管理' },
+        },
+        {
+            name: "SystemAccountView",
+            path: "/main/SystemAccount",
+            component: () =>
+                import("@/views/main/system/SystemAccountView.vue"),
+            meta: { title: '帳號管理', main: '系統後台管理' },
+        },
+        {
+            name: "PermissionSettingView",
+            path: "/main/PermissionSetting",
+            component: () =>
+                import("@/views/main/system/PermissionSettingView.vue"),
+            meta: { title: '權限設定', main: '系統後台管理' },
+        },
     ]
 };
 

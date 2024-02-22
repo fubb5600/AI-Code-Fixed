@@ -16,7 +16,7 @@ namespace webapi.Mappings
             CreateMap<TakeLeaveSettingViewModel, TakeLeaveSetting>();
             CreateMap<TakeLeaveDaysRuleViewModel, TakeLeaveDaysRule>();
             CreateMap<TakeLeaveDaysRule, TakeLeaveDaysRuleViewModel>();
-            CreateMap<CooperationUnitViewModel, CooperationUnit>();
+            CreateMap<FieldLocationViewModel, FieldLocation>();
             CreateMap<AnnouncePublishViewModel, AnnouncePublish>();
             CreateMap<UploadFilesDTO, AnnouncePublishFile>()
                 .ForMember(dest => dest.Path, opt => opt.MapFrom(src => src.FilePath));

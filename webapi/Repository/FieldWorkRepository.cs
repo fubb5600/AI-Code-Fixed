@@ -24,7 +24,7 @@ public class FieldWorkRepository: IFieldWorkRepository
     {
         return _context.FieldWork
             .Include(user => user.UserInfo)
-            .Include(unit => unit.CooperationUnit)
+            .Include(unit => unit.FieldLocation)
             .Where(condition).ToList();
     }
 

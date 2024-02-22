@@ -9,5 +9,5 @@ public class StampApplyViewModel
     public string DocumentCategoryOther { get; set; } = string.Empty;
     public int StampTypeId { get; set; }
     public int DocumentTypeId { get; set; }
-    public int CooperationUnitId { get; set; }
+    public int FieldLocationId { get; set; }
 }
