@@ -1,10 +1,10 @@
 <template>
-    <v-card class="custom-outlined-card mt-5" variant="outlined">
+    <v-card class="custom-outlined-card mt-5">
         <v-data-table v-model="selected"
                       :headers="headers"
                       :items="feeApplyApprovalData"
                       item-value="Id"
-                      :sort-by="[{ key: 'CreateDate', order: 'desc' }]"
+                      :sort-by="[{ key: 'PaymentDate', order: 'desc' }]"
                       return-object
                       show-select>
             <template v-slot:item.CreateDate="{ value }">
@@ -13,10 +13,10 @@
             <template v-slot:item.PaymentDate="{ value }">
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
-            <template v-slot:item.FeeApplyApproval.ApprovalStatus="{ item }">
+            <template v-slot:item.ApprovalStatus="{ item }">
                 <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'approvalStatus')"></v-btn></td>
             </template>
-            <template v-slot:item.FeeApplyApproval.PaymentStatus="{ item }">
+            <template v-slot:item.PaymentStatus="{ item }">
                 <td><v-btn :class="{'bg-secondary': bindApproval2(item, 'style', 'PaymentStatus') === true}" style="word-break: keep-all;" v-html="bindApproval2(item, 'text', 'PaymentStatus')" @click="editApproval(item, 'paymentStatus')"></v-btn></td>
             </template>
             <template v-slot:item.Action="{ item }">
@@ -27,39 +27,33 @@
     </v-card>
 
 
-    <FeeApplyTableDialog v-model="feeApplyTableDialog.visible" @result="feeApplyTableDialogResult" :edit="feeApplyTableDialog.edit" />
+    <FeeApplyTableDialog v-model="feeApplyTableDialog.visible" @result="feeApplyTableDialogResult" :edit="feeApplyTableDialog.edit" :title ="feeApplyTableDialog.feeApplyName" />
     <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :title="approvalDialog.title" :content="approvalDialog.content" :kind="approvalDialog.kind" :func="approvalDialog.func" :param="approvalDialog.id" />
-    <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
-    <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
 </template>
 
 
 <script setup lang="ts">
-    import { ref, watch, onMounted, defineProps } from 'vue';
-    import { get, type ApiResponse } from '@/services/api';
-    import { type FeeApplyApproval, type FeeApplyApprovalQueryViewModel } from '@/types/apiInterface';
-    import { type FeeApplyTableConfig, type MessageDialogConfig, type DeleteDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
+    import { ref, watch, defineProps } from 'vue';
+    import { type FeeApplyApproval } from '@/types/apiInterface';
+    import { type FeeApplyTableConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
-  
-    import MessageDialog from '@/components/MessageDialog.vue';
-    import DeleteDialog from '@/components/DeleteDialog.vue';
+
     import ApprovalDialog from '@/components/ApprovalDialog.vue';
-    import FeeApplyTableDialog from '@/components/main/fee/feeApplyApproval/FeeApplyTableDialog.vue';
+    import FeeApplyTableDialog from '@/components/main/fee/FeeApplyTableDialog.vue';
     
 
     const props = defineProps({
-        search: {
-            type: Object as () => FeeApplyApprovalQueryViewModel | null,
+        data: {
+            type: Object as () => FeeApplyApproval[] | null,
             required: true,
         }
     });
-
 
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
         'result': [val: Boolean],
         'select': [val: Number],
-        'delete': [val: number]
+        'delete': [val: Number]
     }>();
 
     const actionMode = ref('');
@@ -70,32 +64,16 @@
         { title: '請款類別', key: 'FeeApply[0].PaymentType.TypeName' },
         { title: '請款金額', key: 'Total' },
         { title: '指定撥款日(專案)', key: 'PaymentDate' },
-        { title: '申請事由', key: 'FeeApplyName' },
         { title: '請款日期', key: 'CreateDate' },
-        { title: '簽核狀態', key: 'FeeApplyApproval.ApprovalStatus', sortable: false },
-        { title: '撥款狀態', key: 'FeeApplyApproval.PaymentStatus', sortable: false },
+        { title: '申請事由', key: 'FeeApplyName' },
+        { title: '簽核狀態', key: 'ApprovalStatus', sortable: false },
+        { title: '撥款狀態', key: 'PaymentStatus', sortable: false },
         { title: '動作', key: 'Action', sortable: false, align: 'center' }
     ]);
-    const messageDialog = ref<MessageDialogConfig>({
-        visible: false,
-        title: '',
-        message: '',
-        iconConfig: null,
-    });
-    const deleteDialog = ref<DeleteDialogConfig>({
-        visible: false,
-        Id: []
-    });
-    const searchData = ref<FeeApplyApprovalQueryViewModel>({
-        DateS: null,
-        DateE: null,
-        ApprovalStatus: null,
-        PaymentStatus: null,
-        User: 0,
-    });
     const feeApplyTableDialog = ref<FeeApplyTableConfig>({
         visible: false,
-        edit: null
+        edit: null,
+        feeApplyName:''
     });
     const approvalDialog = ref<ApprovalDialogConfig>({
         visible: false,
@@ -105,49 +83,18 @@
         kind: '',
         func: ''
     });
-    
 
+
+    watch(() => props.data, (newVal) => {
+        if (newVal) {
+            feeApplyApprovalData.value = newVal;
+        }
+    });
 
     watch(() => selected.value, (newVal: any) => {
         emit('select', newVal);
     });
 
-    watch(() => props.search, (newVal) => {
-        if (newVal) {
-            searchData.value = newVal;
-            searchItem();
-        }
-    });
-
-
-
-    onMounted(async () => {
-        await searchItem();
-    });
-
-    const searchItem = async () => {
-        const url = '/api/Main/FeeApplyApproval';
-        const param: FeeApplyApprovalQueryViewModel = {
-            DateS: searchData.value.DateS,
-            DateE: searchData.value.DateE,
-            ApprovalStatus: searchData.value.ApprovalStatus,
-            PaymentStatus: searchData.value.PaymentStatus,
-            User: searchData.value.User
-
-        }
-
-        try {
-            const response: ApiResponse<FeeApplyApproval[]> = await get<FeeApplyApproval[]>(url, param);
-            if (response.StatusCode === 200) {
-                const data = response.Data;
-                feeApplyApprovalData.value = data || [];
-            } else {
-                openErrorDialog(response.Message);
-            }
-        } catch (error: any) {
-            openErrorDialog(error.message);
-        }
-    };
 
     const bindApproval = (item: any, func: any) => {
         let Status;
@@ -229,6 +176,7 @@
     const editFeeApply = (item: FeeApplyApproval) => {
         actionMode.value = '更新';
         feeApplyTableDialog.value.edit = item.FeeApply;
+        feeApplyTableDialog.value.feeApplyName = item.FeeApplyName;
         feeApplyTableDialog.value.visible = true;
     };
 
@@ -238,41 +186,23 @@
 
     const feeApplyTableDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
-            await searchItem();
-            openSuccessDialog('更新成功！');
+            confirmResult(true);
         }
         else {
-            openErrorDialog('更新失敗！');
+            confirmResult(false);
         }
     };
 
     const approvalDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
-            await searchItem();
-            openSuccessDialog('儲存成功！');
-        }
+            confirmResult(true);
+            }
         else {
-            openErrorDialog('儲存失敗！');
+            confirmResult(false);
         }
     };
 
-    const openSuccessDialog = (message: string) => {
-        messageDialog.value.visible = true;
-        messageDialog.value.title = '成功';
-        messageDialog.value.message = `${message}`;
-        messageDialog.value.iconConfig = {
-            material: 'mdi-check-circle-outline',
-            color: 'success',
-        };
-    }
-
-    const openErrorDialog = (message: string) => {
-        messageDialog.value.visible = true;
-        messageDialog.value.title = '失敗';
-        messageDialog.value.message = `${message}`;
-        messageDialog.value.iconConfig = {
-            material: 'mdi-alert-circle-outline',
-            color: 'error',
-        };
-    }
+    const confirmResult = (bool: boolean) => {
+        emit('result', bool);
+    };
 </script>

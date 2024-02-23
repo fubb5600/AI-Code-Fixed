@@ -119,7 +119,7 @@ public class FeeApplyController : ControllerBase
 
                 FeeApply feeApply = _mapper.Map<FeeApply>(request);
                 feeApply.UserInfoId = userDTO.UserInfoId;
-                feeApply.FeeApplyApprovalId = null;
+                feeApply.FeeApplyApprovalId = request.FeeApplyApprovalId > 0 ? request.FeeApplyApprovalId : null;
 
                 _feeApplyRepository.Add(feeApply);
 
@@ -155,14 +155,15 @@ public class FeeApplyController : ControllerBase
                 }
 
                 feeApply.ProductName = request.ProductName;
+                feeApply.ReceiptNumber = request.ProductName;
                 feeApply.InvoiceNumber = request.InvoiceNumber;
                 feeApply.InvoiceDate = request.InvoiceDate;
-                feeApply.Memo = request.Memo;
                 feeApply.Price = request.Price;
                 feeApply.Count = request.Count;
                 feeApply.Unit = request.Unit;
+                feeApply.Memo = request.Memo;
                 feeApply.UserInfoId = userDTO.UserInfoId;
-                feeApply.PaymentTypeId = (PaymentTypeEnum)request.PaymentTypeId;
+                feeApply.PaymentTypeId = (PaymentTypeEnum)request.PaymentTypeId!;
 
                 _feeApplyRepository.Update(feeApply);
 

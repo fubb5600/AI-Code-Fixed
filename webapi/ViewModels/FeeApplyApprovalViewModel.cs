@@ -10,5 +10,6 @@ public class FeeApplyApprovalViewModel
     public string ApprovalContent { get; set; } = string.Empty;
     public bool? PaymentStatus { get; set; }
     public DateTime? PaymentDate { get; set; }
+    public int? ProjectManagementId { get; set; }
     public List<int> InvoiceId { get; set; } = new List<int>();
 }

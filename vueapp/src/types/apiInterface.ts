@@ -70,7 +70,6 @@ export interface FieldWorkQueryViewModel {
     DateE: string,
     UserInfoId: number,
     TimePeriod: string,
-    FieldLocationId: number,
     KeyWords: string
 }
 
@@ -262,6 +261,7 @@ export interface FeeApplyApprovalViewModel {
     ApprovalContent: string,
     PaymentStatus: boolean,
     PaymentDate: string,
+    ProjectManagementId:number,
     InvoiceId: number[]
 }
 

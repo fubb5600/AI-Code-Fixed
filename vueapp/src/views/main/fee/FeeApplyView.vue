@@ -30,7 +30,7 @@
                               variant="outlined"></v-select>
                 </v-col>
             </v-row>
-            <div class="d-flex flex-wrap gap-2 mt-5">
+            <div class="d-flex align-center gap-2 mt-5">
                 <v-btn prepend-icon="mdi-magnify" color="primary" @click="searchItem" :loading="loading">
                     查詢
                 </v-btn>
@@ -40,25 +40,41 @@
                 <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
                     匯出
                 </v-btn>
+
+
+                <v-spacer></v-spacer>
+                <div v-if="selected.length > 0">
+                    <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
+                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFeeApply(selected)">
+                        刪除
+                    </v-btn>
+                </div>
             </div>
 
-            <v-card class="custom-outlined-card mt-8" variant="outlined">
-                <v-data-table v-model="selected"
-                              :headers="headers"
-                              :items="feeApplyData"
-                              item-value="Id"
-                              :sort-by="[{ key: 'CreateDate', order: 'desc' }]">
-                    <template v-slot:item.CreateDate="{ value }">
-                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
-                    </template>
-                    <template v-slot:item.FeeApplyApproval.ApprovalStatus="{ item }">
-                        <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="setApproval(item, 'approvalStatus')"></v-btn></td>
-                    </template>
-                    <template v-slot:item.FeeApplyApproval.PaymentStatus="{ item }">
-                        <td><v-btn :class="{'bg-secondary': bindApproval2(item, 'style', 'PaymentStatus') === true}" style="word-break: keep-all;" v-html="bindApproval2(item, 'text', 'PaymentStatus')" @click="setApproval(item, 'paymentStatus')"></v-btn></td>
-                    </template>
-                </v-data-table>
-            </v-card>
+            <div>
+                <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
+                    <v-tab :value="1">費用申請審核(管理者)</v-tab>
+                    <v-tab :value="2">費用申請</v-tab>
+                    <v-tab :value="3">統計表</v-tab>
+                </v-tabs>
+                <v-window v-model="tab">
+                    <v-window-item :value="1">
+                        <v-container fluid>
+                            <FeeApplyMasterCard :data="feeApplyApprovalData" @select="selectedMasterResult" @result="commonResult"  />
+                        </v-container>
+                    </v-window-item>
+                    <v-window-item :value="2">
+                        <v-container fluid>
+                            <FeeApplyCard :data="feeApplyApprovalData2" @select="selectedResult" @delete="deleteResult" @result="commonResult" />
+                        </v-container>
+                    </v-window-item>
+                    <v-window-item :value="3">
+                        <v-container fluid>
+                            <StatisticsCard />
+                        </v-container>
+                    </v-window-item>
+                </v-window>
+            </div>
         </v-card-item>
 
 
@@ -73,27 +89,33 @@
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type FeeApplyEditDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
-    import { type FeeApply, type FeeApplyViewModel, type DeleteViewModel,type PaymentType,type FeeApplyQueryViewModel } from '@/types/apiInterface';
-    import { formatDateToString } from '@/utils/momentUtils';
+    import { type FeeApply, type FeeApplyViewModel, type FeeApplyApproval, type DeleteViewModel, type PaymentType, type FeeApplyQueryViewModel } from '@/types/apiInterface';
 
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue';
-    import FeeApplyEditDialog from '@/components/main/fee/feeApply/FeeApplyEditDialog.vue';
+    import FeeApplyMasterCard from '@/views/main/fee/feeTabsComponents/FeeApplyMasterCard.vue';
+    import FeeApplyCard from '@/views/main/fee/feeTabsComponents/FeeApplyCard.vue';
+    import StatisticsCard from '@/views/main/field/fieldTabsComponents/StatisticsCard.vue';
+    import FeeApplyEditDialog from '@/components/main/fee/FeeApplyEditDialog.vue';
 
     interface SelectedOption {
-    text: string;
-    value: number | null;
-};
+        text: string;
+        value: number | null;
+    };
 
+    const selected = ref([]);
     const actionMode = ref('');
-    const keywords = ref('');
+    const isMaster = ref(false);
+    const tab = ref(null);
+    const show = ref(false);
     const DateS = ref('');
     const DateE = ref('');
     const PaymentTypeId = ref(0);
-    const show = ref(false);
     const paymentItems = ref<SelectedOption[]>([]);
     const feeApplyData = ref<FeeApply[] | null>([]);
+    const feeApplyApprovalData2 = ref<FeeApplyApproval[] | null>([]);
+    const feeApplyApprovalData = ref<FeeApplyApproval[] | null>([]);
     const defaultData = ref<FeeApplyViewModel>({
         Id: 0,
         ProductName: '',
@@ -109,16 +131,6 @@
         PaymentTypeId: 0,
         FeeApplyApprovalId: 0
     });
-    const headers = ref([
-        { title: '申請人', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
-        { title: '請款類別', key: 'PaymentType.TypeName' },
-        { title: '請款金額', key: 'Price' },
-        { title: '申請事由', key: 'FeeApplyApproval.FeeApplyName' },
-        { title: '請款日期', key: 'CreateDate' },
-        { title: '指定撥款日', key: 'FeeApplyApproval.PaymentDate' },
-        { title: '簽核狀態', key: 'FeeApplyApproval.ApprovalStatus', sortable: false },
-        { title: '撥款狀態', key: 'FeeApplyApproval.PaymentStatus', sortable: false }
-    ]);
     const feeApplyEditDialog = ref<FeeApplyEditDialogConfig>({
         visible: false,
         add: null,
@@ -137,42 +149,21 @@
 
 
     onMounted(async () => {
-        await getPaymentType();
         await searchItem();
+        await searchApprovalItem();
+        await getPaymentType();
     });
-
-    const getPaymentType = async () => {
-    const url = '/api/Main/FeeApply/GetPaymentType';
-
-    try {
-        const response: ApiResponse<PaymentType[]> = await get<PaymentType[]>(url);
-        if (response.StatusCode === 200) {
-            const data = response.Data;
-            if (data != null) {
-                const options: SelectedOption[] = data.map((item) => ({
-                    text: item.TypeName,
-                    value: item.Id,
-                }));
-                paymentItems.value = [{ text: '請選擇', value: 0 }, ...options];
-            }
-        } else {
-            console.log(response.Message);
-        }
-    } catch (error: any) {
-        console.log(error.message);
-    }
-};
 
     const searchItem = async () => {
         const url = '/api/Main/FeeApply';
-        const param :FeeApplyQueryViewModel= {
+        const param: FeeApplyQueryViewModel = {
             DateS: DateS.value,
             DateE: DateE.value,
-            PaymentTypeId:PaymentTypeId.value
+            PaymentTypeId: PaymentTypeId.value
         }
 
         try {
-            const response: ApiResponse<FeeApply[]> = await get<FeeApply[]>(url,param);
+            const response: ApiResponse<FeeApply[]> = await get<FeeApply[]>(url, param);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 feeApplyData.value = data || [];
@@ -184,8 +175,54 @@
         }
     };
 
+    const searchApprovalItem = async () => {
+        const url = '/api/Main/FeeApplyApproval';
+
+        try {
+            const response: ApiResponse<FeeApplyApproval[]> = await get<FeeApplyApproval[]>(url);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                feeApplyApprovalData.value = data || [];
+                feeApplyApprovalData2.value = data || [];
+            } else {
+                openErrorDialog(response.Message);
+            }
+        } catch (error: any) {
+            openErrorDialog(error.message);
+        }
+    };
+
+    const getPaymentType = async () => {
+        const url = '/api/Main/FeeApply/GetPaymentType';
+
+        try {
+            const response: ApiResponse<PaymentType[]> = await get<PaymentType[]>(url);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                if (data != null) {
+                    const options: SelectedOption[] = data.map((item) => ({
+                        text: item.TypeName,
+                        value: item.Id,
+                    }));
+                    paymentItems.value = [{ text: '請選擇', value: 0 }, ...options];
+                }
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error.message);
+        }
+    };
+
     const deleteData = async (Id: number[]) => {
-        const url = '/api/Main/FeeApply';
+        let url = ''
+        if (isMaster) {
+            url = '/api/Main/FeeApplyApproval';
+        }
+        else {
+            url = '/api/Main/FeeApply';
+        }
+
         const data: DeleteViewModel = {
             Id: Id
         }
@@ -194,6 +231,7 @@
             const response: ApiResponse<any> = await del<any>(url, data);
             if (response.StatusCode === 200) {
                 openSuccessDialog(`${actionMode.value}成功！`);
+                await searchApprovalItem();
                 await searchItem();
             }
             else {
@@ -231,21 +269,36 @@
         }
     };
 
-    const searchResult = async (condition: any) => {
-        if (condition) {
-            searchCard.value = condition;
-        }
-    };
-
     const deleteDialogResult = async (Id: number[]) => {
         if (Id) {
             deleteData(Id);
         }
     };
 
+    const deleteResult = async (Id: number) => {
+        // From FeeApplyCard
+        if (Id) {
+            actionMode.value = '刪除';
+            deleteDialog.value.Id = [Id];
+            deleteDialog.value.visible = true;
+        }
+    };
+
     const feeApplyDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
             await searchItem();
+            await searchApprovalItem();
+            openSuccessDialog(`${actionMode.value}成功！`);
+        }
+        else {
+            openErrorDialog(`${actionMode.value}失敗！`);
+        }
+    };
+
+    const commonResult = async (isSuccess: boolean) => {
+        if (isSuccess) {
+            await searchItem();
+            await searchApprovalItem();
             openSuccessDialog(`${actionMode.value}成功！`);
         }
         else {
@@ -319,6 +372,16 @@
 
             default:
         }
+    };
+
+    const selectedResult = async (select: any) => {
+        selected.value = select;
+        isMaster.value = false;
+    };
+
+    const selectedMasterResult = async (select: any) => {
+        selected.value = select;
+        isMaster.value = true;
     };
 
     const openSuccessDialog = (message: string) => {

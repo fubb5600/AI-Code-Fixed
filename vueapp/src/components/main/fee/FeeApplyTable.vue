@@ -15,7 +15,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(item,index) in props.param" :key="item.Id">
+            <tr v-for="(item,index) in props.data" :key="item.Id">
                 <td>{{ item.ProductName }}</td>
                 <td>{{ item.PaymentType.TypeName }}</td>
                 <td>{{ item.InvoiceNumber }}</td>
@@ -47,8 +47,8 @@
     import FeeApplyFormDialog from '@/components/main/fee/FeeApplyFormDialog.vue';
 
     const props = defineProps({
-        param: {
-            type: Array as any,
+        data: {
+            type: Object as () => FeeApply[] | null,
             required: true,
         }
     });
@@ -65,12 +65,13 @@
     const feeApplyFormDialog = ref<FeeApplyFormDialogConfig>({
         visible: false,
         add:null,
-        edit: null
+        edit: null,
+        id:0
     });
 
 
-    watch(() => props.param, (newVal) => {
-        feeApplyData.value = props.param;
+    watch(() => props.data, (newVal) => {
+        feeApplyData.value = newVal;
     });
 
     const editFeeApply = (fee: FeeApply) => {

@@ -32,7 +32,7 @@
                 </v-col>
                 <v-col cols="3">
                     <div class="font-weight-bold">關鍵字</div>
-                    <v-text-field v-model="keywords"
+                    <v-text-field v-model="Keywords"
                                   placeholder="名字"
                                   variant="outlined"
                                   density="compact"

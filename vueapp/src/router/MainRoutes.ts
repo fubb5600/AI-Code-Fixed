@@ -66,15 +66,8 @@ const MainRoutes = {
             name: "FeeApplyView",
             path: "/main/FeeApply",
             component: () =>
-                import("@/views/main/fee/feeApply/FeeApplyView.vue"),
+                import("@/views/main/fee/FeeApplyView.vue"),
             meta: { title: '費用申請管理', main: '費用申請管理' },
-        },
-        {
-            name: "FeeApplyApprovalView",
-            path: "/main/FeeApplyApproval",
-            component: () =>
-                import("@/views/main/fee/feeApplyApproval/FeeApplyApprovalView.vue"),
-            meta: { title: '費用審核管理', main: '費用申請管理' },
         },
         {
             name: "CompanyBenefitsView",

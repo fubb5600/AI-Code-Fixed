@@ -122,7 +122,6 @@
     const show = ref(false);
     const actionMode = ref('');
     const keywords = ref('');
-    const FieldLocation = ref(0);
     const selected = ref([]);
     const unitItems = ref<SelectedOption[]>([]);
     const fieldData = ref<FieldWork[] | null>([]);
@@ -193,7 +192,6 @@
             DateE: searchCard.value.sDateE,
             UserInfoId: searchCard.value.sUser,
             TimePeriod: searchCard.value.sTimePeriord,
-            FieldLocationId: FieldLocation.value,
             KeyWords: keywords.value
         };
 
@@ -217,7 +215,6 @@
             DateE: searchCard.value.sDateE,
             UserInfoId: searchCard.value.sUser,
             TimePeriod: searchCard.value.sTimePeriord,
-            FieldLocationId: FieldLocation.value,
             KeyWords: keywords.value
         };
 

@@ -1,14 +1,13 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
 using webapi.ViewModels;
-using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
+
 
 namespace webapi.Controllers.Main;
 

@@ -60,6 +60,7 @@
         'delete': [val: Number]
     }>();
 
+    const actionMode = ref('');
     const selected = ref([]);
     const headers = ref([
         { title: '登錄日期', key: 'EditDate' },

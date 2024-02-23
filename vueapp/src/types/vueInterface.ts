@@ -108,7 +108,8 @@ export interface StampApplyDetailDialogConfig {
 
 export interface FeeApplyTableConfig {
     visible: boolean,
-    edit: FeeApply[] | null
+    edit: FeeApply[] | null,
+    feeApplyName: string
 }
 
 export interface FeeApplyEditDialogConfig {
@@ -120,7 +121,7 @@ export interface FeeApplyEditDialogConfig {
 export interface FeeApplyFormDialogConfig {
     visible: boolean,
     add: FeeApplyViewModel | null,
-    edit: FeeApply | null
+    edit: FeeApply | null,
 }
 
 export interface FeeApplyApprovalEditDialogConfig {

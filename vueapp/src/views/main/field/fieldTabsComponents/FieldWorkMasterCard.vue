@@ -17,8 +17,7 @@
 
 <script setup lang="ts">
     import { ref, watch, defineProps } from 'vue';
-    import { type FieldWork, type FieldWorkStatisticsViewModel } from '@/types/apiInterface';
-    import { type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
+    import { type FieldWorkStatisticsViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
     const props = defineProps({

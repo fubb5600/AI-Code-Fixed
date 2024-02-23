@@ -58,10 +58,6 @@ const sidebarItem = [
                 {
                     title: "費用申請管理",
                     to: "/main/FeeApply",
-                },
-                {
-                    title: "費用審核管理",
-                    to: "/main/FeeApplyApproval",
                 }
             ]
     },
