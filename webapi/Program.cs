@@ -118,6 +118,9 @@ builder.Services.AddTransient<IFeeApplyApprovalRepository, FeeApplyApprovalRepos
 builder.Services.AddTransient<IPaymentTypeRepository, PaymentTypeRepository>();
 builder.Services.AddTransient<IDocumentTypeRepository, DocumentTypeRepository>();
 builder.Services.AddTransient<IStampApplyFileRepository, StampApplyFileRepository>();
+builder.Services.AddTransient<IProjectManagementRepository, ProjectManagementRepository>();
+
+
 
 //資料庫連線  
 //用擴充方法AddDbContext，將服務新增至容器

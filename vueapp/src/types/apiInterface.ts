@@ -121,6 +121,20 @@ export interface FieldLocationViewModel {
     Memo: string
 }
 
+export interface ProjectManagementQueryViewModel {
+    DateS: string,
+    DateE: string,
+    KeyWords: string,
+    UseCount: number
+}
+
+export interface ProjectManagementViewModel {
+    Id: number,
+    ProjectName: string,
+    Memo: string,
+    UserInfoId: number
+}
+
 export interface FormFilesDTO {
     Files: File[] | null;
 }
@@ -468,11 +482,18 @@ export interface FeeApplyApproval{
     PaymentDate: string,
     CreateDate: string,
     ApprovalPersonId: number,
-    ProjectManagementId: number,
+    ProjectManagementmentId: number,
     FeeApply: []
 }
 
 export interface PaymentType {
     Id: number,
     TypeName: string
+}
+
+export interface ProjectManagement {
+    Id: number,
+    ProjectName: string,
+    Memo: string,
+    UserInfoId: number
 }

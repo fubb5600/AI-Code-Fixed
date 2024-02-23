@@ -2,7 +2,7 @@ import {
     type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
     type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
     type UserInfoViewModel, type FieldLocation, type FieldLocationViewModel, type AnnouncePublishViewModel,
-    type AnnouncePublish, type StampApplyViewModel, type StampApply, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel
+    type AnnouncePublish, type StampApplyViewModel, type StampApply, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement
 } from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
@@ -71,6 +71,12 @@ export interface FieldLocationEditDialogConfig {
     visible: boolean,
     add: FieldLocationViewModel | null,
     edit: FieldLocation | null
+}
+
+export interface ProjectManagementEditDialogConfig {
+    visible: boolean,
+    add: ProjectManagementViewModel | null,
+    edit: ProjectManagement | null
 }
 
 export interface EventCalendarEditDialogConfig {

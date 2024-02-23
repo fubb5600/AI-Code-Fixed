@@ -111,7 +111,7 @@ const sidebarItem = [
                 },
                 {
                     title: "專案名稱管理",
-                    to: "/main/Project",
+                    to: "/main/ProjectManagement",
                 },
             ]
     }

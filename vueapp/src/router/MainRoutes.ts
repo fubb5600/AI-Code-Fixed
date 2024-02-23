@@ -105,10 +105,10 @@ const MainRoutes = {
             meta: { title: '外勤地點管理', main: '系統後台管理' },
         },
         {
-            name: "ProjectView",
-            path: "/main/Project",
+            name: "ProjectManagementView",
+            path: "/main/ProjectManagement",
             component: () =>
-                import("@/views/main/system/ProjectView.vue"),
+                import("@/views/main/system/ProjectManagementView.vue"),
             meta: { title: '專案名稱管理', main: '系統後台管理' },
         },
         {
