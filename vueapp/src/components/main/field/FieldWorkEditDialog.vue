@@ -86,6 +86,8 @@
             </v-card-actions>
         </v-card>
     </v-dialog>
+
+    <FieldLocationEditDialog v-model="fieldLocationEditDialog.visible" @result="fieldLocationDialogResult" :add="fieldLocationEditDialog.add" :edit="fieldLocationEditDialog.edit" />
 </template>
 
 <script setup lang="ts">
@@ -93,8 +95,10 @@
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type FieldWorkViewModel, type FieldLocation, type FieldWork } from '@/types/apiInterface';
+    import { type FieldLocationEditDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
+    import FieldLocationEditDialog from '@/components/main/system/FieldLocationEditDialog.vue';
 
     const props = defineProps({
         modelValue: {
@@ -121,6 +125,7 @@
         value: number | null;
     };
 
+    const actionMode = ref('');
     const formTitle = ref('');
     const fieldFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const dialogVisible = ref(false);
@@ -137,47 +142,57 @@
         Memo: '',
         FieldLocationId: 0,
     });
-    
-
-    watch(() => props.add, (newVal) => {
-        initializeFieldForm(newVal);
+    const fieldLocationData = ref<FieldLocation>({
+        Id: 0,
+        Location: '',
+        Status: '',
+        Memo: '',
+        UserInfoId: 0
+    });
+    const fieldLocationEditDialog = ref<FieldLocationEditDialogConfig>({
+        visible: false,
+        add: null,
+        edit: null
+    });
+    const messageDialog = ref<MessageDialogConfig>({
+        visible: false,
+        title: '',
+        message: '',
+        iconConfig: null,
     });
 
-    watch(() => props.edit, (newVal) => {
-        initializeFieldForm(newVal);
-    });
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
     });
 
 
-    const initializeFieldForm = (data: any) => {
-        if (data) {
-            if (data.Id === 0) {
-                formTitle.value = "新增外勤紀錄";
-                fieldForm.value = data;
-                fieldForm.value.TimeS = "09";
-                fieldForm.value.TimeE = "18";
-            }
-            else if (data.Id > 0) {
-                formTitle.value = "編輯外勤紀錄";
-                fieldForm.value.FieldWorkDate = formatDateToString(data.FieldWorkDateS, { pattern: 'YYYY-MM-DD' });
-                fieldForm.value.TimeS = new Date(data.FieldWorkDateS).getHours().toString().padStart(2, '0');
-                fieldForm.value.TimeE = new Date(data.FieldWorkDateE).getHours().toString().padStart(2, '0');
-                fieldForm.value.Memo = data.Memo;
-                fieldForm.value.FieldLocationId = data.FieldLocationId;
-                fieldForm.value.Id = data.Id;
-            }
+    watch(() => props.add, (newVal) => {
+        if (newVal) {
+            formTitle.value = "新增外勤紀錄";
+            fieldForm.value = newVal;
+            fieldForm.value.TimeS = "09";
+            fieldForm.value.TimeE = "18";
         }
-    };
+    });
 
-    const closeDialog = () => {
-        emit('update:modelValue', !dialogVisible.value);
-    };
+    watch(() => props.edit, (newVal) => {
+        if (newVal) {
+            formTitle.value = "編輯外勤紀錄";
 
-    onMounted(() => {
-        getFieldLocation();
+            fieldForm.value.Id = newVal.Id;
+            fieldForm.value.FieldLocationId = newVal.FieldLocationId;
+            fieldForm.value.Memo = newVal.Memo;
+            fieldForm.value.FieldWorkDate = formatDateToString(newVal.FieldWorkDateS, { pattern: 'YYYY-MM-DD' });
+            fieldForm.value.TimeS = new Date(newVal.FieldWorkDateS).getHours().toString().padStart(2, '0');
+            fieldForm.value.TimeE = new Date(newVal.FieldWorkDateE).getHours().toString().padStart(2, '0');
+        }
+    });
+
+
+
+    onMounted(async () => {
+        await getFieldLocation();
     });
 
     const getFieldLocation = async () => {
@@ -238,7 +253,7 @@
     };
 
     const updateData = async () => {
-        const { valid }= await fieldFormRef.value?.validate();
+        const { valid } = await fieldFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
@@ -260,8 +275,48 @@
         loading.value = false;
     };
 
+    const addFieldLocation = () => {
+        actionMode.value = '新增';
+        fieldLocationEditDialog.value.add = Object.assign({}, fieldLocationData.value);
+        fieldLocationEditDialog.value.visible = true;
+    };
+
+    const fieldLocationDialogResult = async (isSuccess: boolean) => {
+        if (isSuccess) {
+            await getFieldLocation();
+            openSuccessDialog(`${actionMode.value}成功！`);
+        }
+        else {
+            openErrorDialog(`${actionMode.value}失敗！`);
+        }
+    };
+
     const confirmResult = (bool: boolean) => {
         emit('result', bool);
         closeDialog();
     };
+
+    const closeDialog = () => {
+        emit('update:modelValue', !dialogVisible.value);
+    };
+
+    const openSuccessDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '成功';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-check-circle-outline',
+            color: 'success',
+        };
+    }
+
+    const openErrorDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '失敗';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-alert-circle-outline',
+            color: 'error',
+        };
+    }
 </script>

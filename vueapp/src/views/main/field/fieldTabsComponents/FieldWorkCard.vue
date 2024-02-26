@@ -64,13 +64,13 @@
     const selected = ref([]);
     const headers = ref([
         { title: '登錄日期', key: 'EditDate' },
-        { title: '人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
+        { title: '人員', key: 'UserInfo.EnglishName', sortable: false },
         { title: '外勤日期(起)', key: 'FieldWorkDateS' },
         { title: '外勤日期(迄)', key: 'FieldWorkDateE' },
         { title: '合計時間(單位: 時)', key: 'FieldTime' },
-        { title: '地點', key: 'FieldLocation.UnitName' },
+        { title: '地點', key: 'FieldLocation.Location' },
         { title: '勤務說明', key: 'Memo', sortable: false },
-        { title: '動作', key: 'Action', sortable: false }
+        { title: '動作', key: 'Action', sortable: false, align: 'center' }
     ]);
     const fieldEditDialog = ref<FieldWorkEditDialogConfig>({
         visible: false,

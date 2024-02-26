@@ -3,7 +3,10 @@ using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.VisualBasic.FileIO;
+using System.Collections.Generic;
+using System.Diagnostics.Metrics;
 using System.Globalization;
+using System.Linq;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Interface.Repository;
@@ -20,12 +23,14 @@ public class FieldWorkController : ControllerBase
 {
     private readonly TokenService _tokenService;
     private readonly IFieldWorkRepository _fieldWorkReponsitory;
+    private readonly IUserInfoRepository _userInfoRepository;
     private readonly IMapper _mapper;
 
-    public FieldWorkController(TokenService tokenService, IFieldWorkRepository fieldWorkReponsitory, IMapper mapper)
+    public FieldWorkController(TokenService tokenService, IFieldWorkRepository fieldWorkReponsitory, IUserInfoRepository userInfoRepository, IMapper mapper)
     {
         _tokenService = tokenService;
         _fieldWorkReponsitory = fieldWorkReponsitory;
+        _userInfoRepository = userInfoRepository;
         _mapper = mapper;
     }
 
@@ -109,8 +114,8 @@ public class FieldWorkController : ControllerBase
     /// <param name="TimePeriod">時間區間</param> 
     /// <param name="FieldLocationId">外勤單位</param> 
     /// <returns>查詢結果</returns>
-    [HttpGet("GetStatistics")]
-    public IActionResult GetStatistics([FromQuery] FieldWorkQueryViewModel query)
+    [HttpGet("GetMaster")]
+    public IActionResult GetMaster([FromQuery] FieldWorkQueryViewModel query)
     {
         Expression<Func<FieldWork, bool>> condition = item => true;
 
@@ -178,6 +183,22 @@ public class FieldWorkController : ControllerBase
            FieldTime = g.Sum(field => (field.FieldWorkDateE - field.FieldWorkDateS).TotalHours),// 計算時間累加
            FieldTimes = g.Count()
        }).ToList();
+
+        var userInfo = _userInfoRepository.GetByCondition(item => item.Status == true)
+            .Select(t => new { t.EnglishName , t.OnBoardDate })
+            .ToList();
+
+
+        fieldWorkViewModels = userInfo.GroupJoin(fieldWorkViewModels, a => a.EnglishName, b => b.EnglishName,
+        (a, b) => new { EnglishName = a.EnglishName, OnBoardDate = a.OnBoardDate, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
+                (p, s1) => new FieldWorkStatisticsViewModel
+                {
+                    EnglishName = p.EnglishName,
+                    OnBoardDate = p.OnBoardDate,
+                    FieldTime = s1 == null ? 0 : s1.FieldTime,
+                    FieldTimes = s1 == null ? 0 : s1.FieldTimes
+                }).OrderBy(t => t.OnBoardDate).ToList();
+
 
         return Ok(fieldWorkViewModels ?? Enumerable.Empty<FieldWorkStatisticsViewModel>());
     }

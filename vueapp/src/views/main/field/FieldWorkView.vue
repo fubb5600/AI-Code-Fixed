@@ -209,7 +209,7 @@
     };
 
     const searchManagerItem = async () => {
-        const url = '/api/Main/FieldWork/GetStatistics';
+        const url = '/api/Main/FieldWork/GetMaster';
         const param: FieldWorkQueryViewModel = {
             DateS: searchCard.value.sDateS,
             DateE: searchCard.value.sDateE,
@@ -301,8 +301,9 @@
 
     const fieldDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
-            openSuccessDialog(`${actionMode.value}成功！`);
+            await searchManagerItem();
             await searchItem();
+            openSuccessDialog(`${actionMode.value}成功！`);
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
