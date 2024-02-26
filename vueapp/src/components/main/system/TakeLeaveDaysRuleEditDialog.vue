@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule, type TakeLeaveType} from '@/types/apiInterface';
@@ -202,10 +202,10 @@
 
     const getLeaveDaysRuleHours = () => {
         if (leaveDaysRuleForm.value.Days > 0) {
-            leaveDaysRuleForm.value.Hours = (leaveDaysRuleForm.value.Days * 8).toString();
+            leaveDaysRuleForm.value.Hours = (leaveDaysRuleForm.value.Days * 8);
         }
         else {
-            leaveDaysRuleForm.value.Hours = '';
+            leaveDaysRuleForm.value.Hours == 0 ? 0 : null ;
         }
     };
     

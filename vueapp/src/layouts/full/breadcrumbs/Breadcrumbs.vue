@@ -3,7 +3,7 @@
         <template v-slot:title="{ item }">
             <v-breadcrumbs-item :to="item.path"
                                 exact>
-                  {{ item.meta.title }}
+                  {{ item.meta!.title }}
             </v-breadcrumbs-item>
         </template>
     </v-breadcrumbs>

@@ -100,13 +100,14 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, watch, defineProps, defineEmits } from 'vue';
+    import { ref, watch } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type AnnouncePublishViewModel, type AnnouncePublish, type FileViewModel, type AnnouncePublishFile } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
+    //import WangEditor from '@/components/wangEditor.vue';
     import { QuillEditor } from '@vueup/vue-quill';
-    import '@vueup/vue-quill/dist/vue-quill.snow.css';
+    import '@vueup/vue-quill/dist/vue-quill.snow.css';  
 
     const props = defineProps({
         modelValue: {
@@ -127,11 +128,15 @@
         'update:modelValue': [val: Boolean],
         'result': [val: Boolean],
     }>();
+
+
     const formTitle = ref('');
     const dialogVisible = ref(false);
     const loading = ref(false);
     const rules = ref(RULES);
     const step = ref(1);
+    const announceFile = ref<File[]>([]);
+    const announcePublishFileData = ref<AnnouncePublishFile[] | null>([]);
     const announcePublishFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const announcePublishForm = ref<AnnouncePublishViewModel>({
         Id: 0,
@@ -140,9 +145,6 @@
         PublishContent: '',
         AnnounceDate:'',
     });
-    const announceFile = ref<File[]>([]);
-    const announcePublishFileData = ref<AnnouncePublishFile[] | null>([]);
-    const myQuillEditor = ref(null)
     const toolbarOptions = [
         ['bold', 'italic', 'underline', 'strike'],
         ['blockquote', 'code-block'],
@@ -159,6 +161,7 @@
         ['clean'],
         ['link', 'image'],
     ];
+   
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;

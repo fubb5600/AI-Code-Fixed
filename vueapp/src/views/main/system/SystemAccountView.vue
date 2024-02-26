@@ -196,9 +196,9 @@
         }        
     };
 
-    const deleteDialogResult = async (userInfoId: number[]) => {
-        if (userInfoId) {
-            deleteData(userInfoId);
+    const deleteDialogResult = async (Id: number[]) => {
+        if (Id) {
+            deleteData(Id);
         }
     };
 

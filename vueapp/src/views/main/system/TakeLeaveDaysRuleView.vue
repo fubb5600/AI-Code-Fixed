@@ -72,7 +72,7 @@
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type  TakeLeaveDaysRuleEditDialogConfig,type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
-    import { type TakeLeaveDaysRule, type TakeLeaveType } from '@/types/apiInterface';
+    import { type TakeLeaveDaysRule, type TakeLeaveType, type DeleteViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import DeleteDialog from '@/components/DeleteDialog.vue'
     import MessageDialog from '@/components/MessageDialog.vue';
@@ -103,7 +103,7 @@
     });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
-        Id: 0
+         Id: []
     });
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
@@ -133,9 +133,11 @@
         }
     };
 
-    const deleteData = async (userInfoId: number) => {
+    const deleteData = async (Id: number[]) => {
         const url = '/api/Main/TakeLeaveDaysRule';
-        const param = { Id: userInfoId };
+        const param : DeleteViewModel = {
+            Id: Id
+        }
 
         try {
             const response: ApiResponse<any> = await del<any>(url, param);
@@ -166,13 +168,13 @@
 
     const deleteLeaveDaysRule = (Id: number) => {
         actionMode.value = '刪除';
-        deleteDialog.value.Id = Id;
+         deleteDialog.value.Id = [Id];
         deleteDialog.value.visible = true;
     };
 
-    const deleteDialogResult = async (id: number) => {
-        if (id) {
-            deleteData(id);
+    const deleteDialogResult = async (Id: number[]) => {
+        if (Id) {
+            deleteData(Id);
         }
     };
 
@@ -185,8 +187,6 @@
             openErrorDialog(`${actionMode.value}失敗！`);
         }
     };
-
-
 
     const openSuccessDialog = (message: string) => {
         messageDialog.value.visible = true;

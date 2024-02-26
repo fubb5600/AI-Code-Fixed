@@ -284,7 +284,7 @@
         }
     };
 
-    const deleteResult = async (Id: number) => {
+    const deleteResult =  (Id: number) => {
         // From FieldWorkCard
         if (Id) {
             actionMode.value = '刪除';
@@ -293,7 +293,7 @@
         }
     };
 
-    const searchResult = async (condition: any) => {
+    const searchResult =  (condition: any) => {
         if (condition) {
             searchCard.value = condition;
         }

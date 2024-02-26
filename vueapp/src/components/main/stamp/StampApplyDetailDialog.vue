@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type StampApplyViewModel, type StampApply, type StampType, type DocumentType, type FieldLocation, type StampApplyFile } from '@/types/apiInterface';
     import { formatDateToString } from '../../../utils/momentUtils';
@@ -223,7 +223,7 @@
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.UnitName,
+                        text: item.Location,
                         value: item.Id,
                     }));
                     unitItems.value = [{ text: '請選擇用印單位', value: 0 }, ...options];

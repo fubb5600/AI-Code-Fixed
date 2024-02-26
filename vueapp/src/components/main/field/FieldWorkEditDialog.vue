@@ -89,7 +89,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type FieldWorkViewModel, type FieldLocation, type FieldWork } from '@/types/apiInterface';
@@ -189,7 +189,7 @@
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.UnitName,
+                        text: item.Location,
                         value: item.Id,
                     }));
                     unitItems.value = [{ text: '請選擇外勤地點', value: 0 }, ...options];

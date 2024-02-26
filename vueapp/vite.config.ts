@@ -35,7 +35,7 @@ export default defineConfig({
         proxy: {
             '/api': {
                 target: 'https://localhost:7129/',
-                secure: false
+                secure: false // https接口，需配置此參數
             }
         },
         port: 5173,

@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, watch, onMounted, defineProps, defineEmits } from 'vue';
+    import { ref, watch, onMounted } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type UserInfo } from '@/types/apiInterface';
 

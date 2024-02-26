@@ -107,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type TakeLeaveViewModel, type TakeLeaveDaysRule, type TakeLeave } from '@/types/apiInterface';

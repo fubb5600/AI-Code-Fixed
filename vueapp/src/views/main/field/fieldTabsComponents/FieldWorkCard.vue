@@ -99,7 +99,7 @@
         emit('delete', Id);
     };
 
-    const fieldDialogResult = async (isSuccess: boolean) => {
+    const fieldDialogResult = (isSuccess: boolean) => {
         if (isSuccess) {
             confirmResult(true);
         }

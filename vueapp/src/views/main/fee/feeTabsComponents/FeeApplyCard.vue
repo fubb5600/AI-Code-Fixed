@@ -95,7 +95,7 @@
         emit('delete', Id);
     };
 
-    const feeApplyDialogResult = async (isSuccess: boolean) => {
+    const feeApplyDialogResult = (isSuccess: boolean) => {
         if (isSuccess) {
             confirmResult(true);
         }
@@ -172,7 +172,7 @@
         }
     };
 
-    const feeApplyTableDialogResult = async (isSuccess: boolean) => {
+    const feeApplyTableDialogResult = (isSuccess: boolean) => {
         if (isSuccess) {
             confirmResult(true);
         }

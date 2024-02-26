@@ -39,7 +39,7 @@
 
 
 <script setup lang="ts">
-    import { ref, defineProps, defineEmits, watch } from 'vue';
+    import { ref, watch } from 'vue';
     import { type FeeApply } from '@/types/apiInterface';
     import { type FeeApplyFormDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
@@ -65,8 +65,7 @@
     const feeApplyFormDialog = ref<FeeApplyFormDialogConfig>({
         visible: false,
         add:null,
-        edit: null,
-        id:0
+        edit: null
     });
 
 
@@ -84,7 +83,7 @@
         emit('delete', Id);
     };
 
-    const feeApplyFormDialogResult = async (isSuccess: boolean) => {
+    const feeApplyFormDialogResult = (isSuccess: boolean) => {
         if (isSuccess) {
             confirmResult(true);
         }

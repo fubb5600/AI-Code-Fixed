@@ -55,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, watch, computed , defineProps, defineEmits } from 'vue';
+    import { ref, watch, computed  } from 'vue';
     import { post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type FieldLocationViewModel, type FieldLocation} from '@/types/apiInterface';

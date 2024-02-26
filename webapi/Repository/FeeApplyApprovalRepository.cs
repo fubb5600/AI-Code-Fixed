@@ -23,10 +23,10 @@ public class FeeApplyApprovalRepository: IFeeApplyApprovalRepository
     public IEnumerable<FeeApplyApproval> GetByCondition(Expression<Func<FeeApplyApproval, bool>> condition)
     {
         IQueryable<FeeApplyApproval> result = _context.FeeApplyApproval
-            .Include(invoice => invoice.FeeApply)
+            .Include(apply => apply.FeeApply!)
             .ThenInclude(user => user.UserInfo)
-            .Include(invoice => invoice.FeeApply)
-            .ThenInclude(type => type.PaymentType);
+            .Include(apply => apply.FeeApply!)
+            .ThenInclude(user => user.PaymentType);
 
         return result.Where(condition).ToList();
     }

@@ -46,7 +46,7 @@
 
 
 <script setup lang="ts">
-    import { ref, defineProps, defineEmits } from 'vue';
+    import { ref} from 'vue';
     import { useRouter } from 'vue-router';
     import { get, post, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
@@ -106,15 +106,6 @@
         }
 
         loading.value = false;
-    };
-
-    const getAuth = async () => {
-        let res = await axios.get('/api/GroupAuth/user');
-        if (res.data.code == 200) {
-            VueCookies.set("UserInfoID", res.data.result.userInfoID, "2h");
-            VueCookies.set("GroupID", res.data.result.groupID, "2h");
-            this.$store.commit('SET_AUTH', res.data.result)
-        }
     };
 </script>
 

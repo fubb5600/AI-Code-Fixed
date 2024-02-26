@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, watch, defineProps, defineEmits } from 'vue';
+    import { ref, watch } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
     import { type AnnouncePublish, type AnnouncePublishViewModel, type AnnouncePublishFile } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';

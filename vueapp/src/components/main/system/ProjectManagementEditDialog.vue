@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, watch,defineProps, defineEmits } from 'vue';
+    import { ref, watch } from 'vue';
     import { post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type ProjectManagementViewModel, type ProjectManagement} from '@/types/apiInterface';

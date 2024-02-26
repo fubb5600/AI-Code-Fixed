@@ -128,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, defineProps, defineEmits } from 'vue';
+    import { ref, onMounted, watch } from 'vue';
     import { get, post, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type FeeApplyViewModel, type FeeApply, type PaymentType, type ProjectManagement, type FeeApplyApprovalViewModel } from '@/types/apiInterface';

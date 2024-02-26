@@ -1,14 +1,10 @@
-import { createRouter, createWebHistory } from 'vue-router';
+import { createRouter, createWebHashHistory } from 'vue-router';
 import MainRoutes from './MainRoutes';
 import AuthRoutes from './AuthRoutes';
 
 const router = createRouter({
-    history: createWebHistory(),
+    history: createWebHashHistory(),
     routes: [
-        //{
-        //    path: '/:pathMatch(.*)*',
-        //    component: () => import('@/views/pages/Error404.vue')
-        //},
         MainRoutes,
         AuthRoutes
     ]
