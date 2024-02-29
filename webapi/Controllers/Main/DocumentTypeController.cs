@@ -54,7 +54,7 @@ public class DocumentTypeController : ControllerBase
 
                 _documentTypeRepository.Add(documentType);
 
-                return StatusCode(201);
+                return StatusCode(201,"新增成功");
             }
             else { return BadRequest(); }
         }

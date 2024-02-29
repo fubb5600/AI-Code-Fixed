@@ -31,7 +31,7 @@
                         <StampTypeCard :data="stampData" @select="selectedStampTypeResult" @delete="deleteStampTypeResult" @result="stampTypeDialogResult" />
                     </v-window-item>
                     <v-window-item :value="2">
-                        <DocumentTypeCard :data="documentData" @select="selectedDocumentpTypeResult" @delete="deleteDocumentTypeResult" />
+                        <DocumentTypeCard :data="documentData" @select="selectedDocumentpTypeResult" @delete="deleteDocumentTypeResult" @result="documentTypeDialogResult" />
                     </v-window-item>
                 </v-window>
             </div>
@@ -47,13 +47,14 @@
 
 
 <script setup lang="ts">
-    import { ref, onMounted, watch, computed } from 'vue';
+    import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type StampType, type DocumentType, type StampTypeViewModel, type DeleteViewModel } from '@/types/apiInterface';
     import { type StampTypeEditDialogConfig, type DocumentTypeEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
-
+    import { useStore } from 'vuex';
+    import { mapState } from 'vuex';
 
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
@@ -62,6 +63,7 @@
     import DocumentTypeCard from '@/views/main/system/stampTabsComponents/DocumentTypeCard.vue';
     import StampTypeEditDialog from '@/components/main/system/StampTypeEditDialog.vue';
     import DocumentTypeEditDialog from '@/components/main/system/DocumentTypeEditDialog.vue';
+
 
     const tab = ref(null);
     const actionMode = ref('');
@@ -233,7 +235,7 @@
             deleteDialog.value.visible = true;
         }
     };
-
+  
     const documentTypeDialogResult = async (isSuccess: boolean) => {
         if (isSuccess) {
             await getStampType();
