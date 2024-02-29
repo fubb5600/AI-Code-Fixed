@@ -152,11 +152,6 @@ export interface FileViewModel {
     FormFilesDTO: FormFilesDTO 
 }
 
-export interface AnnouncePublishAllViewModel {
-    AnnouncePublishFile: AnnouncePublishFile,
-    AnnouncePublish: AnnouncePublish
-}
-
 export interface EventCalendarViewModel {
     Id: number,
     EventName: string,
@@ -210,6 +205,20 @@ export interface StampApplyViewModel {
     DocumentTypeId: number,
     FieldLocationId: number,
     ApprovalPersonId: number
+}
+
+export interface StampTypeViewModel {
+    Id: number,
+    TypeName: string,
+    Memo: string,
+    UserInfoId: number
+}
+
+export interface DocumentTypeViewModel {
+    Id: number,
+    TypeName: string,
+    Memo: string,
+    UserInfoId: number
 }
 
 export interface DeleteViewModel {
@@ -445,12 +454,25 @@ export interface StampApplyFile {
 
 export interface StampType {
     Id: number,
-    TypeName: string
+    TypeName: string,
+    Memo: string,
+    UserInfoId: number,
+    StampTypeFile: StampTypeFile[]
+}
+
+export interface StampTypeFile {
+    Id: number,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    StampTypeId: number
 }
 
 export interface DocumentType {
     Id: number,
-    TypeName: string
+    TypeName: string,
+    Memo: string,
+    UserInfoId: number
 }
 
 export interface FeeApply {

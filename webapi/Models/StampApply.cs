@@ -1,8 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
-using webapi.Enums;
-using System.Xml.Linq;
+
 
 namespace webapi.Models;
 
@@ -48,13 +47,13 @@ public class StampApply
 
 
     #region 關聯表
-    public int UserInfoId { get; set; }
+    public int? UserInfoId { get; set; }
 
     [ForeignKey("UserInfoId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual UserInfo? UserInfo { get; set; }
 
-    public StampEnum StampTypeId { get; set; }
+    public int? StampTypeId { get; set; }
 
     [ForeignKey("StampTypeId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -66,7 +65,7 @@ public class StampApply
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual DocumentType? DocumentType { get; set; }
 
-    public int? FieldLocationId { get; set; }
+    public int FieldLocationId { get; set; }
 
     [ForeignKey("FieldLocationId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -105,7 +105,6 @@
     import { RULES } from '@/constants/constants';
     import { type AnnouncePublishViewModel, type AnnouncePublish, type FileViewModel, type AnnouncePublishFile } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
-    //import WangEditor from '@/components/wangEditor.vue';
     import { QuillEditor } from '@vueup/vue-quill';
     import '@vueup/vue-quill/dist/vue-quill.snow.css';  
 

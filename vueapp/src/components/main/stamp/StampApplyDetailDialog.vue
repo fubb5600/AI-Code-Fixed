@@ -171,7 +171,7 @@
     });
 
     const getStampType = async () => {
-        const url = '/api/Main/StampApply/GetStampType';
+        const url = '/api/Main/StampType';
 
         try {
             const response: ApiResponse<StampType[]> = await get<StampType[]>(url);
@@ -193,7 +193,7 @@
     };
 
     const getDocumentType = async () => {
-        const url = '/api/Main/StampApply/GetDocumentType';
+        const url = '/api/Main/DocumentType';
 
         try {
             const response: ApiResponse<DocumentType[]> = await get<DocumentType[]>(url);

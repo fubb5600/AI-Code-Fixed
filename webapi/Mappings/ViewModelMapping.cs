@@ -33,6 +33,8 @@ namespace webapi.Mappings
             CreateMap<UploadFilesDTO, StampApplyFile>()
                 .ForMember(dest => dest.Path, opt => opt.MapFrom(src => src.FilePath));
             CreateMap<ProjectManagementViewModel, ProjectManagement>();
+            CreateMap<StampTypeViewModel, StampType>();
+            CreateMap<DocumentTypeViewModel, DocumentType>();
         }
     }
 }

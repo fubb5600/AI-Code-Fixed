@@ -26,6 +26,7 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<StampApply> StampApply { get; set; } = null!;
     public virtual DbSet<StampApplyFile> StampApplyFile { get; set; } = null!;
     public virtual DbSet<StampType> StampType { get; set; } = null!;
+    public virtual DbSet<StampTypeFile> StampTypeFile { get; set; } = null!;
     public virtual DbSet<FeeApply> FeeApply { get; set; } = null!;
     public virtual DbSet<PaymentType> PaymentType { get; set; } = null!;
     public virtual DbSet<FeeApplyApproval> FeeApplyApproval { get; set; } = null!;
@@ -72,16 +73,6 @@ public class StaffOpsPortalContext : DbContext
                       AnnualLeaveYears = e.GetAnnualLeaveYears()
                   })
            );
-        modelBuilder
-          .Entity<StampType>().HasData(
-              System.Enum.GetValues(typeof(StampEnum))
-                  .Cast<StampEnum>()
-                  .Select(e => new StampType()
-                  {
-                      Id = e,
-                      TypeName = e.ToString(),
-                  })
-          );
         modelBuilder
           .Entity<PaymentType>().HasData(
               System.Enum.GetValues(typeof(PaymentTypeEnum))

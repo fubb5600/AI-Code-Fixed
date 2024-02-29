@@ -20,21 +20,17 @@ public class StampApplyController : ControllerBase
 {
     private readonly TokenService _tokenService;
     private readonly IStampApplyRepository _stampApplyRepository;
-    private readonly IStampTypeRepository _stampTypeRepository;
-    private readonly IDocumentTypeRepository _documentTypeRepository;
     private readonly IStampApplyFileRepository _stampApplyFileRepository;
     private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly IMapper _mapper;
 
-    public StampApplyController(TokenService tokenService, IStampApplyRepository stampApplyRepository, IStampTypeRepository stampTypeRepository, IDocumentTypeRepository documentTypeRepository, IStampApplyFileRepository stampApplyFileRepository, IWebHostEnvironment webHostEnvironment, IMapper mapper)
+    public StampApplyController(TokenService tokenService, IStampApplyRepository stampApplyRepository, IStampApplyFileRepository stampApplyFileRepository, IWebHostEnvironment webHostEnvironment, IMapper mapper)
     {
         _tokenService = tokenService;
         _stampApplyRepository = stampApplyRepository;
-        _stampTypeRepository = stampTypeRepository;
-        _documentTypeRepository = documentTypeRepository;
         _stampApplyFileRepository = stampApplyFileRepository;
         _webHostEnvironment = webHostEnvironment;
-       _mapper = mapper;
+        _mapper = mapper;
     }
 
 
@@ -76,30 +72,6 @@ public class StampApplyController : ControllerBase
         var stampApply = _stampApplyRepository.GetByCondition(condition);
 
         return Ok(stampApply ?? Enumerable.Empty<StampApply>());
-    }
-
-    /// <summary>
-    /// 取得 用印類別
-    /// </summary>
-    /// <returns>查詢結果</returns>
-    [HttpGet("GetStampType")]
-    public IActionResult GetStampType()
-    {
-        var stampType = _stampTypeRepository.GetByCondition(item => true);
-
-        return Ok(stampType ?? Enumerable.Empty<StampType>());
-    }
-
-    /// <summary>
-    /// 取得 用印文書類別
-    /// </summary>
-    /// <returns>查詢結果</returns>
-    [HttpGet("GetDocumentType")]
-    public IActionResult GetDocumentType()
-    {
-        var documentType = _documentTypeRepository.GetByCondition(item => true);
-
-        return Ok(documentType ?? Enumerable.Empty<DocumentType>());
     }
 
     /// <summary>
@@ -159,7 +131,7 @@ public class StampApplyController : ControllerBase
                 stampApply.DocumentCategoryOther = request.DocumentCategoryOther;
                 stampApply.StampDate = request.StampDate;
                 stampApply.DocumentTypeId = request.DocumentTypeId;
-                stampApply.StampTypeId = (StampEnum)request.StampTypeId;
+                stampApply.StampTypeId = request.StampTypeId;
 
                 _stampApplyRepository.Update(stampApply);
 

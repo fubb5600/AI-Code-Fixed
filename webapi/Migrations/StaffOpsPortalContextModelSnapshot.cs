@@ -363,12 +363,22 @@ namespace webapi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Memo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("TypeName")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("UserInfoId");
 
                     b.ToTable("DocumentType");
                 });
@@ -817,7 +827,7 @@ namespace webapi.Migrations
                     b.Property<int?>("DocumentTypeId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("FieldLocationId")
+                    b.Property<int>("FieldLocationId")
                         .HasColumnType("int");
 
                     b.Property<string>("IssueNumber")
@@ -828,10 +838,10 @@ namespace webapi.Migrations
                     b.Property<DateTime?>("StampDate")
                         .HasColumnType("datetime");
 
-                    b.Property<int>("StampTypeId")
+                    b.Property<int?>("StampTypeId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserInfoId")
+                    b.Property<int?>("UserInfoId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -882,38 +892,59 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.StampType", b =>
                 {
                     b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Memo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("TypeName")
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
-                    b.ToTable("StampType");
+                    b.HasIndex("UserInfoId");
 
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            TypeName = "公司登記章"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            TypeName = "發票章"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            TypeName = "公司印鑑登記章"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            TypeName = "騎縫章"
-                        });
+                    b.ToTable("StampType");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampTypeFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("StampTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StampTypeId");
+
+                    b.ToTable("StampTypeFile");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>
@@ -1215,6 +1246,17 @@ namespace webapi.Migrations
                     b.Navigation("AnnouncePublish");
                 });
 
+            modelBuilder.Entity("webapi.Models.DocumentType", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserInfo");
+                });
+
             modelBuilder.Entity("webapi.Models.EventCalendarWithPeople", b =>
                 {
                     b.HasOne("webapi.Models.EventCalendar", "EventCalendar")
@@ -1355,19 +1397,17 @@ namespace webapi.Migrations
 
                     b.HasOne("webapi.Models.FieldLocation", "FieldLocation")
                         .WithMany()
-                        .HasForeignKey("FieldLocationId");
+                        .HasForeignKey("FieldLocationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("webapi.Models.StampType", "StampType")
                         .WithMany()
-                        .HasForeignKey("StampTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("StampTypeId");
 
                     b.HasOne("webapi.Models.UserInfo", "UserInfo")
                         .WithMany()
-                        .HasForeignKey("UserInfoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserInfoId");
 
                     b.Navigation("ApprovalPerson");
 
@@ -1389,6 +1429,28 @@ namespace webapi.Migrations
                         .IsRequired();
 
                     b.Navigation("StampApply");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampType", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampTypeFile", b =>
+                {
+                    b.HasOne("webapi.Models.StampType", "StampType")
+                        .WithMany("StampTypeFile")
+                        .HasForeignKey("StampTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StampType");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>
@@ -1472,6 +1534,11 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.StampApply", b =>
                 {
                     b.Navigation("StampApplyFile");
+                });
+
+            modelBuilder.Entity("webapi.Models.StampType", b =>
+                {
+                    b.Navigation("StampTypeFile");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeave", b =>
