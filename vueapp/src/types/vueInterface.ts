@@ -2,7 +2,7 @@ import {
     type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
     type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
     type UserInfoViewModel, type FieldLocation, type FieldLocationViewModel, type AnnouncePublishViewModel,
-    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel
+    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel, type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel
 } from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
@@ -163,6 +163,23 @@ export interface DocumentTypeEditDialogConfig {
 export interface FeeApplyEditFormDialogConfig {
     visible: boolean,
     edit: FeeApply | null
+}
+
+export interface CompanyBenefitsEditDialogConfig {
+    visible: boolean,
+    add: CompanyBenefitsViewModel | null
+    edit: CompanyBenefitsStatisticsViewModel | null,
+}
+
+export interface CompanyBenefitsDetailDialogConfig {
+    visible: boolean,
+    detail: CompanyBenefitsStatisticsViewModel | null,
+}
+
+export interface CompanyBenefitsFormDialogConfig {
+    visible: boolean,
+    add: CompanyBenefitsViewModel | null
+    edit: CompanyBenefits | null,
 }
 
 export interface SearchApprovalConfig {

@@ -295,6 +295,32 @@ export interface FeeApplyQueryViewModel {
     PaymentTypeId: number
 }
 
+export interface CompanyBenefitsQueryViewModel {
+    DateS: string,
+    DateE: string,
+    IEDate: string
+}
+
+export interface CompanyBenefitsViewModel {
+    Id: number,
+    Type: string,
+    IEDate: string,
+    ReceiptNumber: string,
+    ProductName: string,
+    ProductType: string,
+    Price: number
+    Memo: string,
+    UserInfoId: number
+}
+
+export interface CompanyBenefitsStatisticsViewModel {
+    MonthYear: string,
+    Income: number,
+    Expense: number,
+    Balance: number,
+    CompanyBenefits: CompanyBenefits[]
+}
+
 
 // Model
 export interface UserInfo {
@@ -516,6 +542,18 @@ export interface PaymentType {
 export interface ProjectManagement {
     Id: number,
     ProjectName: string,
+    Memo: string,
+    UserInfoId: number
+}
+
+export interface CompanyBenefits {
+    Id: number,
+    Type: string,
+    IEDate:string,
+    ReceiptNumber: string,
+    ProductName: string,
+    ProductType: string,
+    Price: number
     Memo: string,
     UserInfoId: number
 }

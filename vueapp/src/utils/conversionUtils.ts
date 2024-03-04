@@ -51,3 +51,14 @@ export function displayNameForApprovalType(input: string): string {
             return ''; // 回傳空字串表示未知情況
     }
 }
+
+export function displayNameForBenefitsType(input: string): string {
+    switch (input) {
+        case 'Income':
+            return '收入';
+        case 'Expense':
+            return '支出';
+        default:
+            return '';
+    }
+}

@@ -32,7 +32,7 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<FeeApplyApproval> FeeApplyApproval { get; set; } = null!;
     public virtual DbSet<ProjectManagement> ProjectManagement { get; set; } = null!;
     public virtual DbSet<DocumentType> DocumentType { get; set; } = null!;
-
+    public virtual DbSet<CompanyBenefits> CompanyBenefits { get; set; } = null!;
 
 
 

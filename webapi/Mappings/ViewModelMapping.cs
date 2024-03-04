@@ -35,6 +35,7 @@ namespace webapi.Mappings
             CreateMap<ProjectManagementViewModel, ProjectManagement>();
             CreateMap<StampTypeViewModel, StampType>();
             CreateMap<DocumentTypeViewModel, DocumentType>();
+            CreateMap<CompanyBenefitsViewModel, CompanyBenefits>();
         }
     }
 }
