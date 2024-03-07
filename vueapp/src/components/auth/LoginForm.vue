@@ -46,13 +46,12 @@
 
 
 <script setup lang="ts">
-    import { ref} from 'vue';
+    import { ref } from 'vue';
     import { useRouter } from 'vue-router';
-    import { get, post, type ApiResponse } from '@/services/api';
+    import { post, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type LoginViewModel } from '@/types/apiInterface';
-    import { type SignInViewModel } from '@/types/apiInterface';
-    import { useStore } from 'vuex';
+    
 
     const router = useRouter();
 
@@ -67,6 +66,7 @@
         'update:modelValue': [val: Boolean]
     }>();
 
+
     const loginFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const loading = ref(false);
     const loginForm = ref<LoginViewModel>({
@@ -76,11 +76,9 @@
 
     const errorMessage = ref('');
     const rules = ref(RULES);
-
-    const stroe = useStore();
-
+    
     const login = async () => {
-        const valid = await loginFormRef.value?.validate();
+        const { valid } = await loginFormRef.value?.validate();
         if (!valid) return;
 
         loading.value = true;
@@ -106,7 +104,7 @@
         }
 
         loading.value = false;
-    };
+    }; 
 </script>
 
 <style scoped>

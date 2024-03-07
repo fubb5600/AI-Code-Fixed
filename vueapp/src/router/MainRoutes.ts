@@ -25,7 +25,7 @@ const MainRoutes = {
             path: "/main/UserAccount",
             component: () =>
                 import("@/views/main/basic/UserAccountView.vue"),
-            meta: { title: '帳號管理', main: '基本資料管理' },
+            meta: { title: '個人帳號管理', main: '基本資料管理' },
         },
         {
             name: "UserInfoView",

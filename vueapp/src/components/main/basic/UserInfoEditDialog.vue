@@ -102,7 +102,7 @@
                             </v-col>
                             <v-col cols="12" sm="6">
                                 <div class="font-weight-medium">權限</div>
-                                <v-select v-model="registerForm.Permissions"
+                                <v-select v-model="registerForm.GroupId"
                                           :rules="rules.required"
                                           :items="permissionItems"
                                           density="compact"

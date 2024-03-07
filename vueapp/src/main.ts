@@ -6,6 +6,7 @@ import axios from 'axios'; // 引入 Axios
 import vuetify from './plugins/vuetify'; // 引入 Vuetify 相關配置
 import "@/scss/style.scss";
 import '@mdi/font/css/materialdesignicons.css'; // 引入 字體圖標
+import hasPermission from '@/utils/hasPermissionUtils';
 
 
 // 打包後網址調整
@@ -31,7 +32,16 @@ axios.interceptors.response.use(response => {
     return Promise.reject(error);
 });
 
+// 自定義聲明
+declare module '@vue/runtime-core' {
+    interface ComponentCustomProperties {
+        $hasPermission: any
+    }
+}
+
 const app = createApp(App);
+
+app.config.globalProperties.$hasPermission = hasPermission; // 權限過濾
 
 // 使用 Vue Router
 app.use(router);

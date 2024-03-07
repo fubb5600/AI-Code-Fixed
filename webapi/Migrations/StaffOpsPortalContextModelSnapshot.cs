@@ -355,6 +355,29 @@ namespace webapi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("webapi.Models.Authority", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PageFunctionID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("PageFunctionID");
+
+                    b.ToTable("Authority");
+                });
+
             modelBuilder.Entity("webapi.Models.CompanyBenefits", b =>
                 {
                     b.Property<int>("Id")
@@ -688,6 +711,88 @@ namespace webapi.Migrations
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("FieldWork");
+                });
+
+            modelBuilder.Entity("webapi.Models.Group", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Group");
+                });
+
+            modelBuilder.Entity("webapi.Models.Page", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("PageName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Page");
+                });
+
+            modelBuilder.Entity("webapi.Models.PageFunction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FunctionName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("PageSubID")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PageSubID");
+
+                    b.ToTable("PageFunction");
+                });
+
+            modelBuilder.Entity("webapi.Models.PageSub", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("PageID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PageSubName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PageID");
+
+                    b.ToTable("PageSub");
                 });
 
             modelBuilder.Entity("webapi.Models.PaymentType", b =>
@@ -1253,6 +1358,9 @@ namespace webapi.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int?>("GroupId")
+                        .HasColumnType("int");
+
                     b.Property<string>("IDNo")
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
@@ -1264,11 +1372,6 @@ namespace webapi.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
-
-                    b.Property<string>("Permissions")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("nvarchar(8)");
 
                     b.Property<bool?>("Status")
                         .HasColumnType("bit");
@@ -1284,6 +1387,8 @@ namespace webapi.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("GroupId");
+
                     b.ToTable("UserInfo");
                 });
 
@@ -1296,6 +1401,25 @@ namespace webapi.Migrations
                         .IsRequired();
 
                     b.Navigation("AnnouncePublish");
+                });
+
+            modelBuilder.Entity("webapi.Models.Authority", b =>
+                {
+                    b.HasOne("webapi.Models.Group", "Group")
+                        .WithMany("PermissionSetting")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webapi.Models.PageFunction", "PageFunction")
+                        .WithMany()
+                        .HasForeignKey("PageFunctionID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("PageFunction");
                 });
 
             modelBuilder.Entity("webapi.Models.CompanyBenefits", b =>
@@ -1405,6 +1529,28 @@ namespace webapi.Migrations
                     b.Navigation("FieldLocation");
 
                     b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.PageFunction", b =>
+                {
+                    b.HasOne("webapi.Models.PageSub", "PageSub")
+                        .WithMany()
+                        .HasForeignKey("PageSubID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PageSub");
+                });
+
+            modelBuilder.Entity("webapi.Models.PageSub", b =>
+                {
+                    b.HasOne("webapi.Models.Page", "Page")
+                        .WithMany()
+                        .HasForeignKey("PageID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Page");
                 });
 
             modelBuilder.Entity("webapi.Models.ProjectManagement", b =>
@@ -1579,6 +1725,15 @@ namespace webapi.Migrations
                     b.Navigation("UserInfo");
                 });
 
+            modelBuilder.Entity("webapi.Models.UserInfo", b =>
+                {
+                    b.HasOne("webapi.Models.Group", "Group")
+                        .WithMany()
+                        .HasForeignKey("GroupId");
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("webapi.Models.AnnouncePublish", b =>
                 {
                     b.Navigation("AnnouncePublishFile");
@@ -1592,6 +1747,11 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.FeeApplyApproval", b =>
                 {
                     b.Navigation("FeeApply");
+                });
+
+            modelBuilder.Entity("webapi.Models.Group", b =>
+                {
+                    b.Navigation("PermissionSetting");
                 });
 
             modelBuilder.Entity("webapi.Models.StampApply", b =>

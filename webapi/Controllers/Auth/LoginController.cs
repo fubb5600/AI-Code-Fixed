@@ -36,7 +36,7 @@ public class LoginController : ControllerBase
 
         if (userInfo != null)
         {
-            var jwtToken = _tokenService.GenerateJwtToken(userInfo.Id.ToString(), userInfo.Permissions.ToString());
+            var jwtToken = _tokenService.GenerateJwtToken(userInfo.Id.ToString(), userInfo.GroupId.ToString());
 
             Expression<Func<SignIn, bool>> condition = item => item.SignInDate.Date == DateTime.Now.Date && item.UserInfoId == userInfo.Id;
 

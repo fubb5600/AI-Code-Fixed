@@ -23,14 +23,14 @@ public class TokenService
         _securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
     }
 
-    public string GenerateJwtToken(string userInfoId, string permissions)
+    public string GenerateJwtToken(string userInfoId, string groupId)
     {
         var signingCredentials = new SigningCredentials(_securityKey, _signingAlgorithm);
 
         var claims = new[]
         {
             new Claim("UserInfoId", userInfoId),
-            new Claim("Permissions", permissions)
+            new Claim("GroupId", groupId)
         };
 
         var tokenDescriptor = new SecurityTokenDescriptor
@@ -51,15 +51,15 @@ public class TokenService
     public UserDTO GetUser(ClaimsPrincipal user)
     {
         var userInfoIdClaim = user.FindFirst("UserInfoId");
-        var permissionsClaim = user.FindFirst("Permissions");
+        var groupIdClaim = user.FindFirst("GroupId");
 
         var userInfoId = userInfoIdClaim?.Value ?? "0";
-        var permission = permissionsClaim?.Value ?? "";
+        var goupId = groupIdClaim?.Value ?? "0";
 
         return new UserDTO
         {
             UserInfoId = int.Parse(userInfoId),
-            Permissions = permission
+            GroupId = int.Parse(goupId),
         };
     }
 }

@@ -19,24 +19,51 @@
 
 <script setup lang="ts">
     import { ref, onMounted, watch } from "vue";
+    import { get, type ApiResponse } from '@/services/api';
     import { useRouter } from "vue-router";
+    import { useStore } from 'vuex';
+    import { type GroupViewModel } from '@/types/apiInterface';
     import SidebarVue from "./sidebar/Sidebar.vue";
     import Breadcrumbs from "./breadcrumbs/Breadcrumbs.vue";
 
+    const stroe = useStore();
+
     const { currentRoute } = useRouter();
     const heading = ref('');
+
+
+
+    watch(() => currentRoute.value.meta.title, () => {
+        getHeading();
+    });
+
+    onMounted(async () => {
+        getHeading();
+        await getAuthority()
+    });
 
     const getHeading = () => {
         heading.value = currentRoute.value.meta.title as string;
     };
 
-    onMounted(() => {
-        getHeading();
-    });
+    const getAuthority = async () => {
+        const url = '/api/Main/Authority';
 
-    watch(() => currentRoute.value.meta.title, () => {
-        getHeading();
-    });
+        try {
+            const response: ApiResponse<GroupViewModel> = await get<GroupViewModel>(url);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                const authList = data?.AuthList;
+                localStorage.setItem('authList', JSON.stringify(authList));
+                stroe.commit('SET_AUTH', authList)
+                stroe.commit('SET_ROLE', data?.GroupId)
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error.message);
+        }
+    };
 </script>
 
 

@@ -4,8 +4,10 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics.Contracts;
 using System.Linq.Expressions;
+using webapi.DTOs;
 using webapi.Interface.Repository;
 using webapi.Models;
+using webapi.Services;
 using webapi.ViewModels;
 
 namespace webapi.Controllers.Main;
@@ -14,11 +16,13 @@ namespace webapi.Controllers.Main;
 [Route("api/Main/[controller]")]
 public class UserInfoController : ControllerBase
 {
+    private readonly TokenService _tokenService;
     private readonly IUserInfoRepository _userInfoRepository;
     private readonly IMapper _mapper;
 
-    public UserInfoController(IUserInfoRepository userInfoRepository, IMapper mapper)
+    public UserInfoController(TokenService tokenService, IUserInfoRepository userInfoRepository, IMapper mapper)
     {
+        _tokenService = tokenService;
         _userInfoRepository = userInfoRepository;
         _mapper = mapper;
     }
@@ -42,30 +46,15 @@ public class UserInfoController : ControllerBase
     /// <summary>
     /// 取得 使用者資訊
     /// </summary>
-    /// <param name="UserName">使用者</param> 
-    /// <param name="Id">使用者主Key</param> 
     /// <returns>查詢結果</returns>
     [HttpGet("GetByUser")]
-    public IActionResult GetByUser(string? UserName, int Id)
+    public IActionResult GetByUser()
     {
-        Expression<Func<UserInfo, bool>> condition = item => true;
+        UserDTO userDTO = _tokenService.GetUser(User);
 
-        if (!string.IsNullOrEmpty(UserName))
-        {
-            condition = item => item.EnglishName == UserName;
-        }
-        else if (Id > 0)
-        {
-            condition = item => item.Id == Id;
-        }
-        else
-        {
-            condition = item => item.Account != null;
-        }
+        var userInfo = _userInfoRepository.GetByCondition(item => item.Id == userDTO.UserInfoId).FirstOrDefault();
 
-        var userInfo = _userInfoRepository.GetByCondition(condition);
-
-        return Ok(userInfo ?? Enumerable.Empty<UserInfo>());
+        return Ok(userInfo);
     }
 
     /// <summary>
@@ -105,8 +94,22 @@ public class UserInfoController : ControllerBase
         {
             if (request.Id > 0)
             {
-                UserInfo user = _mapper.Map<UserInfo>(request);
-                _userInfoRepository.Update(user);
+                var userInfo = _userInfoRepository.GetById(request.Id);
+
+                if (userInfo == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+               
+                userInfo.UserName = request.UserName;
+                userInfo.EnglishName = request.EnglishName;
+                userInfo.Account = request.Account;
+                userInfo.Password = request.Password;
+                userInfo.Status = request.Status;
+                userInfo.GroupId = request.GroupId;
+                userInfo.OnBoardDate = request.OnBoardDate;
+
+                _userInfoRepository.Update(userInfo);
 
                 return Ok("更新成功");
             }

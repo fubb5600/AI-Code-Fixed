@@ -46,17 +46,18 @@ namespace webapi.Models
         [Display(Name = "狀態")]
         public bool? Status { get; set; }
 
-        [Display(Name = "權限")]
-        [MaxLength(8, ErrorMessage = "[{0}]不可超過{1}字元")]
-        [Column(TypeName = "nvarchar(8)")]
-        public string Permissions { get; set; } = string.Empty;
-
         [Display(Name = "編輯日期")]
         [Column(TypeName = "datetime")]
         public DateTime? EditDate { get; set; } = DateTime.Now;
 
 
         #region 關聯表      
+        public int? GroupId { get; set; }
+
+        [ForeignKey("GroupId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public virtual Group? Group { get; set; }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public virtual ICollection<SignIn>? SignIn { get; set; }
         #endregion

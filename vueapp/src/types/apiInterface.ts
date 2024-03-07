@@ -3,15 +3,11 @@ export interface UserInfoViewModel {
     UserName: string,
     EnglishName: string,
     IDNo: string,
-    Tel: string,
     Account: string,
     Password: string,
-    Permissions: string,
     OnBoardDate: string,
     Status: boolean,
-    Title: string,
-    Group: string,
-    Seniority: string,
+    GroupId: number,
 }
 
 export interface SignInQueryViewModel {
@@ -321,6 +317,11 @@ export interface CompanyBenefitsStatisticsViewModel {
     CompanyBenefits: CompanyBenefits[]
 }
 
+export interface GroupViewModel {
+    UserInfoId: string,
+    GroupId: number,
+    AuthList: number[]
+}
 
 // Model
 export interface UserInfo {
@@ -335,6 +336,7 @@ export interface UserInfo {
     OnBoardDate: string,
     Status: boolean,
     EditDate: string,
+    GroupId: number
 }
 
 export interface SignIn {
@@ -556,4 +558,15 @@ export interface CompanyBenefits {
     Price: number
     Memo: string,
     UserInfoId: number
+}
+
+export interface Authority {
+    Id: number,
+    GroupId: number,
+    PageFunctionID: number
+}
+
+export interface Group {
+    Id: number,
+    GroupName: string
 }

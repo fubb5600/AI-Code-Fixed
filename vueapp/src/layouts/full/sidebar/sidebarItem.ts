@@ -17,7 +17,7 @@ const sidebarItem = [
             [
                 
                 {
-                    title: "帳號管理",
+                    title: "個人帳號管理",
                     to: "/main/UserAccount",
                 },
                 {

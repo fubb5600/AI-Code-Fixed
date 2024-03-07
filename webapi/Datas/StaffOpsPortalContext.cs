@@ -33,8 +33,11 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<ProjectManagement> ProjectManagement { get; set; } = null!;
     public virtual DbSet<DocumentType> DocumentType { get; set; } = null!;
     public virtual DbSet<CompanyBenefits> CompanyBenefits { get; set; } = null!;
-
-
+    public virtual DbSet<Authority> Authority { get; set; } = null!;
+    public virtual DbSet<Group> Group { get; set; } = null!;
+    public virtual DbSet<Page> Page { get; set; } = null!;
+    public virtual DbSet<PageSub> PageSub { get; set; } = null!;
+    public virtual DbSet<PageFunction> PageFunction { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
