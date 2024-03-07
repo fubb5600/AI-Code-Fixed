@@ -17,6 +17,11 @@ export interface UserDialogResult {
     message: string,
 }
 
+export interface UserInfoFormConfig {
+    add: UserInfo | null,
+    edit: UserInfoViewModel | null
+}
+
 export interface UserDeleteDialogConfig {
     visible: boolean,
     Id: number

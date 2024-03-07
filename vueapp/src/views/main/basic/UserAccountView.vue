@@ -1,7 +1,7 @@
 <template>
     <BaseCard>
         <v-card-item class="pa-10">
-            <UserForm :data="userData" @result="userFormResult" />
+            <UserForm :data="userData"   @result="userFormResult" />
         </v-card-item>
 
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />

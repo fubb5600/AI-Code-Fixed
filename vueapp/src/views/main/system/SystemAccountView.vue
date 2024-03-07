@@ -8,7 +8,8 @@
                                   variant="outlined"
                                   density="compact"
                                   single-line
-                                  color="secondary">
+                                  color="secondary"
+                                  clearable>
                         <template v-slot:prepend-inner>
                             <v-tooltip location="bottom">
                                 <template v-slot:activator="{ props }">
@@ -51,17 +52,16 @@
                         <v-chip :color="getColor(value)"> {{ displayNameForTableType(value.toString()) }} </v-chip>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" v-bind="props" @click="editUser(item)">
-                            mdi-lead-pencil
-                        </v-icon>
-                        <v-icon color="primary" v-bind="props" @click="deleteUser(item.Id)">mdi-delete</v-icon>
+                        <v-icon color="primary" @click="editUser(item)"> mdi-lead-pencil </v-icon>
+                        <v-icon color="primary" @click="deleteUser(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>
         </v-card-item>
 
-        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
+
         <UserInfoEditDialog v-model="userEditDialog.visible" @result="userDialogResult" :add="userEditDialog.add" :edit="userEditDialog.edit" />
+        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -69,36 +69,40 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
-    import { get, del, post,type ApiResponse } from '@/services/api';
+    import { get, del, type ApiResponse } from '@/services/api';
     import { type UserEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { type UserInfo, type UserInfoViewModel, type DeleteViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
+
     import BaseCard from "@/components/BaseCard.vue";
-    import UserInfoEditDialog from '@/components/main/basic/UserInfoEditDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue'
     import MessageDialog from '@/components/MessageDialog.vue';
+    import UserInfoEditDialog from '@/components/main/system/UserInfoEditDialog.vue';
 
 
     const actionMode = ref('');
     const loading = ref(false);
+    const selected = ref([]);
     const userName = ref('');
     const userData = ref<UserInfo[] | null>([]);
     const defaultData = ref<UserInfoViewModel>({
         Id: 0,
         UserName: '',
         EnglishName: '',
-        IDNo: '',
-        Tel: '',
         Account: '',
         Password: '',
-        Permissions: '',
         OnBoardDate: '',
-        Status: true,
-        Title: '',
-        Group: '',
-        Seniority: '',
+        Status: false,
+        GroupId: 0
     });
+    const headers = ref([
+        { title: '姓名', key: 'EnglishName', align: 'start', sortable: false },
+        { title: '狀態', key: 'Status' },
+        { title: '帳號(EMAIL)', key: 'Account', sortable: false },
+        { title: '群組', key: 'Group.GroupName' },
+        { title: '動作', key: 'Action', sortable: false, align: 'center'  },
+    ]);
     const userEditDialog = ref<UserEditDialogConfig>({
         visible: false,
         add: null,
@@ -114,14 +118,7 @@
         message: '',
         iconConfig: null,
     });
-    const selected = ref([]);
-    const headers = ref([
-        { title: '姓名', key: 'EnglishName', align: 'start', sortable: false },
-        { title: '狀態', key: 'Status' },
-        { title: '帳號(EMAIL)', key: 'Account' },
-        { title: '權限', key: 'Permissions' },
-        { title: '動作', key: 'Action', sortable: false },
-    ]);
+
 
 
     onMounted(async () => {
@@ -129,7 +126,7 @@
     });
 
     const searchItem = async () => {
-        const url = '/api/Main/UserInfo/GetByUser';
+        const url = '/api/Main/UserInfo';
         const param = { UserName: userName.value };
 
         loading.value = true;
@@ -159,6 +156,7 @@
             const response: ApiResponse<any> = await del<any>(url, data);
             if (response.StatusCode === 200) {
                 openSuccessDialog(`${actionMode.value}成功！`);
+                selected.value = [];
                 await searchItem();
             }
             else {

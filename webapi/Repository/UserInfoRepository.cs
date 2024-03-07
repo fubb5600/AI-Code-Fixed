@@ -24,7 +24,8 @@ namespace webapi.Repository
 
         public IEnumerable<UserInfo> GetByCondition(Expression<Func<UserInfo, bool>> condition)
         {
-            return _context.UserInfo.Where(condition).ToList();
+            return _context.UserInfo.
+                Include(group => group.Group).Where(condition).ToList();
         }
 
         public void Add(UserInfo user)
