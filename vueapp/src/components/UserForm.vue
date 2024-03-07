@@ -97,36 +97,43 @@
 
 
 <script setup lang="ts">
-    import { ref, watch, onMounted, computed } from 'vue';
+    import { ref, watch, onMounted, computed, watchEffect } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type UserInfo, type UserInfoViewModel, type Group, type GroupViewModel } from '@/types/apiInterface';
+    import { type UserInfo, type UserInfoViewModel, type Group } from '@/types/apiInterface';
     import { useStore } from 'vuex';
     import { formatDateToString } from '@/utils/momentUtils';
+    
+    const store = useStore();
+
+    const props = defineProps({
+        data: {
+            type: Object as () => UserInfo | null,
+            default: null,
+        },
+        add: {
+            type: Object as () => UserInfo | null,
+            default: null,
+        },
+        edit: {
+            type: Object as () => UserInfoViewModel | null,
+            default: null,
+        },
+        type: {
+            type: String,
+            default: '',
+        }
+    });
+
+    const emit = defineEmits<{
+        'result': [val: Boolean],
+        'close': [val: Boolean]
+    }>();
 
     interface SelectedOption {
         text: string;
         value: number | null;
     };
-
-    const store = useStore();
-
-    const props = defineProps({
-        modelValue: {
-            type: Boolean,
-            required: true
-        },
-        data: {
-            type: Object as () => UserInfo | null,
-            default: null,
-        }
-    });
-
-    const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
-    }>();
-
 
     const rules = ref(RULES);
     const isShow = ref(false);
@@ -138,12 +145,11 @@
         Id: 0,
         UserName: '',
         EnglishName: '',
-        IDNo: '',
         Account: '',
         Password: '',
         OnBoardDate: '',
         Status: true,
-        GroupId: 0,
+        GroupId: 0
     });
     const groupItems = ref<SelectedOption[]>([]);
     const statusItems = ref([
@@ -158,34 +164,28 @@
         }
     });
 
-    const role = computed(() => {
-        return Number(store.state.Role);
-    });
 
-    const readonly = (content: string) => {
-        switch (content) {
-            case 'UserName':
-                return true;
-            case 'EnglishName':
-                return role.value !== 3;
-            case 'Account':
-                return true;
-            case 'Password':
-                return role.value !== 3;
-            case 'Status':
-                return role.value !== 1 && role.value !== 2;
-            case 'GroupId':
-                return role.value !== 1 && role.value !== 2;
-            case 'OnBoardDate':
-                return role.value !== 1 && role.value !== 2;
-            default:
-                return false;
+    watchEffect(() => {
+        if (props.type.indexOf('新增使用者') > -1) {
+            if (props.add) {
+                userInfoForm.value = props.add;
+                userInfoForm.value.GroupId = props.add.GroupId ?? 0;
+                isShow.value = true;
+            }
         }
-    };
-
+        else {
+            if (props.edit) {
+                userInfoForm.value = props.edit;
+                userInfoForm.value.OnBoardDate = formatDateToString(props.edit.OnBoardDate, { pattern: 'YYYY-MM-DD' });
+                userInfoForm.value.GroupId = props.edit.GroupId ?? 0;
+                isShow.value = true;
+            }
+        }
+    });
+  
 
     onMounted(async () => {
-        await getGroup();
+        await getGroup();              
     });
 
     const getGroup = async () => {
@@ -269,11 +269,36 @@
         loading.value = false;
     };
 
+    const role = computed(() => {
+        return Number(store.state.Role);
+    });
+
+    const readonly = (content: string) => {
+        if (props.type.indexOf('新增使用者') > -1 && role.value !== 3) {
+            return false;
+        }
+
+        switch (content) {
+            case 'UserName':
+            case 'Account':
+                return true;
+            case 'EnglishName':
+            case 'Password':
+                return role.value !== 3 ;
+            case 'Status':
+            case 'GroupId':
+            case 'OnBoardDate':
+                return role.value !== 1 && role.value !== 2;
+            default:
+                return false ;
+        }
+    };
+
     const confirmResult = (bool: boolean) => {
         emit('result', bool);
     };
 
     const closeDialog = () => {
-        emit('update:modelValue', !dialogVisible.value);
+        emit('close', !dialogVisible.value);
     };
 </script>

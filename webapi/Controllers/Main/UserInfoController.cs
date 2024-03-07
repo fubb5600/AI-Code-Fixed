@@ -1,14 +1,13 @@
 ﻿using AutoMapper;
-using Azure.Core;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics.Contracts;
+using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
 using webapi.ViewModels;
+using static Microsoft.Extensions.Logging.EventSource.LoggingEventSource;
 
 namespace webapi.Controllers.Main;
 
@@ -34,9 +33,14 @@ public class UserInfoController : ControllerBase
     /// <returns>查詢結果</returns>
     [HttpGet]
     [ProducesResponseType(typeof(UserInfo), 200)]
-    public IActionResult Get()
+    public IActionResult Get(string? UserName)
     {
-        Expression<Func<UserInfo, bool>> condition = item => item.Account != null;
+        Expression<Func<UserInfo, bool>> condition = item => true;
+
+        if (!string.IsNullOrEmpty(UserName))
+        {
+            condition = item => item.EnglishName == UserName;
+        }
 
         var userInfo = _userInfoRepository.GetByCondition(condition);
 
