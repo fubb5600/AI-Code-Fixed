@@ -84,6 +84,7 @@ public class FeeApplyApprovalController : ControllerBase
                 FeeApplyApproval feeApplyApproval = _mapper.Map<FeeApplyApproval>(request);
                 feeApplyApproval.ApprovalStatus = null;
                 feeApplyApproval.PaymentStatus = null;
+                feeApplyApproval.ProjectManagementId = null;
 
                 _feeApplyApprovalRepository.Add(feeApplyApproval);
 

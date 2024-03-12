@@ -53,8 +53,7 @@
     import { type StampTypeEditDialogConfig, type DocumentTypeEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
-    import { useStore } from 'vuex';
-    import { mapState } from 'vuex';
+
 
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';

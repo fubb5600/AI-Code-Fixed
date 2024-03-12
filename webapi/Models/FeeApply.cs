@@ -23,7 +23,7 @@ public class FeeApply
     [Display(Name = "單位")]
     [MaxLength(2, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(2)")]
-    public string? Unit { get; set; } = string.Empty;
+    public string Unit { get; set; } = string.Empty;
 
     [Display(Name = "數量")]
     public int Count { get; set; }
@@ -34,12 +34,12 @@ public class FeeApply
     [Display(Name = "收據號碼")]
     [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(30)")]
-    public string? ReceiptNumber { get; set; } = string.Empty;
+    public string ReceiptNumber { get; set; } = string.Empty;
 
     [Display(Name = "發票號碼")]
     [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(30)")]
-    public string? InvoiceNumber { get; set; } = string.Empty;
+    public string InvoiceNumber { get; set; } = string.Empty;
 
     [Display(Name = "發票日期")]
     [Column(TypeName = "datetime")]
@@ -48,7 +48,7 @@ public class FeeApply
     [Display(Name = "備註說明")]
     [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(50)")]
-    public string? Memo { get; set; } = string.Empty;
+    public string Memo { get; set; } = string.Empty;
 
     [Display(Name = "建立日期")]
     [Column(TypeName = "datetime")]

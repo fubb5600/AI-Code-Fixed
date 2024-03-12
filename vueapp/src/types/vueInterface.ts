@@ -111,16 +111,15 @@ export interface StampApplyDetailDialogConfig {
     detail: StampApply | null
 }
 
-export interface FeeApplyTableConfig {
+export interface FeeApplyEditDialogConfig {
     visible: boolean,
     edit: FeeApply[] | null,
     feeApplyName: string
 }
 
-export interface FeeApplyEditDialogConfig {
+export interface FeeApplyAddDialogConfig {
     visible: boolean,
-    add: FeeApplyViewModel | null,
-    edit: FeeApply | null
+    add: FeeApplyViewModel | null
 }
 
 export interface FeeApplyFormDialogConfig {

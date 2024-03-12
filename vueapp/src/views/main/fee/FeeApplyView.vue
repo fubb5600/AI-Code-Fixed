@@ -53,22 +53,16 @@
 
             <div>
                 <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
-                    <v-tab :value="1">費用申請審核(管理者)</v-tab>
-                    <v-tab :value="2">費用申請</v-tab>
-                    <v-tab :value="3">統計表</v-tab>
+                    <v-tab :value="1">費用申請</v-tab>
+                    <v-tab :value="2" :disabled="checkPermission(role)">統計表</v-tab>
                 </v-tabs>
                 <v-window v-model="tab">
                     <v-window-item :value="1">
                         <v-container fluid>
-                            <FeeApplyMasterCard :data="feeApplyApprovalData" @select="selectedMasterResult" @result="commonResult"  />
+                            <FeeApplyCard :data="feeApplyApprovalData" @select="selectedMasterResult" @result="commonResult" />
                         </v-container>
                     </v-window-item>
                     <v-window-item :value="2">
-                        <v-container fluid>
-                            <FeeApplyCard :data="feeApplyApprovalData2" @select="selectedResult" @delete="deleteResult" @result="commonResult" />
-                        </v-container>
-                    </v-window-item>
-                    <v-window-item :value="3">
                         <v-container fluid>
                             <StatisticsCard />
                         </v-container>
@@ -78,7 +72,7 @@
         </v-card-item>
 
 
-        <FeeApplyEditDialog v-model="feeApplyEditDialog.visible" @result="feeApplyDialogResult" :add="feeApplyEditDialog.add" :edit="feeApplyEditDialog.edit" />
+        <FeeApplyAddDialog v-model="feeApplyAddDialog.visible" @result="feeApplyAddDialogResult" :add="feeApplyAddDialog.add" />
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
@@ -86,18 +80,21 @@
 
 
 <script setup lang="ts">
-    import { ref, onMounted } from 'vue';
+    import { ref, onMounted, computed } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
-    import { type FeeApplyEditDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
+    import { type FeeApplyAddDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
     import { type FeeApply, type FeeApplyViewModel, type FeeApplyApproval, type DeleteViewModel, type PaymentType, type FeeApplyQueryViewModel } from '@/types/apiInterface';
+    import { checkPermission } from '@/utils/conversionUtils';
+    import { useStore } from 'vuex';
 
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue';
-    import FeeApplyMasterCard from '@/views/main/fee/feeTabsComponents/FeeApplyMasterCard.vue';
     import FeeApplyCard from '@/views/main/fee/feeTabsComponents/FeeApplyCard.vue';
     import StatisticsCard from '@/views/main/field/fieldTabsComponents/StatisticsCard.vue';
-    import FeeApplyEditDialog from '@/components/main/fee/FeeApplyEditDialog.vue';
+    import FeeApplyAddDialog from '@/components/main/fee/FeeApplyAddDialog.vue';
+
+    const store = useStore();
 
     interface SelectedOption {
         text: string;
@@ -108,7 +105,6 @@
     const actionMode = ref('');
     const isMaster = ref(false);
     const tab = ref(null);
-    const show = ref(false);
     const DateS = ref('');
     const DateE = ref('');
     const PaymentTypeId = ref(0);
@@ -131,10 +127,9 @@
         PaymentTypeId: 0,
         FeeApplyApprovalId: 0
     });
-    const feeApplyEditDialog = ref<FeeApplyEditDialogConfig>({
+    const feeApplyAddDialog = ref<FeeApplyAddDialogConfig>({
         visible: false,
-        add: null,
-        edit: null,
+        add: null
     });
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
@@ -147,6 +142,10 @@
         Id: []
     });
 
+
+    const role = computed(() => {
+        return Number(store.state.Role);
+    });
 
     onMounted(async () => {
         await searchItem();
@@ -245,14 +244,8 @@
 
     const addFeeApply = () => {
         actionMode.value = '新增';
-        feeApplyEditDialog.value.add = Object.assign({}, defaultData.value);
-        feeApplyEditDialog.value.visible = true;
-    };
-
-    const editFeeApply = (fee: FeeApply) => {
-        actionMode.value = '更新';
-        feeApplyEditDialog.value.edit = fee;
-        feeApplyEditDialog.value.visible = true;
+        feeApplyAddDialog.value.add = Object.assign({}, defaultData.value);
+        feeApplyAddDialog.value.visible = true;
     };
 
     const deleteFeeApply = (Id: number) => {
@@ -303,74 +296,6 @@
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
-        }
-    };
-
-    const bindApproval = (item: any, func: any) => {
-        let Status;
-        Status = item.FeeApplyApproval.ApprovalStatus;
-
-        let isFinish;
-        if (Status == true) {
-            isFinish = true;
-        }
-        else if (Status == false) {
-            isFinish = false;
-        }
-
-
-        switch (func) {
-            case 'style':
-                return isFinish;
-                break;
-
-            case 'text':
-                if (Status == true) {
-                    return '通過';
-                }
-                else if (Status == false) {
-                    return '退件';
-                }
-                else {
-                    return '審核';
-                }
-                break;
-
-            default:
-        }
-    };
-
-    const bindApproval2 = (item: any, func: any) => {
-        let Status;
-        Status = item.FeeApplyApproval.PaymentStatus;
-
-        let isFinish;
-        if (Status == true) {
-            isFinish = true;
-        }
-        else if (Status == false) {
-            isFinish = false;
-        }
-
-
-        switch (func) {
-            case 'style':
-                return isFinish;
-                break;
-
-            case 'text':
-                if (Status == true) {
-                    return '已撥款';
-                }
-                else if (Status == false) {
-                    return '';
-                }
-                else {
-                    return '撥款';
-                }
-                break;
-
-            default:
         }
     };
 

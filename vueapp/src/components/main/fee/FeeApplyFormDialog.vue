@@ -175,18 +175,6 @@
         PaymentTypeId: 0,
         FeeApplyApprovalId: 0
     });
-    const feeApplyApprovalForm = ref<FeeApplyApprovalViewModel>({
-        Id: 0,
-        FeeApplyName: '',
-        Total: 0,
-        ApprovalStatus: false,
-        ApprovalDate: '',
-        ApprovalContent: '',
-        PaymentStatus: false,
-        PaymentDate: '',
-        ProjectManagementId:0,
-        InvoiceId: []
-    });
 
 
     watch(() => props.add, (newVal) => {
@@ -288,33 +276,6 @@
             confirmResult(false);
         }
         loading.value = false;
-    };
-
-    const addFeeApplyApproval = async (Id: number) => {
-        const { valid } = await feeApplyFormRef.value?.validate();
-        if (!valid) return;
-
-        const url = '/api/Main/FeeApplyApproval';
-        const data = {
-            ...feeApplyApprovalForm.value,
-            PaymentDate: feeApplyApprovalForm.value.PaymentDate == '' ? null : feeApplyApprovalForm.value.PaymentDate,
-            ApprovalDate: feeApplyApprovalForm.value.PaymentDate == '' ? null : feeApplyApprovalForm.value.PaymentDate,
-            InvoiceId: [Id]
-        };
-
-        try {
-            const response: ApiResponse<any> = await post<any>(url, data);
-            if (response.StatusCode === 201) {
-                confirmResult(true);
-            }
-            else {
-                confirmResult(false);
-            }
-        }
-        catch (error: any) {
-            console.error(error.message);
-            confirmResult(false);
-        }
     };
 
     const closeDialog = () => {

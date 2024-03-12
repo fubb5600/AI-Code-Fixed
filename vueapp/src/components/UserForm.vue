@@ -101,8 +101,8 @@
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type UserInfo, type UserInfoViewModel, type Group } from '@/types/apiInterface';
-    import { useStore } from 'vuex';
     import { formatDateToString } from '@/utils/momentUtils';
+    import { useStore } from 'vuex';
     
     const store = useStore();
 

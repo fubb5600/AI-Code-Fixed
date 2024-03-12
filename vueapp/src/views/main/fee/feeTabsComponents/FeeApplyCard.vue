@@ -2,9 +2,11 @@
     <v-card class="custom-outlined-card mt-5">
         <v-data-table v-model="selected"
                       :headers="headers"
-                      :items="props.data"
+                      :items="feeApplyApprovalData"
                       item-value="Id"
-                      :sort-by="[{ key: 'PaymentDate', order: 'desc' }]">
+                      :sort-by="[{ key: 'PaymentDate', order: 'desc' }]"
+                      return-object
+                      show-select>
             <template v-slot:item.CreateDate="{ value }">
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
@@ -12,38 +14,47 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
             <template v-slot:item.ApprovalStatus="{ item }">
-                <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="setApproval(item, 'approvalStatus')"></v-btn></td>
+                <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'approvalStatus')" :disabled="checkPermission(role)"></v-btn></td>
             </template>
             <template v-slot:item.PaymentStatus="{ item }">
-                <td><v-btn :class="{'bg-secondary': bindApproval2(item, 'style', 'PaymentStatus') === true}" style="word-break: keep-all;" v-html="bindApproval2(item, 'text', 'PaymentStatus')" @click="setApproval(item, 'paymentStatus')"></v-btn></td>
+                <td><v-btn :class="{'bg-secondary': bindApproval2(item, 'style', 'PaymentStatus') === true}" style="word-break: keep-all;" v-html="bindApproval2(item, 'text', 'PaymentStatus')" @click="editApproval(item, 'paymentStatus')" :disabled="checkPermission(role)"></v-btn></td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editFeeApply(item)">mdi-lead-pencil</v-icon>
-                <v-icon color="primary" @click="deleteFeeApply(item.Id)">mdi-delete</v-icon>
+                <div >
+                    <v-icon color="primary" @click="editFeeApply(item)">
+                        {{ !checkPermission(role) ? 'mdi-lead-pencil' : 'mdi-file-multiple' }}
+                    </v-icon>
+                    <v-icon v-if="role !== 3" color="primary" @click="deleteFeeApplyApproval(item.Id)" >mdi-delete</v-icon>
+                </div>
             </template>
         </v-data-table>
     </v-card>
 
-    <FeeApplyTableDialog v-model="feeApplyTableDialog.visible" @result="feeApplyTableDialogResult" :edit="feeApplyTableDialog.edit" :title="feeApplyTableDialog.feeApplyName" />
+
+    <FeeApplyEditDialog v-model="feeApplyEditDialog.visible" @result="feeApplyEditDialogResult" :edit="feeApplyEditDialog.edit" :title="feeApplyEditDialog.feeApplyName" />
+    <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :title="approvalDialog.title" :content="approvalDialog.content" :kind="approvalDialog.kind" :func="approvalDialog.func" :param="approvalDialog.id" />
 </template>
 
 
 <script setup lang="ts">
-    import { ref, watch, defineProps } from 'vue';
-    import { type FeeApplyTableConfig } from '@/types/vueInterface';
-    import { type FeeApply, type FeeApplyApproval } from '@/types/apiInterface';
+    import { ref, watch, computed, defineProps } from 'vue';
+    import { type FeeApplyApproval } from '@/types/apiInterface';
+    import { type FeeApplyEditDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
+    import { checkPermission } from '@/utils/conversionUtils';
+    import { useStore } from 'vuex';
 
+    import ApprovalDialog from '@/components/ApprovalDialog.vue';
     import FeeApplyEditDialog from '@/components/main/fee/FeeApplyEditDialog.vue';
-    import FeeApplyTableDialog from '@/components/main/fee/FeeApplyTableDialog.vue';
+    
+    const store = useStore();
 
     const props = defineProps({
         data: {
             type: Object as () => FeeApplyApproval[] | null,
-            required: true
+            required: true,
         }
     });
-
 
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
@@ -55,23 +66,31 @@
     const actionMode = ref('');
     const selected = ref([]);
     const feeApplyApprovalData = ref<FeeApplyApproval[] | null>([]);
-    const feeApplyData = ref<FeeApply[] | null>([]);
     const headers = ref([
         { title: '申請人', key: 'FeeApply[0].UserInfo.EnglishName', align: 'start', sortable: false },
         { title: '請款類別', key: 'FeeApply[0].PaymentType.TypeName' },
         { title: '請款金額', key: 'Total' },
-        { title: '申請事由', key: 'FeeApplyName' },
+        { title: '指定撥款日(專案)', key: 'PaymentDate' },
         { title: '請款日期', key: 'CreateDate' },
-        { title: '指定撥款日', key: 'PaymentDate' },
+        { title: '申請事由', key: 'FeeApplyName' },
         { title: '簽核狀態', key: 'ApprovalStatus', sortable: false },
         { title: '撥款狀態', key: 'PaymentStatus', sortable: false },
         { title: '動作', key: 'Action', sortable: false, align: 'center' }
     ]);
-    const feeApplyTableDialog = ref<FeeApplyTableConfig>({
+    const feeApplyEditDialog = ref<FeeApplyEditDialogConfig>({
         visible: false,
         edit: null,
-        feeApplyName: ''
+        feeApplyName:''
     });
+    const approvalDialog = ref<ApprovalDialogConfig>({
+        visible: false,
+        id: 0,
+        title: '',
+        content: '',
+        kind: '',
+        func: ''
+    });
+
 
     watch(() => props.data, (newVal) => {
         if (newVal) {
@@ -83,26 +102,9 @@
         emit('select', newVal);
     });
 
-
-    const editFeeApply = (item: FeeApplyApproval) => {
-        actionMode.value = '更新';
-        feeApplyTableDialog.value.edit = item.FeeApply;
-        feeApplyTableDialog.value.feeApplyName = item.FeeApplyName;
-        feeApplyTableDialog.value.visible = true;
-    };
-
-    const deleteFeeApply = (Id: number) => {
-        emit('delete', Id);
-    };
-
-    const feeApplyDialogResult = (isSuccess: boolean) => {
-        if (isSuccess) {
-            confirmResult(true);
-        }
-        else {
-            confirmResult(false);
-        }
-    };
+    const role = computed(() => {
+        return Number(store.state.Role);
+    });
 
     const bindApproval = (item: any, func: any) => {
         let Status;
@@ -172,10 +174,39 @@
         }
     };
 
+    const editApproval = (item: FeeApplyApproval, kind: string) => {
+        approvalDialog.value.title = '申請事由：' + item.FeeApplyName;
+        approvalDialog.value.func = 'FeeApply';
+        approvalDialog.value.id = item.Id;
+        approvalDialog.value.content = item.ApprovalContent;
+        approvalDialog.value.kind = kind;
+        approvalDialog.value.visible = true;
+    };
+
+    const editFeeApply = (item: FeeApplyApproval) => {
+        actionMode.value = '更新';
+        feeApplyEditDialog.value.edit = item.FeeApply;
+        feeApplyEditDialog.value.feeApplyName = item.FeeApplyName;
+        feeApplyEditDialog.value.visible = true;
+    };
+
+    const deleteFeeApplyApproval = (Id: number) => {
+        emit('delete', Id);
+    };
+
     const feeApplyTableDialogResult = (isSuccess: boolean) => {
         if (isSuccess) {
             confirmResult(true);
         }
+        else {
+            confirmResult(false);
+        }
+    };
+
+    const approvalDialogResult = (isSuccess: boolean) => {
+        if (isSuccess) {
+            confirmResult(true);
+            }
         else {
             confirmResult(false);
         }

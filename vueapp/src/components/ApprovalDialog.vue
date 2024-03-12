@@ -19,9 +19,9 @@
             </v-card-text>
 
             <v-card-actions class="justify-end bg-warning px-6 py-5">
-                <v-btn color="secondary" variant="flat" size="large" @click="updateData(true)">{{ kind == 'approvalStatus' ? '通過' : '撥款' }}</v-btn>
+                <v-btn color="secondary" variant="flat" size="large" @click="updateData(true)">{{ props.kind == 'approvalStatus' ? '通過' : '撥款' }}</v-btn>
                 <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog" v-if="kind == 'paymentStatus'">關閉</v-btn>
-                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-else>{{ func == 'StampApply' ? '不通過' : '退件' }}</v-btn>
+                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-else>{{ props.func == 'StampApply' ? '不通過' : '退件' }}</v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>

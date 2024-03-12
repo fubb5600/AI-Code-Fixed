@@ -12,7 +12,7 @@ export const hasPermission = function (id: any, store: any): boolean {
     } catch (error) {
         console.error(error);
         return false;
-    } 
+    }
 }
 
 export default hasPermission;

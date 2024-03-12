@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using webapi.DTOs;
 using webapi.Interface.Repository;
-using webapi.Models;
 using webapi.Services;
 using webapi.ViewModels;
 

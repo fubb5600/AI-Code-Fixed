@@ -547,10 +547,12 @@ namespace webapi.Migrations
                         .HasColumnType("datetime");
 
                     b.Property<string>("InvoiceNumber")
+                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("Memo")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -566,6 +568,7 @@ namespace webapi.Migrations
                         .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("ReceiptNumber")
+                        .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
@@ -575,6 +578,7 @@ namespace webapi.Migrations
                         .HasColumnType("nvarchar(4)");
 
                     b.Property<string>("Unit")
+                        .IsRequired()
                         .HasMaxLength(2)
                         .HasColumnType("nvarchar(2)");
 
