@@ -38,7 +38,13 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<Page> Page { get; set; } = null!;
     public virtual DbSet<PageSub> PageSub { get; set; } = null!;
     public virtual DbSet<PageFunction> PageFunction { get; set; } = null!;
-
+    public virtual DbSet<PersonalInfo> PersonalInfo { get; set; } = null!;
+    public virtual DbSet<WorkExperience> WorkExperience { get; set; } = null!;
+    public virtual DbSet<FamilyBackground> FamilyBackground { get; set; } = null!;
+    public virtual DbSet<AchievementExperience> AchievementExperience { get; set; } = null!;
+    public virtual DbSet<SkillRecord> SkillRecord { get; set; } = null!;
+    public virtual DbSet<Certificate> Certificate { get; set; } = null!;
+    
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

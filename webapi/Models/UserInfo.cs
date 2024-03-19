@@ -19,16 +19,6 @@ namespace webapi.Models
         [Column(TypeName = "nvarchar(20)")]
         public string EnglishName { get; set; } = string.Empty;
 
-        [Display(Name = "身分證字號")]
-        [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
-        [Column(TypeName = "nvarchar(10)")]
-        public string? IDNo { get; set; } = string.Empty;
-
-        [Display(Name = "聯絡電話")]
-        [MaxLength(10, ErrorMessage = "[{0}]不可超過{1}字元")]
-        [Column(TypeName = "nvarchar(10)")]
-        public string? Tel { get; set; } = string.Empty;
-
         [Display(Name = "帳號(Email)")]
         [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
         [Column(TypeName = "nvarchar(50)")]

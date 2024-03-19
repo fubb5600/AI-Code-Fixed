@@ -322,6 +322,95 @@ export interface GroupViewModel {
     AuthList: number[]
 }
 
+export interface PersonalInfoViewModel {
+    Id: number,
+    Gender: string,
+    BloodType: string,
+    Birth: string,
+    MaritalStatus: string,
+    IDNo: string,
+    MobilePhone: string,
+    ResidenceAddr: string,
+    Address: string,
+    EmergencyContact: string,
+    Relationships: string,
+    HomePhone: string,
+    CellPhone: string,
+    CollegeGraduated: string,
+    Department: string,
+    Degree: string,
+    GraduationOrNot: string,
+    EnrollmentDate: string,
+    WithdrawalDate: string,
+    Memo: string,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    UserInfoId: number
+
+}
+
+export interface PersonalInfoQueryViewModel {
+    Role: number,
+    EnglishName: string,
+}
+
+export interface PersonalInfoFileViewModel {
+    Id: number,
+    FileName: string,
+    UploadDate: string,
+    Path: string
+}
+
+export interface PersonalInfoBackgroundViewModel {
+    PersonalInfoId: number,
+    WorkExperience: WorkExperienceViewModel[],
+    FamilyBackground: FamilyBackgroundViewModel[],
+    AchievementExperience: AchievementExperienceViewModel[],
+    SkillRecord: SkillRecordViewModel[],
+    Certificate: CertificateViewModel[]
+}
+
+export interface WorkExperienceViewModel {
+    Id: number,
+    ServiceUnit: string,
+    Position: string,
+    StartDate: string,
+    EndDate: string,
+    ReasonForLeaving: string
+}
+
+export interface FamilyBackgroundViewModel {
+    Id: number,
+    RelativeTitle: string,
+    Name: string,
+    Job: string
+}
+
+
+export interface AchievementExperienceViewModel {
+    Id: number,
+    ServiceObject: string,
+    ProjectName: string,
+    Role: string,
+    ProjectDate: string
+}
+
+export interface SkillRecordViewModel {
+    Id: number,
+    TechnicalSkill: string
+}
+
+
+export interface CertificateViewModel {
+    Id: number,
+    CertificateName: string,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    FormFilesDTO: FormFilesDTO
+}
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -565,4 +654,79 @@ export interface Authority {
 export interface Group {
     Id: number,
     GroupName: string
+}
+
+export interface PersonalInfo {
+    Id: number,
+    Gender:string,
+    BloodType: string,
+    Birth: string,
+    MaritalStatus: string,
+    IDNo: string,
+    MobilePhone: string,
+    ResidenceAddr: string,
+    Address: string,
+    EmergencyContact: string,
+    Relationships: string,
+    HomePhone: string,
+    CellPhone: string,
+    CollegeGraduated: string,
+    Department: string,
+    Degree: string,
+    GraduationOrNot: string,
+    EnrollmentDate: string,
+    WithdrawalDate: string,
+    Memo: string,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    EditDate: string,
+    UserInfoId: number,
+    WorkExperience: WorkExperience[],
+    FamilyBackground: FamilyBackground[],
+    AchievementExperience: AchievementExperience[],
+    SkillRecord: SkillRecord[],
+    Certificate: Certificate[]
+}
+
+export interface WorkExperience {
+    Id: number,
+    ServiceUnit: string,
+    Position: string,
+    StartDate: string,
+    EndDate: string,
+    ReasonForLeaving: string,
+    PersonalInfoId: number
+}
+
+export interface FamilyBackground {
+    Id: number,
+    RelativeTitle: string,
+    Name: string,
+    Job: string,
+    PersonalInfoId: number
+}
+
+export interface AchievementExperience {
+    Id: number,
+    ServiceObject: string,
+    ProjectName: string,
+    Role: string,
+    ProjectDate: string,
+    PersonalInfoId: number
+}
+
+export interface SkillRecord {
+    Id: number,
+    TechnicalSkill: string,
+    PersonalInfoId: number
+}
+
+export interface Certificate {
+    Id: number,
+    CertificateName: string,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
+    PersonalInfoId: number
 }

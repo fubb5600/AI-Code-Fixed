@@ -7,11 +7,17 @@
 </template>
 
 <script lang="ts">
-    import { defineComponent } from 'vue';
+    import { useStore } from "vuex";
 
-    export default defineComponent({
-        name: 'App',
-    });
+    const store = useStore();
+
+    window.addEventListener('load', function (event) {
+        if (localStorage.getItem('userGroup')) {
+            store.commit('SETUSERGROUP', Number(localStorage.getItem('userGroup')))
+        }
+        console.log(store.state);
+        console.log('重新更新');
+    });    
 </script>
 
 <style>

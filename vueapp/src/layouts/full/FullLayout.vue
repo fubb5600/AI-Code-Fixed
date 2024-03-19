@@ -53,10 +53,11 @@
             const response: ApiResponse<GroupViewModel> = await get<GroupViewModel>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
-                const authList = data?.AuthList;
-                localStorage.setItem('authList', JSON.stringify(authList));
-                stroe.commit('SET_AUTH', authList)
-                stroe.commit('SET_ROLE', data?.GroupId)
+
+                if (data) {
+                    localStorage.setItem('userGroup', JSON.stringify(data.GroupId));
+                    stroe.commit('SET_ROLE', data.GroupId);
+                }
             } else {
                 console.log(response.Message);
             }

@@ -34,6 +34,8 @@ const handleRequest = async <T>(
                 case 'formData':
                      //如果是檔案上傳，使用 FormData 來處理
                     const formData = new FormData();
+
+                    const personalList = ['WorkExperience', 'FamilyBackground', 'AchievementExperience','SkillRecord','Certificate'];
                     for (const key in data) {
                         if (key === 'FormFilesDTO') {
                             // 如果 key 是 Files，表示為檔案，可能是陣列
@@ -43,7 +45,25 @@ const handleRequest = async <T>(
                                     formData.append(`${key}.Files`, files.Files[i]);
                                 }
                             }
-                        } else {
+                        } else if (personalList.includes(key)) {
+                            data[key].forEach((item: any, index: number) => {
+                                Object.entries(item).forEach(([k, value]) => {
+                                    if (value !== null) {
+                                        if (k === 'FormFilesDTO') {
+                                            if (Array.isArray(value.Files) && value.Files.length === 0) {
+                                                formData.append(`${key}[${index}].FormFilesDTO.Files`, value);
+                                            } else  {
+                                                formData.append(`${key}[${index}].FormFilesDTO.Files`, value[0]);
+                                            }
+                                        }
+                                        else {
+                                            formData.append(`${key}[${index}].${k}`, value);
+                                        }
+                                    }
+                                });
+                            });
+                        }
+                        else {
                             formData.append(key, data[key]);
                         }
                     }

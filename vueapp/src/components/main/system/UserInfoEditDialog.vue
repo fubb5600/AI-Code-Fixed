@@ -9,7 +9,7 @@
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text>
-                <UserForm :add="userAddData" :edit="userEditData" :type="formTitle" @result="userInfoResult" @close="closeDialog" />
+                <UserForm  @result="userInfoResult" @close="closeDialog" />
             </v-card-text>
         </v-card>
     </v-dialog>
@@ -20,7 +20,10 @@
     import { ref, watch } from 'vue';
     import { type UserInfo, type UserInfoViewModel } from '@/types/apiInterface';
     import { type UserInfoFormConfig } from '@/types/vueInterface';
+    import { useStore } from 'vuex';
+
     import UserForm from '@/components/UserForm.vue';
+  
 
     const props = defineProps({
         modelValue: {
@@ -42,15 +45,11 @@
         'result': [val: Boolean],
     }>();
 
-
+    const store = useStore();
     const formTitle = ref('');
     const dialogVisible = ref(false);
     const userAddData = ref<UserInfo | null>();
     const userEditData = ref<UserInfoViewModel | null>();
-    const userInfoForm = ref<UserInfoFormConfig>({
-        add: null,
-        edit: null
-    });
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
@@ -60,6 +59,7 @@
         if (newVal) {
             formTitle.value = "新增使用者";
             userAddData.value = newVal;
+            store.commit('SET_USERDTA', userAddData.value);
         }
     });
 
@@ -67,6 +67,7 @@
         if (newVal) {
             formTitle.value = "編輯使用者";
             userEditData.value = newVal;
+            store.commit('SET_USERDTA', userEditData.value);
         }
     });
 

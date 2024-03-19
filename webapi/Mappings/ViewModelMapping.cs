@@ -36,6 +36,12 @@ namespace webapi.Mappings
             CreateMap<StampTypeViewModel, StampType>();
             CreateMap<DocumentTypeViewModel, DocumentType>();
             CreateMap<CompanyBenefitsViewModel, CompanyBenefits>();
+            CreateMap<PersonalInfoViewModel, PersonalInfo>();
+            CreateMap<WorkExperienceViewModel, WorkExperience>();
+            CreateMap<FamilyBackgroundViewModel, FamilyBackground>();
+            CreateMap<AchievementExperienceViewModel, AchievementExperience>();
+            CreateMap<SkillRecordViewModel, SkillRecord>();
+            CreateMap<CertificateViewModel, Certificate>();
         }
     }
 }

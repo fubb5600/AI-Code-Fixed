@@ -22,6 +22,42 @@ namespace webapi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("webapi.Models.AchievementExperience", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("PersonalInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ProjectDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("ProjectName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ServiceObject")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalInfoId");
+
+                    b.ToTable("AchievementExperience");
+                });
+
             modelBuilder.Entity("webapi.Models.AnnouncePublish", b =>
                 {
                     b.Property<int>("Id")
@@ -378,6 +414,41 @@ namespace webapi.Migrations
                     b.ToTable("Authority");
                 });
 
+            modelBuilder.Entity("webapi.Models.Certificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CertificateName")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<int>("PersonalInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalInfoId");
+
+                    b.ToTable("Certificate");
+                });
+
             modelBuilder.Entity("webapi.Models.CompanyBenefits", b =>
                 {
                     b.Property<int>("Id")
@@ -524,6 +595,39 @@ namespace webapi.Migrations
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("EventCalendarWithPeople");
+                });
+
+            modelBuilder.Entity("webapi.Models.FamilyBackground", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Job")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("PersonalInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RelativeTitle")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalInfoId");
+
+                    b.ToTable("FamilyBackground");
                 });
 
             modelBuilder.Entity("webapi.Models.FeeApply", b =>
@@ -826,6 +930,127 @@ namespace webapi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("webapi.Models.PersonalInfo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("Birth")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("BloodType")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("CellPhone")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("CollegeGraduated")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<string>("Degree")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<string>("Department")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("nvarchar(12)");
+
+                    b.Property<DateTime>("EditDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("EmergencyContact")
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<DateTime?>("EnrollmentDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Gender")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("GraduationOrNot")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
+
+                    b.Property<string>("HomePhone")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("IDNo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("MaritalStatus")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("Memo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("MobilePhone")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
+
+                    b.Property<string>("Relationships")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("ResidenceAddr")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("WithdrawalDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("PersonalInfo");
+                });
+
             modelBuilder.Entity("webapi.Models.ProjectManagement", b =>
                 {
                     b.Property<int>("Id")
@@ -948,6 +1173,29 @@ namespace webapi.Migrations
                             Id = 4,
                             TypeName = "外勤"
                         });
+                });
+
+            modelBuilder.Entity("webapi.Models.SkillRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("PersonalInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TechnicalSkill")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalInfoId");
+
+                    b.ToTable("SkillRecord");
                 });
 
             modelBuilder.Entity("webapi.Models.StampApply", b =>
@@ -1365,10 +1613,6 @@ namespace webapi.Migrations
                     b.Property<int?>("GroupId")
                         .HasColumnType("int");
 
-                    b.Property<string>("IDNo")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
                     b.Property<DateTime>("OnBoardDate")
                         .HasColumnType("datetime");
 
@@ -1380,10 +1624,6 @@ namespace webapi.Migrations
                     b.Property<bool?>("Status")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Tel")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
                     b.Property<string>("UserName")
                         .IsRequired()
                         .HasMaxLength(10)
@@ -1394,6 +1634,56 @@ namespace webapi.Migrations
                     b.HasIndex("GroupId");
 
                     b.ToTable("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.WorkExperience", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int>("PersonalInfoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ReasonForLeaving")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("ServiceUnit")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalInfoId");
+
+                    b.ToTable("WorkExperience");
+                });
+
+            modelBuilder.Entity("webapi.Models.AchievementExperience", b =>
+                {
+                    b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
+                        .WithMany()
+                        .HasForeignKey("PersonalInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PersonalInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.AnnouncePublishFile", b =>
@@ -1424,6 +1714,17 @@ namespace webapi.Migrations
                     b.Navigation("Group");
 
                     b.Navigation("PageFunction");
+                });
+
+            modelBuilder.Entity("webapi.Models.Certificate", b =>
+                {
+                    b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
+                        .WithMany()
+                        .HasForeignKey("PersonalInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PersonalInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.CompanyBenefits", b =>
@@ -1465,6 +1766,17 @@ namespace webapi.Migrations
                     b.Navigation("EventCalendar");
 
                     b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.FamilyBackground", b =>
+                {
+                    b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
+                        .WithMany()
+                        .HasForeignKey("PersonalInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PersonalInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.FeeApply", b =>
@@ -1557,6 +1869,17 @@ namespace webapi.Migrations
                     b.Navigation("Page");
                 });
 
+            modelBuilder.Entity("webapi.Models.PersonalInfo", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserInfo");
+                });
+
             modelBuilder.Entity("webapi.Models.ProjectManagement", b =>
                 {
                     b.HasOne("webapi.Models.UserInfo", "UserInfo")
@@ -1596,6 +1919,17 @@ namespace webapi.Migrations
                     b.Navigation("SignInStatusType");
 
                     b.Navigation("UserInfo");
+                });
+
+            modelBuilder.Entity("webapi.Models.SkillRecord", b =>
+                {
+                    b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
+                        .WithMany()
+                        .HasForeignKey("PersonalInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PersonalInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.StampApply", b =>
@@ -1736,6 +2070,17 @@ namespace webapi.Migrations
                         .HasForeignKey("GroupId");
 
                     b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("webapi.Models.WorkExperience", b =>
+                {
+                    b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
+                        .WithMany()
+                        .HasForeignKey("PersonalInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PersonalInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.AnnouncePublish", b =>

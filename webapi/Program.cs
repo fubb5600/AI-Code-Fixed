@@ -7,7 +7,6 @@ using webapi.Datas;
 using webapi.DTOs;
 using webapi.Filters;
 using webapi.Interface.Repository;
-using webapi.Models;
 using webapi.Repository;
 using webapi.Services;
 using webapi.Utilities;
@@ -123,6 +122,13 @@ builder.Services.AddTransient<IStampTypeFileRepository, StampTypeFileRepository>
 builder.Services.AddTransient<ICompanyBenefitsRepository, CompanyBenefitsRepository>();
 builder.Services.AddTransient<IAuthorityRepository, AuthorityRepository>();
 builder.Services.AddTransient<IGroupRepository, GroupRepository>();
+builder.Services.AddTransient<IPersonalInfoRepository, PersonalInfoRepository>();
+builder.Services.AddTransient<IAchievementExperienceRepository, AchievementExperienceRepository>();
+builder.Services.AddTransient<IFamilyBackgroundRepository, FamilyBackgroundRepository>();
+builder.Services.AddTransient<ICertificateRepository, CertificateRepository>();
+builder.Services.AddTransient<ISkillRecordRepository, SkillRecordRepository>();
+builder.Services.AddTransient<IWorkExperienceRepository, WorkExperienceRepository>();
+
 
 //資料庫連線  
 //用擴充方法AddDbContext，將服務新增至容器

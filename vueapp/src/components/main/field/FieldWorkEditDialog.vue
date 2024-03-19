@@ -87,7 +87,9 @@
         </v-card>
     </v-dialog>
 
+
     <FieldLocationEditDialog v-model="fieldLocationEditDialog.visible" @result="fieldLocationDialogResult" :add="fieldLocationEditDialog.add" :edit="fieldLocationEditDialog.edit" />
+    <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
 </template>
 
 <script setup lang="ts">
@@ -98,6 +100,7 @@
     import { type FieldLocationEditDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
+    import MessageDialog from '@/components/MessageDialog.vue';
     import FieldLocationEditDialog from '@/components/main/system/FieldLocationEditDialog.vue';
 
     const props = defineProps({

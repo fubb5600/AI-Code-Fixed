@@ -104,7 +104,6 @@
     import { formatDateToString } from '@/utils/momentUtils';
     import { useStore } from 'vuex';
     
-    const store = useStore();
 
     const props = defineProps({
         data: {
@@ -118,10 +117,6 @@
         edit: {
             type: Object as () => UserInfoViewModel | null,
             default: null,
-        },
-        type: {
-            type: String,
-            default: '',
         }
     });
 
@@ -135,6 +130,7 @@
         value: number | null;
     };
 
+    const store = useStore();
     const rules = ref(RULES);
     const isShow = ref(false);
     const loading = ref(false);
@@ -157,6 +153,7 @@
         { title: '停用', value: false }
     ]);
 
+
     watch(() => props.data, (newVal) => {
         if (newVal) {
             userInfoForm.value = newVal;
@@ -164,28 +161,28 @@
         }
     });
 
-
+    
+    const userData = computed(() => {
+        return store.state.UserData;
+    });
+   
     watchEffect(() => {
-        if (props.type.indexOf('新增使用者') > -1) {
-            if (props.add) {
-                userInfoForm.value = props.add;
-                userInfoForm.value.GroupId = props.add.GroupId ?? 0;
-                isShow.value = true;
-            }
-        }
-        else {
-            if (props.edit) {
-                userInfoForm.value = props.edit;
-                userInfoForm.value.OnBoardDate = formatDateToString(props.edit.OnBoardDate, { pattern: 'YYYY-MM-DD' });
-                userInfoForm.value.GroupId = props.edit.GroupId ?? 0;
-                isShow.value = true;
-            }
+        if (userData.value) {
+            userInfoForm.value = userData.value;
+            userInfoForm.value.OnBoardDate = formatDateToString(userInfoForm.value.OnBoardDate, { pattern: 'YYYY-MM-DD' });
+            userInfoForm.value.GroupId = userInfoForm.value.GroupId ?? 0;
+            isShow.value = true;
         }
     });
   
 
+    const role = computed(() => {
+        console.log('Page_UserForm:' + Number(store.getters.getUserGroup));
+        return Number(store.getters.getUserGroup);
+    });
+
     onMounted(async () => {
-        await getGroup();              
+        await getGroup();     
     });
 
     const getGroup = async () => {
@@ -269,15 +266,7 @@
         loading.value = false;
     };
 
-    const role = computed(() => {
-        return Number(store.state.Role);
-    });
-
     const readonly = (content: string) => {
-        if (props.type.indexOf('新增使用者') > -1 && role.value !== 3) {
-            return false;
-        }
-
         switch (content) {
             case 'UserName':
             case 'Account':

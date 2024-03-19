@@ -42,6 +42,7 @@ public class AuthorityController : ControllerBase
             authList.AuthList.Add(auth.Id); 
         }
 
+        
         return Ok(authList);
     }
 }

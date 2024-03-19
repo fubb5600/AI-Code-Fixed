@@ -22,7 +22,7 @@ const sidebarItem = [
                 },
                 {
                     title: "個人資料管理",
-                    to: "/main/UserInfo",
+                    to: "/main/PersonalInfo",
                 }
             ]
     },

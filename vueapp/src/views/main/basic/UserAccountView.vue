@@ -15,12 +15,13 @@
     import { get, type ApiResponse } from '@/services/api';
     import { type UserInfo } from '@/types/apiInterface';
     import { type MessageDialogConfig } from '@/types/vueInterface';
+    import { useStore } from 'vuex';
 
     import BaseCard from "@/components/BaseCard.vue";
     import MessageDialog from '@/components/MessageDialog.vue';
     import UserForm from "@/components/UserForm.vue";
 
-
+    const store = useStore();
     const userData = ref<UserInfo | null>();
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
@@ -43,6 +44,7 @@
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 userData.value = data;
+                //store.commit('SET_USERDTA', data)
             } else {
                 openErrorDialog(response.Message);
             }

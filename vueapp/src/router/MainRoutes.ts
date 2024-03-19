@@ -28,10 +28,10 @@ const MainRoutes = {
             meta: { title: '個人帳號管理', main: '基本資料管理' },
         },
         {
-            name: "UserInfoView",
-            path: "/main/UserInfo",
+            name: "PersonalInfoView",
+            path: "/main/PersonalInfo",
             component: () =>
-                import("@/views/main/basic/UserInfoView.vue"),
+                import("@/views/main/basic/PersonalInfoView.vue"),
             meta: { title: '個人資料管理', main: '基本資料管理' },
         },
         {
