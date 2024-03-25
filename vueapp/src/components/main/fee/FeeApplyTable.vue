@@ -14,7 +14,7 @@
                 <td>{{ item.Count * item.Price }}</td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <div v-if="role !== 3">
+                <div v-if="props.func">
                     <v-icon color="primary" @click="editFeeApply(item)">mdi-lead-pencil</v-icon>
                     <v-icon color="primary" @click="deleteFeeApply(item.Id)">mdi-delete</v-icon>
                 </div>

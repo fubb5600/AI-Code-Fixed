@@ -20,8 +20,10 @@
 
             <v-card-actions class="justify-end bg-warning px-6 py-5">
                 <v-btn color="secondary" variant="flat" size="large" @click="updateData(true)">{{ props.kind == 'approvalStatus' ? '通過' : '撥款' }}</v-btn>
-                <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog" v-if="kind == 'paymentStatus'">關閉</v-btn>
-                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-else>{{ props.func == 'StampApply' ? '不通過' : '退件' }}</v-btn>
+                <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog" v-if="kind == 'paymentStatus' || kind == 'takeApprovalStatus'">關閉</v-btn>
+                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.func == 'StampApply'">不通過</v-btn>
+                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.kind == 'approvalStatus'">退件</v-btn>
+                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.kind == 'takeApprovalStatus'">通過</v-btn>
             </v-card-actions>
         </v-card>
     </v-dialog>
@@ -30,7 +32,7 @@
 <script setup lang="ts">
     import { ref, watch } from 'vue';
     import { put, type ApiResponse } from '@/services/api';
-   
+
     const props = defineProps({
         modelValue: {
             type: Boolean,
@@ -63,7 +65,7 @@
         'result': [val: Boolean],
     }>();
 
-    
+
     const content = ref('');
     const isFail = ref('');
     const url = ref('');
@@ -83,15 +85,18 @@
         if (newVal == 'StampApply') {
             url.value = '/api/Main/StampApply/GetApproval';
         }
-        else {
+        else if (newVal == 'FeeApply') {
             url.value = '/api/Main/FeeApplyApproval';
+        }
+        else {
+            url.value = '/api/Main/TakeLeave/Approval';
         }
     });
 
     const updateData = async (status: boolean) => {
         const _url = url.value;
 
-        let data = {}; 
+        let data = {};
         if (props.kind == 'approvalStatus') {
             data = {
                 Id: props.param,
@@ -100,10 +105,17 @@
                 PaymentStatus: null,
             }
         }
-        else {
+        else if (props.kind == 'paymentStatus') {
             data = {
                 Id: props.param,
                 PaymentStatus: status
+            }
+        }
+        else {
+            data = {
+                Id: props.param,
+                ApprovalStatus: status,
+                ApprovalContent: content.value
             }
         }
 
@@ -120,7 +132,7 @@
             console.error(error.message);
             confirmResult(false);
         }
-    }; 
+    };
 
     const closeDialog = () => {
         emit('update:modelValue', !dialogVisible.value);

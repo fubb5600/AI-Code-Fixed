@@ -123,6 +123,12 @@ export interface FeeApplyEditDialogConfig {
     feeApplyName: string
 }
 
+export interface FeeApplyDetailDialogConfig {
+    visible: boolean,
+    detail: FeeApply[] | null,
+    feeApplyName: string
+}
+
 export interface FeeApplyAddDialogConfig {
     visible: boolean,
     add: FeeApplyViewModel | null

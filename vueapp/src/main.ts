@@ -39,6 +39,25 @@ axios.interceptors.response.use(response => {
 
 const app = createApp(App);
 
+// 自製全域 權限指令
+// el => 應用 can 指令的元素。 binding => 使用指令透過元素傳遞的值 。vnode => Vue 編譯器產生的虛擬節點。
+app.directive('permission', (el, binding, vnode) => {
+    const permissions = store.state.Auth as any;
+
+    if (permissions == null) {
+        return vnode.el.hidden = true;
+    }
+
+    const isIcon = el.className.includes('v-icon');
+    const hasPermission = binding.value.includes(0) || permissions.some((obj: any) => binding.value.includes(obj));
+
+    if (isIcon) {
+        return vnode.el.hidden = !hasPermission;
+    } else {
+        return el.disabled = !hasPermission;
+    }
+});   
+
 // 使用 Vue Router
 app.use(router);
 

@@ -54,7 +54,7 @@
             <div>
                 <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
                     <v-tab :value="1">費用申請</v-tab>
-                    <v-tab :value="2" :disabled="checkPermission(role)">統計表</v-tab>
+                    <v-tab :value="2" v-permission="[34]">統計表</v-tab>
                 </v-tabs>
                 <v-window v-model="tab">
                     <v-window-item :value="1">
@@ -84,7 +84,6 @@
     import { get, del, type ApiResponse } from '@/services/api';
     import { type FeeApplyAddDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
     import { type FeeApply, type FeeApplyViewModel, type FeeApplyApproval, type DeleteViewModel, type PaymentType, type FeeApplyQueryViewModel } from '@/types/apiInterface';
-    import { checkPermission } from '@/utils/conversionUtils';
     import { useStore } from 'vuex';
 
     import BaseCard from "@/components/BaseCard.vue";

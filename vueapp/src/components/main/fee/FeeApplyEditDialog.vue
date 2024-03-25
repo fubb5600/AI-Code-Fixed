@@ -10,12 +10,12 @@
             <v-divider></v-divider>
 
             <v-card-item class="pa-10">
-                <v-btn color="secondary" variant="flat" prepend-icon="mdi-plus" @click="addFeeApply" v-if="!checkPermission(role)">
+                <v-btn color="secondary" variant="flat" prepend-icon="mdi-plus" @click="addFeeApply">
                     新增費用
                 </v-btn>
 
                 <div class="mt-8">
-                    <FeeApplyTable :data="feeApplyData" :func="false" @result="feeApplyTableResult" @delete="deleteResult" />
+                    <FeeApplyTable :data="feeApplyData" :func="true" @result="feeApplyTableResult" @delete="deleteResult" />
                 </div>
             </v-card-item>
 
@@ -34,20 +34,16 @@
 
 
 <script setup lang="ts">
-    import { ref, defineProps, watch, computed } from 'vue';
+    import { ref, defineProps, watch } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type FeeApply, type FeeApplyViewModel, type DeleteViewModel } from '@/types/apiInterface';
     import { type FeeApplyFormDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
-    import { formatDateToString } from '@/utils/momentUtils';
-    import { checkPermission } from '@/utils/conversionUtils';
-    import { useStore } from 'vuex';
 
     import MessageDialog from '@/components/MessageDialog.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue';
     import FeeApplyTable from '@/components/main/fee/FeeApplyTable.vue';
     import FeeApplyFormDialog from '@/components/main/fee/FeeApplyFormDialog.vue';
 
-    const store = useStore();
 
     const props = defineProps({
         modelValue: {
@@ -117,10 +113,6 @@
         dialogVisible.value = newVal;
     });
 
-    
-    const role = computed(() => {
-        return Number(store.state.Role);
-    });
 
     const searchItem = async () => {
 

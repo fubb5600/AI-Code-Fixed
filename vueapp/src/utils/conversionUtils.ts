@@ -63,15 +63,3 @@ export function displayNameForBenefitsType(input: string): string {
     }
 }
 
-export function checkPermission(role: number): boolean {
-    switch (role) {
-        case 1:
-            return false;
-        case 2:
-            return false;
-        case 3:
-            return true;
-        default:
-            return true;
-    }
-}

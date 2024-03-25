@@ -14,23 +14,22 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
             <template v-slot:item.ApprovalStatus="{ item }">
-                <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'approvalStatus')" :disabled="checkPermission(role)"></v-btn></td>
+                <td><v-btn v-permission="[32]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'approvalStatus')"></v-btn></td>
             </template>
             <template v-slot:item.PaymentStatus="{ item }">
-                <td><v-btn :class="{'bg-secondary': bindApproval2(item, 'style', 'PaymentStatus') === true}" style="word-break: keep-all;" v-html="bindApproval2(item, 'text', 'PaymentStatus')" @click="editApproval(item, 'paymentStatus')" :disabled="checkPermission(role)"></v-btn></td>
+                <td><v-btn v-permission="[33]" :class="{'bg-secondary': bindApproval2(item, 'style', 'PaymentStatus') === true}" style="word-break: keep-all;" v-html="bindApproval2(item, 'text', 'PaymentStatus')" @click="editApproval(item, 'paymentStatus')"></v-btn></td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <div >
-                    <v-icon color="primary" @click="editFeeApply(item)">
-                        {{ !checkPermission(role) ? 'mdi-lead-pencil' : 'mdi-file-multiple' }}
-                    </v-icon>
-                    <v-icon v-if="role !== 3" color="primary" @click="deleteFeeApplyApproval(item.Id)" >mdi-delete</v-icon>
+                <div>
+                    <v-icon v-permission="[29]" color="primary" @click="editFeeApply(item)">mdi-lead-pencil</v-icon>
+                    <v-icon v-permission="[29]" color="primary" @click="detailFeeApply(item)">mdi-file-multiple</v-icon>
+                    <v-icon v-permission="[32]" color="primary" @click="deleteFeeApplyApproval(item.Id)">mdi-delete</v-icon>
                 </div>
             </template>
         </v-data-table>
     </v-card>
 
-
+    <FeeApplyDetailDialog v-model="feeApplyDetailDialog.visible" :detail="feeApplyDetailDialog.detail" :title="feeApplyDetailDialog.feeApplyName" />
     <FeeApplyEditDialog v-model="feeApplyEditDialog.visible" @result="feeApplyEditDialogResult" :edit="feeApplyEditDialog.edit" :title="feeApplyEditDialog.feeApplyName" />
     <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :title="approvalDialog.title" :content="approvalDialog.content" :kind="approvalDialog.kind" :func="approvalDialog.func" :param="approvalDialog.id" />
 </template>
@@ -39,13 +38,13 @@
 <script setup lang="ts">
     import { ref, watch, computed, defineProps } from 'vue';
     import { type FeeApplyApproval } from '@/types/apiInterface';
-    import { type FeeApplyEditDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
+    import { type FeeApplyEditDialogConfig, type ApprovalDialogConfig,type FeeApplyDetailDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
-    import { checkPermission } from '@/utils/conversionUtils';
     import { useStore } from 'vuex';
 
     import ApprovalDialog from '@/components/ApprovalDialog.vue';
     import FeeApplyEditDialog from '@/components/main/fee/FeeApplyEditDialog.vue';
+    import FeeApplyDetailDialog from '@/components/main/fee/FeeApplyDetailDialog.vue';
     
     const store = useStore();
 
@@ -63,6 +62,7 @@
         'delete': [val: Number]
     }>();
 
+    const isDisabled = ref(false);
     const actionMode = ref('');
     const selected = ref([]);
     const feeApplyApprovalData = ref<FeeApplyApproval[] | null>([]);
@@ -81,6 +81,11 @@
         visible: false,
         edit: null,
         feeApplyName:''
+    });
+    const feeApplyDetailDialog = ref<FeeApplyDetailDialogConfig>({
+        visible: false,
+        detail: null,
+        feeApplyName: ''
     });
     const approvalDialog = ref<ApprovalDialogConfig>({
         visible: false,
@@ -188,6 +193,13 @@
         feeApplyEditDialog.value.edit = item.FeeApply;
         feeApplyEditDialog.value.feeApplyName = item.FeeApplyName;
         feeApplyEditDialog.value.visible = true;
+    };
+
+    const detailFeeApply = (item: FeeApplyApproval) => {
+        actionMode.value = '檢視';
+        feeApplyDetailDialog.value.detail = item.FeeApply;
+        feeApplyDetailDialog.value.feeApplyName = item.FeeApplyName;
+        feeApplyDetailDialog.value.visible = true;
     };
 
     const deleteFeeApplyApproval = (Id: number) => {
