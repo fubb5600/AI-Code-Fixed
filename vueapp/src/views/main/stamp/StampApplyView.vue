@@ -102,8 +102,8 @@
                     <template v-slot:item.Action="{ item }">
                         <div>
                             <v-icon color="primary" @click="editStampApply(item)">mdi-lead-pencil</v-icon>
-                            <v-icon color="primary" @click="deleteStampApply(item.Id)">mdi-delete</v-icon>
                             <v-icon color="primary" @click="detailStampApply(item)">mdi-file-multiple</v-icon>
+                            <v-icon color="primary" @click="deleteStampApply(item.Id)">mdi-delete</v-icon>
                         </div>
                     </template>
                 </v-data-table>

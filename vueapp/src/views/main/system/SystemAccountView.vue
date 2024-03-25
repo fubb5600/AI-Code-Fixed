@@ -71,7 +71,7 @@
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type UserEditDialogConfig, type DeleteDialogConfig, type MessageDialogConfig } from '@/types/vueInterface';
-    import { type UserInfo, type UserInfoViewModel, type DeleteViewModel } from '@/types/apiInterface';
+    import { type UserInfo, type UserInfoViewModel, type DeleteViewModel, type UserInfoQueryViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { displayNameForTableType } from '@/utils/conversionUtils';
 
@@ -127,7 +127,10 @@
 
     const searchItem = async () => {
         const url = '/api/Main/UserInfo';
-        const param = { UserName: userName.value };
+        const param: UserInfoQueryViewModel = {
+            Id:0,
+            UserName: userName.value
+        };
 
         loading.value = true;
 

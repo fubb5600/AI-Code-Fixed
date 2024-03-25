@@ -50,7 +50,7 @@
 <script setup lang="ts">
     import { ref, watch, onMounted } from 'vue';
     import { get, type ApiResponse } from '@/services/api';
-    import { type UserInfo } from '@/types/apiInterface';
+    import { type UserInfo, type UserInfoQueryViewModel } from '@/types/apiInterface';
 
     const props = defineProps({
         param: {
@@ -99,8 +99,11 @@
     });
 
     const getUser = async () => {
-        const url = '/api/Main/UserInfo/GetByUser';
-        const param = { Id: sUser.value };
+        const url = '/api/Main/UserInfo';
+        const param:  UserInfoQueryViewModel= {
+            Id: sUser.value,
+            UserName:''
+        };
 
         try {
             const response: ApiResponse<UserInfo[]> = await get<UserInfo[]>(url, param);

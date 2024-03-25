@@ -63,19 +63,19 @@
 
             <div>
                 <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
-                    <v-tab :value="1">外勤管理(管理者)</v-tab>
-                    <v-tab :value="2">外勤申請</v-tab>
-                    <v-tab :value="3">統計表</v-tab>
+                    <v-tab :value="1">外勤申請</v-tab>
+                    <v-tab :value="2" v-permission="[23]">外勤管理(管理者)</v-tab>
+                    <v-tab :value="3" v-permission="[24]">統計表</v-tab>
                 </v-tabs>
                 <v-window v-model="tab">
                     <v-window-item :value="1">
                         <v-container fluid>
-                            <FieldWorkMasterCard :data="fieldViewModelData"  @select="selectedResult" />
+                            <FieldWorkCard :data="fieldData" />
                         </v-container>
                     </v-window-item>
                     <v-window-item :value="2">
                         <v-container fluid>
-                            <FieldWorkCard :data="fieldData"  @select="selectedResult" @delete="deleteResult"  @result="fieldDialogResult" />
+                            <FieldWorkMasterCard :data="fieldViewModelData" @select="selectedResult" @delete="deleteResult" @result="fieldDialogResult" @switchToTab="handleSwitchToTab" />
                         </v-container>
                     </v-window-item>
                     <v-window-item :value="3">
@@ -117,7 +117,6 @@
         value: number | null;
     }
 
-    const isManager = ref(false); // 管理者
     const tab = ref(null);
     const show = ref(false);
     const actionMode = ref('');
@@ -158,9 +157,9 @@
 
 
     onMounted(async () => {
-        await getFieldLocation();
-        await searchItem();
         await searchManagerItem();
+        await searchItem();
+        await getFieldLocation();        
     });
 
     const getFieldLocation = async () => {
@@ -312,6 +311,12 @@
 
     const selectedResult = async (select: any) => {
         selected.value = select;
+    };
+
+    const handleSwitchToTab = async (Id: number) => {
+        searchCard.value.sUser = Id;
+        await searchItem();
+        tab.value = 1 as any;
     };
 
     const openSuccessDialog = (message: string) => {

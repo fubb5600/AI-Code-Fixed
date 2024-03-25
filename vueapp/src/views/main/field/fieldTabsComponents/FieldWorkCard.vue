@@ -20,9 +20,7 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editFieldWork(item)">
-                    mdi-lead-pencil
-                </v-icon>
+                <v-icon color="primary" @click="editFieldWork(item)">mdi-lead-pencil</v-icon>
                 <v-icon color="primary" @click="deleteFieldWork(item.Id)">mdi-delete</v-icon>
             </template>
         </v-data-table>
@@ -35,13 +33,10 @@
 
 <script setup lang="ts">
     import { ref, watch, defineProps } from 'vue';
-    import { get, type ApiResponse } from '@/services/api';
-    import { type FieldWork, type FeeApplyApprovalQueryViewModel } from '@/types/apiInterface';
-    import { type ApprovalDialogConfig, type FeeApplyTableConfig, type MessageDialogConfig, type DeleteDialogConfig, type FieldWorkEditDialogConfig } from '@/types/vueInterface';
+    import { type FieldWork } from '@/types/apiInterface';
+    import { type FieldWorkEditDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
-    import MessageDialog from '@/components/MessageDialog.vue';
-    import DeleteDialog from '@/components/DeleteDialog.vue';
     import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue';
 
 

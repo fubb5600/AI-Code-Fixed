@@ -34,13 +34,17 @@ public class UserInfoController : ControllerBase
     /// <returns>查詢結果</returns>
     [HttpGet]
     [ProducesResponseType(typeof(UserInfo), 200)]
-    public IActionResult Get(string? UserName)
+    public IActionResult Get([FromQuery] UserInfoQueryViewModel query)
     {
         Expression<Func<UserInfo, bool>> condition = item => true;
 
-        if (!string.IsNullOrEmpty(UserName))
+        if (query.Id > 0)
         {
-            condition = item => item.EnglishName == UserName;
+            condition = item => item.Id == query.Id;
+        }
+        if (!string.IsNullOrEmpty(query.UserName))
+        {
+            condition = item => item.EnglishName == query.UserName;
         }
 
         var userInfo = _userInfoRepository.GetByCondition(condition);

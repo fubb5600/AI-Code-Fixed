@@ -9,6 +9,11 @@ export interface UserInfoViewModel {
     GroupId: number,
 }
 
+export interface UserInfoQueryViewModel {
+    Id: number,
+    UserName: string
+}
+
 export interface SignInQueryViewModel {
     DateS: string,
     DateE: string,

@@ -52,8 +52,8 @@
                               show-select>
                     <template v-slot:item.Action="{ item }">
                         <v-icon color="primary" class="me-2" @click="editCompanyBenefits(item)">mdi-lead-pencil</v-icon>
-                        <v-icon color="primary" class="me-2" @click="deleteCompanyBenefits(item.Id)">mdi-delete</v-icon>
                         <v-icon color="primary" @click="detailCompanyBenefits(item)">mdi-file-multiple</v-icon>
+                        <v-icon color="primary" class="me-2" @click="deleteCompanyBenefits(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>

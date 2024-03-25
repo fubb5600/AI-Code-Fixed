@@ -353,7 +353,7 @@
     import {
         type PersonalInfo, type PersonalInfoViewModel, type PersonalInfoBackgroundViewModel,
         type FileViewModel, type UserInfo, type WorkExperienceViewModel, type SkillRecordViewModel,
-        type FamilyBackgroundViewModel, type AchievementExperienceViewModel, type CertificateViewModel
+        type FamilyBackgroundViewModel, type AchievementExperienceViewModel, type CertificateViewModel, type UserInfoQueryViewModel
     } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
     import { useStore } from 'vuex';
@@ -575,7 +575,11 @@
 
     const getUser = async () => {
         const url = '/api/Main/UserInfo';
-        const param = { Id: personalInfoForm.value.UserInfoId };
+        const param: UserInfoQueryViewModel =
+        {
+            Id: personalInfoForm.value.UserInfoId,
+            UserName:''
+        };
 
         try {
             const response: ApiResponse<UserInfo[]> = await get<UserInfo[]>(url, param);

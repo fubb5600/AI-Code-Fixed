@@ -186,14 +186,14 @@ public class FieldWorkController : ControllerBase
        }).ToList();
 
         var userInfo = _userInfoRepository.GetByCondition(item => item.Status == true)
-            .Select(t => new { t.EnglishName , t.OnBoardDate })
+            .Select(t => new { t.EnglishName , t.OnBoardDate, t.Id })
             .ToList();
 
 
         fieldWorkViewModels = userInfo.GroupJoin(fieldWorkViewModels, a => a.EnglishName, b => b.EnglishName,
-        (a, b) => new { EnglishName = a.EnglishName, OnBoardDate = a.OnBoardDate, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
+        (a, b) => new { EnglishName = a.EnglishName, OnBoardDate = a.OnBoardDate, UserInfoId = a.Id, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
                 (p, s1) => new FieldWorkStatisticsViewModel
-                {
+                {   UserInfoId = p.UserInfoId,
                     EnglishName = p.EnglishName,
                     OnBoardDate = p.OnBoardDate,
                     FieldTime = s1 == null ? 0 : s1.FieldTime,
