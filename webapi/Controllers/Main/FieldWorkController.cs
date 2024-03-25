@@ -2,17 +2,12 @@
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.VisualBasic.FileIO;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
 using System.Globalization;
-using System.Linq;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
-using webapi.Repository;
 using webapi.Services;
 using webapi.ViewModels;
 
@@ -49,10 +44,20 @@ public class FieldWorkController : ControllerBase
     {
         Expression<Func<FieldWork, bool>> condition = item => true;
 
-        if (query.UserInfoId > 0)
+        UserDTO userDTO = _tokenService.GetUser(User);
+
+        if (userDTO.GroupId == 3)
         {
-            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+            // 一般使用者僅能查自己
+            condition = condition.And(item => item.UserInfoId == userDTO.UserInfoId);
         }
+        else
+        {
+            if (query.UserInfoId > 0)
+            {
+                condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+            }
+        } 
         if (query.DateS.HasValue)
         {
             condition = condition.And(item => item.FieldWorkDateS >= query.DateS.Value);
