@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Azure.Core;
 using System.Globalization;
 using webapi.DTOs;
 using webapi.Models;
@@ -11,11 +12,10 @@ namespace webapi.Mappings
         public ViewModelMapping()
         {
             CreateMap<UserInfoViewModel, UserInfo>();
-            CreateMap<TakeLeaveViewModel, TakeLeave>();
+            CreateMap<TakeLeaveViewModel, TakeLeave>()
+                .ForMember(dest => dest.TakeLeaveDateS, opt => opt.MapFrom(src => DateTime.ParseExact(string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", src.TakeLeaveDateS, src.TSimeS, src.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)))
+                .ForMember(dest => dest.TakeLeaveDateE, opt => opt.MapFrom(src => DateTime.ParseExact(string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", src.TakeLeaveDateE, src.TEimeS, src.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)));
             CreateMap<FieldWorkViewModel, FieldWork>();
-            CreateMap<TakeLeaveSettingViewModel, TakeLeaveSetting>();
-            CreateMap<TakeLeaveDaysRuleViewModel, TakeLeaveDaysRule>();
-            CreateMap<TakeLeaveDaysRule, TakeLeaveDaysRuleViewModel>();
             CreateMap<FieldLocationViewModel, FieldLocation>();
             CreateMap<AnnouncePublishViewModel, AnnouncePublish>();
             CreateMap<UploadFilesDTO, AnnouncePublishFile>()
@@ -42,6 +42,7 @@ namespace webapi.Mappings
             CreateMap<AchievementExperienceViewModel, AchievementExperience>();
             CreateMap<SkillRecordViewModel, SkillRecord>();
             CreateMap<CertificateViewModel, Certificate>();
+            CreateMap<AuthorityViewModel, Authority>();
         }
     }
 }

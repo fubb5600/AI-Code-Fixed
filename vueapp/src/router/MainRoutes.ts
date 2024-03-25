@@ -126,10 +126,10 @@ const MainRoutes = {
             meta: { title: '帳號管理', main: '系統後台管理' },
         },
         {
-            name: "PermissionSettingView",
-            path: "/main/PermissionSetting",
+            name: "AuthorityView",
+            path: "/main/Authority",
             component: () =>
-                import("@/views/main/system/PermissionSettingView.vue"),
+                import("@/views/main/system/AuthorityView.vue"),
             meta: { title: '權限設定', main: '系統後台管理' },
         },
     ]

@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Enums;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Repository;
@@ -80,6 +81,7 @@ public class StampApplyController : ControllerBase
     /// <param name="request">用印申請模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 23)]
     public IActionResult Post([FromBody] StampApplyViewModel request)
     {
         try
@@ -109,6 +111,7 @@ public class StampApplyController : ControllerBase
     /// <param name="request">用印申請模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 24)]
     public IActionResult Put([FromBody] StampApplyViewModel request)
     {
         try
@@ -151,6 +154,7 @@ public class StampApplyController : ControllerBase
     /// <param name="request">簽核狀態模型</param>
     /// <returns>更新結果</returns>
     [HttpPut("GetApproval")]
+    [AuthFilterAttribute(powerId: 27)]
     public IActionResult Put([FromBody] ApprovalStatusViewModel request)
     {
         try
@@ -190,6 +194,7 @@ public class StampApplyController : ControllerBase
     /// <param name="request">用印申請Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 25)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

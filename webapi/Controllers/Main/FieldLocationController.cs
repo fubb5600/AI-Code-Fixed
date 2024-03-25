@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Repository;
@@ -88,6 +89,7 @@ public class FieldLocationController : ControllerBase
     /// <param name="request">外勤地點模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 59)]
     public IActionResult Post([FromBody] FieldLocationViewModel request)
     {
         try
@@ -117,6 +119,7 @@ public class FieldLocationController : ControllerBase
     /// <param name="request">外勤地點模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 60)]
     public IActionResult Put([FromBody] FieldLocationViewModel request)
     {
         try
@@ -155,6 +158,7 @@ public class FieldLocationController : ControllerBase
     /// <param name="request">外勤地點Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 61)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

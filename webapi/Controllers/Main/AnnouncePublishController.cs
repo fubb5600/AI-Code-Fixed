@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.ViewModels;
@@ -51,6 +52,7 @@ public class AnnouncePublishController : ControllerBase
     /// <param name="request">公告發布模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 48)]
     public IActionResult Post([FromBody] AnnouncePublishViewModel request)
     {
         try
@@ -77,6 +79,7 @@ public class AnnouncePublishController : ControllerBase
     /// <param name="request">公告發布模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 49)]
     public IActionResult Put([FromBody] AnnouncePublishViewModel request)
     {
         try
@@ -113,6 +116,7 @@ public class AnnouncePublishController : ControllerBase
     /// <param name="request">公告發布Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 50)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

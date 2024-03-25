@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
@@ -41,6 +42,7 @@ public class DocumentTypeController : ControllerBase
     /// <param name="request">文書類別模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 41)]
     public IActionResult Post([FromBody] DocumentTypeViewModel request)
     {
         try
@@ -70,6 +72,7 @@ public class DocumentTypeController : ControllerBase
     /// <param name="request">文書類別模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 43)]
     public IActionResult Put([FromBody] DocumentTypeViewModel request)
     {
         try
@@ -107,6 +110,7 @@ public class DocumentTypeController : ControllerBase
     /// <param name="request">文書類別Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 45)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

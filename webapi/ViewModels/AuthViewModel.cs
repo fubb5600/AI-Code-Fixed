@@ -1,6 +1,6 @@
 ﻿namespace webapi.ViewModels;
 
-public class GroupViewModel
+public class AuthViewModel
 {
     public int UserInfoId { get; set; }
     public int GroupId { get; set; }

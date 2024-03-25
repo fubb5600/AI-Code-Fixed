@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
-using System.Globalization;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Interface.Repository;
@@ -10,6 +9,7 @@ using webapi.Services;
 using webapi.ViewModels;
 using webapi.Utilities;
 using Microsoft.EntityFrameworkCore;
+using webapi.Filters;
 
 namespace webapi.Controllers.Main;
 
@@ -20,15 +20,13 @@ public class TakeLeaveController : ControllerBase
     private readonly TokenService _tokenService;
     private readonly CaculateUtility _caculateUtility;
     private readonly ITakeLeaveRepository _takeLeaveReponsitory;
-    private readonly ITakeLeaveTypeRepository _takeLeaveTypeRepository;
     private readonly IMapper _mapper;
 
-    public TakeLeaveController(TokenService tokenService, CaculateUtility caculateUtility, ITakeLeaveRepository takeLeaveReponsitory, ITakeLeaveTypeRepository takeLeaveTypeRepository, IMapper mapper)
+    public TakeLeaveController(TokenService tokenService, CaculateUtility caculateUtility, ITakeLeaveRepository takeLeaveReponsitory, IMapper mapper)
     {
         _tokenService = tokenService;
         _caculateUtility = caculateUtility;
         _takeLeaveReponsitory = takeLeaveReponsitory;
-        _takeLeaveTypeRepository = takeLeaveTypeRepository;
         _mapper = mapper;
     }
 
@@ -91,7 +89,7 @@ public class TakeLeaveController : ControllerBase
         }
         if (query.TakeLeaveTypeId > 0)
         {
-            condition = condition.And(item => item.TakeLeaveDaysRule != null && item.TakeLeaveDaysRule.Id == query.TakeLeaveTypeId);
+            condition = condition.And(item => (int)item.TakeLeaveTypeId == query.TakeLeaveTypeId);
         }
         if (!string.IsNullOrEmpty(query.KeyWords))
         {
@@ -104,25 +102,12 @@ public class TakeLeaveController : ControllerBase
     }
 
     /// <summary>
-    /// 取得 假別選單
-    /// </summary>
-    /// <returns>查詢結果</returns>
-    [HttpGet("GetTakeLeaveType")]
-    public IActionResult GetTakeLeaveType()
-    {
-        Expression<Func<TakeLeaveType, bool>> condition = item => true;
-
-        var takeLeaveType = _takeLeaveTypeRepository.GetByCondition(condition);
-
-        return Ok(takeLeaveType ?? Enumerable.Empty<TakeLeaveType>());
-    }
-
-    /// <summary>
     /// 新增 請假資訊
     /// </summary>
     /// <param name="request">請假資訊模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 9)]
     public IActionResult Post([FromBody] TakeLeaveViewModel request)
     {
         try
@@ -131,22 +116,14 @@ public class TakeLeaveController : ControllerBase
             {
                 UserDTO userDTO = _tokenService.GetUser(User);
 
-                var tDateS = DateTime.ParseExact(
-                     string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-                var tDateE = DateTime.ParseExact(
-                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateE, request.TEimeS, request.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-
                 double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
                     request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
 
 
                 TakeLeave takeLeave = _mapper.Map<TakeLeave>(request);
-                takeLeave.TakeLeaveDateS = tDateS;
-                takeLeave.TakeLeaveDateE = tDateE;
                 takeLeave.UserInfoId = userDTO.UserInfoId;
                 takeLeave.TotalHours = (float)totalHours;
-                takeLeave.SignStatus = false;
-                takeLeave.CreateDate = DateTime.Now;
+                takeLeave.ApprovalStatus = null;
 
                 _takeLeaveReponsitory.Add(takeLeave);
 
@@ -166,6 +143,7 @@ public class TakeLeaveController : ControllerBase
     /// <param name="request">請假資訊模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 10)]
     public IActionResult Put([FromBody] TakeLeaveViewModel request)
     {
         try
@@ -181,20 +159,50 @@ public class TakeLeaveController : ControllerBase
                     return NotFound("沒有該筆資料");
                 }
 
-                var tDateS = DateTime.ParseExact(
-                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-                var tDateE = DateTime.ParseExact(
-                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateE, request.TEimeS, request.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
-
                 double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
                     request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
 
-
-                takeLeave.TakeLeaveDateS = tDateS;
-                takeLeave.TakeLeaveDateE = tDateE;
                 takeLeave.TotalHours = (float)totalHours;
                 takeLeave.Memo = request.Memo;
-                takeLeave.TakeLeaveDaysRuleId = request.TakeLeaveTypeId;
+
+                _takeLeaveReponsitory.Update(takeLeave);
+
+                return Ok("更新成功");
+            }
+            else { return BadRequest(); }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 更新 請假審核
+    /// </summary>
+    /// <param name="request">請假審核模型</param>
+    /// <returns>查詢結果</returns>
+    [HttpPut("Approval")]
+    [AuthFilterAttribute(powerId: 13)]
+    public IActionResult PutApproval([FromBody] TakeLeaveApprovalViewModel request)
+    {
+        try
+        {
+            if (request.Id > 0)
+            {
+                UserDTO userDTO = _tokenService.GetUser(User);
+
+                var takeLeave = _takeLeaveReponsitory.GetById(request.Id);
+
+                if (takeLeave == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                takeLeave.ApprovalStatus = request.ApprovalStatus;
+                takeLeave.ApprovalContent = request.ApprovalContent;
+                takeLeave.ApprovalPersonId = userDTO.UserInfoId;
+                takeLeave.ApprovalDate = DateTime.Now;
 
                 _takeLeaveReponsitory.Update(takeLeave);
 
@@ -214,6 +222,7 @@ public class TakeLeaveController : ControllerBase
     /// <param name="request">請假Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 11)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)
@@ -234,5 +243,33 @@ public class TakeLeaveController : ControllerBase
         }
 
         return BadRequest();
-    }    
+    }
+
+
+    /// <summary>
+    /// 取得 特休資訊
+    /// </summary>
+    /// <param name="DateS">請假日期(起)</param> 
+    /// <param name="DateE">請假日期(迄)</param> 
+    /// <returns>查詢結果</returns>
+    [HttpGet("AnnualLeave")]
+    public IActionResult GetAnnualLeave([FromQuery] AnnualLeaveQueryViewModel query)
+    {
+        Expression<Func<TakeLeave, bool>> condition = item => true;
+       
+        if (query.DateS.HasValue)
+        {
+            condition = condition.And(item => item.TakeLeaveDateS >= query.DateS.Value);
+        }
+        if (query.DateE.HasValue)
+        {
+            condition = condition.And(item => item.TakeLeaveDateE < query.DateE.Value.AddDays(1));
+        }
+
+        condition = condition.And(item => (int)item.TakeLeaveTypeId == 1);
+
+        var annualLeave = _takeLeaveReponsitory.GetByCondition(condition);
+
+        return Ok(annualLeave ?? Enumerable.Empty<TakeLeave>());
+    }
 }

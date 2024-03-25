@@ -1,14 +1,17 @@
 ﻿using AutoMapper;
 using LinqKit;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
 using webapi.ViewModels;
 
 namespace webapi.Controllers.Main;
+
 
 [ApiController]
 [Route("api/Main/[controller]")]
@@ -73,6 +76,7 @@ public class PersonalInfoController : ControllerBase
     /// <param name="request">個人資料管理模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 5)]
     public IActionResult Post([FromBody] PersonalInfoViewModel request)
     {
         try
@@ -99,6 +103,7 @@ public class PersonalInfoController : ControllerBase
     /// <param name="request">個人資料管理模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 6)]
     public IActionResult Put([FromBody] PersonalInfoViewModel request)
     {
         try

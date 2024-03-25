@@ -18,7 +18,7 @@
             </div>
             <div class="scrollnavbar">
                 <v-list class="pa-2" :opened="opened" @update:opened="opened = $event.slice(-1)">
-                    <template v-for="(item, i) in sidebarMenu" :key="i">
+                    <template v-for="(item, i) in filterItems" :key="i">
                         <NavHeader :item="item" :index="i" class="leftPadding" />
                     </template>
                 </v-list>
@@ -39,24 +39,32 @@
 
 
 <script setup lang="ts">
-    import { ref, onMounted } from "vue";
+    import { ref, onMounted,computed } from "vue";
     import sidebarItems from "./sidebarItem";
     import NavHeader from '../sidebar/navHeader/index.vue'
     import Notification from '../header/Notification.vue';
     import Profile from '../header/Profile.vue';
     import LogoDark from '../Logo/LogoDark.vue';
+    import hasPermission from '@/utils/hasPermissionUtils';
+    import { useStore } from 'vuex';
 
     const props = defineProps({ item: Object, level: Number });
     const sidebarMenu = ref(sidebarItems);
     const drawer = ref(undefined || true);
     const innerW = window.innerWidth;
     const opened = ref([]);
+    const store = useStore();
 
-
-    onMounted(() => {
+    onMounted(async () => {
         if (innerW < 950) {
             drawer.value = !drawer.value;
         }
+    });
+
+    // ¹LÂo­¶­±Åv­­
+    const filterItems = computed(() => {
+        return  sidebarMenu.value
+        .filter(item  => hasPermission(item.permission, store));
     });
 </script>
 

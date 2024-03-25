@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
@@ -85,6 +86,7 @@ public class ProjectManagementController : ControllerBase
     /// <param name="request">專案名稱模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 63)]
     public IActionResult Post([FromBody] ProjectManagementViewModel request)
     {
         try
@@ -114,6 +116,7 @@ public class ProjectManagementController : ControllerBase
     /// <param name="request">專案名稱模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 64)]
     public IActionResult Put([FromBody] ProjectManagementViewModel request)
     {
         try
@@ -151,6 +154,7 @@ public class ProjectManagementController : ControllerBase
     /// <param name="request">專案名稱Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 65)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

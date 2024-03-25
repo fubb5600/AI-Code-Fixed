@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Repository;
@@ -209,6 +210,7 @@ public class FieldWorkController : ControllerBase
     /// <param name="request">外勤資訊模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 19)]
     public IActionResult Post([FromBody] FieldWorkViewModel request)
     {
         try
@@ -246,6 +248,7 @@ public class FieldWorkController : ControllerBase
     /// <param name="request">外勤資訊模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 20)]
     public IActionResult Put([FromBody] FieldWorkViewModel request)
     {
         try
@@ -290,6 +293,7 @@ public class FieldWorkController : ControllerBase
     /// <param name="request">外勤Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 21)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

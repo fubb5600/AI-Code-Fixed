@@ -1364,18 +1364,26 @@ namespace webapi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApprovalContent")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ApprovalDate")
+                        .HasColumnType("datetime");
+
                     b.Property<int?>("ApprovalPersonId")
                         .HasColumnType("int");
+
+                    b.Property<bool?>("ApprovalStatus")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime");
 
                     b.Property<string>("Memo")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<bool>("SignStatus")
-                        .HasColumnType("bit");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("TakeLeaveDateE")
                         .HasColumnType("datetime");
@@ -1383,7 +1391,7 @@ namespace webapi.Migrations
                     b.Property<DateTime>("TakeLeaveDateS")
                         .HasColumnType("datetime");
 
-                    b.Property<int?>("TakeLeaveDaysRuleId")
+                    b.Property<int>("TakeLeaveTypeId")
                         .HasColumnType("int");
 
                     b.Property<float>("TotalHours")
@@ -1396,110 +1404,11 @@ namespace webapi.Migrations
 
                     b.HasIndex("ApprovalPersonId");
 
-                    b.HasIndex("TakeLeaveDaysRuleId");
+                    b.HasIndex("TakeLeaveTypeId");
 
                     b.HasIndex("UserInfoId");
 
                     b.ToTable("TakeLeave");
-                });
-
-            modelBuilder.Entity("webapi.Models.TakeLeaveDaysRule", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("AdvanceLeave")
-                        .HasMaxLength(6)
-                        .HasColumnType("nvarchar(6)");
-
-                    b.Property<int?>("Days")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<DateTime>("EditDate")
-                        .HasColumnType("datetime");
-
-                    b.Property<int?>("Hours")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Memo")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<string>("SalaryStandard")
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
-                    b.Property<int>("TakeLeaveTypeId")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TakeLeaveTypeId");
-
-                    b.ToTable("TakeLeaveDaysRule");
-                });
-
-            modelBuilder.Entity("webapi.Models.TakeLeaveSetting", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("AnnualLeaveRuleId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("CalculateSign")
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
-
-                    b.Property<DateTime>("EditDate")
-                        .HasColumnType("datetime");
-
-                    b.Property<int?>("LeaveSetterId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Memo")
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
-
-                    b.Property<DateTime>("RestDateE")
-                        .HasColumnType("datetime");
-
-                    b.Property<DateTime>("RestDateS")
-                        .HasColumnType("datetime");
-
-                    b.Property<int?>("TakeLeaveDaysRuleId")
-                        .HasColumnType("int");
-
-                    b.Property<float?>("TakeLeaveHourSet")
-                        .HasColumnType("real");
-
-                    b.Property<int>("UserInfoId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Year")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("AnnualLeaveRuleId");
-
-                    b.HasIndex("LeaveSetterId");
-
-                    b.HasIndex("TakeLeaveDaysRuleId");
-
-                    b.HasIndex("UserInfoId");
-
-                    b.ToTable("TakeLeaveSetting");
                 });
 
             modelBuilder.Entity("webapi.Models.TakeLeaveType", b =>
@@ -1678,7 +1587,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.AchievementExperience", b =>
                 {
                     b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
-                        .WithMany()
+                        .WithMany("AchievementExperience")
                         .HasForeignKey("PersonalInfoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1719,7 +1628,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.Certificate", b =>
                 {
                     b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
-                        .WithMany()
+                        .WithMany("Certificate")
                         .HasForeignKey("PersonalInfoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1771,7 +1680,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.FamilyBackground", b =>
                 {
                     b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
-                        .WithMany()
+                        .WithMany("FamilyBackground")
                         .HasForeignKey("PersonalInfoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1924,7 +1833,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.SkillRecord", b =>
                 {
                     b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
-                        .WithMany()
+                        .WithMany("SkillRecord")
                         .HasForeignKey("PersonalInfoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2006,9 +1915,11 @@ namespace webapi.Migrations
                         .WithMany()
                         .HasForeignKey("ApprovalPersonId");
 
-                    b.HasOne("webapi.Models.TakeLeaveDaysRule", "TakeLeaveDaysRule")
+                    b.HasOne("webapi.Models.TakeLeaveType", "TakeLeaveType")
                         .WithMany()
-                        .HasForeignKey("TakeLeaveDaysRuleId");
+                        .HasForeignKey("TakeLeaveTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("webapi.Models.UserInfo", "UserInfo")
                         .WithMany()
@@ -2018,47 +1929,7 @@ namespace webapi.Migrations
 
                     b.Navigation("ApprovalPerson");
 
-                    b.Navigation("TakeLeaveDaysRule");
-
-                    b.Navigation("UserInfo");
-                });
-
-            modelBuilder.Entity("webapi.Models.TakeLeaveDaysRule", b =>
-                {
-                    b.HasOne("webapi.Models.TakeLeaveType", "TakeLeaveType")
-                        .WithMany()
-                        .HasForeignKey("TakeLeaveTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("TakeLeaveType");
-                });
-
-            modelBuilder.Entity("webapi.Models.TakeLeaveSetting", b =>
-                {
-                    b.HasOne("webapi.Models.AnnualLeaveRule", "AnnualLeaveRule")
-                        .WithMany()
-                        .HasForeignKey("AnnualLeaveRuleId");
-
-                    b.HasOne("webapi.Models.UserInfo", "LeaveSetter")
-                        .WithMany()
-                        .HasForeignKey("LeaveSetterId");
-
-                    b.HasOne("webapi.Models.TakeLeaveDaysRule", "TakeLeaveDaysRule")
-                        .WithMany()
-                        .HasForeignKey("TakeLeaveDaysRuleId");
-
-                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
-                        .WithMany()
-                        .HasForeignKey("UserInfoId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("AnnualLeaveRule");
-
-                    b.Navigation("LeaveSetter");
-
-                    b.Navigation("TakeLeaveDaysRule");
 
                     b.Navigation("UserInfo");
                 });
@@ -2075,7 +1946,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.WorkExperience", b =>
                 {
                     b.HasOne("webapi.Models.PersonalInfo", "PersonalInfo")
-                        .WithMany()
+                        .WithMany("WorkExperience")
                         .HasForeignKey("PersonalInfoId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -2101,6 +1972,19 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.Group", b =>
                 {
                     b.Navigation("PermissionSetting");
+                });
+
+            modelBuilder.Entity("webapi.Models.PersonalInfo", b =>
+                {
+                    b.Navigation("AchievementExperience");
+
+                    b.Navigation("Certificate");
+
+                    b.Navigation("FamilyBackground");
+
+                    b.Navigation("SkillRecord");
+
+                    b.Navigation("WorkExperience");
                 });
 
             modelBuilder.Entity("webapi.Models.StampApply", b =>

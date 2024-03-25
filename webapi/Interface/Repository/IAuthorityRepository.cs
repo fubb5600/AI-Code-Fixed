@@ -7,5 +7,9 @@ namespace webapi.Interface.Repository
     {
         Authority? GetById(int id);
         IEnumerable<Authority> GetByCondition(Expression<Func<Authority, bool>> condition);
+        void Add(Authority auth);
+        void AddRange(List<Authority> auth);
+        void Update(Authority auth);
+        void Delete(Authority auth);
     }
 }

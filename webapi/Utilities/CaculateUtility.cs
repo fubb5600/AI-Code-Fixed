@@ -11,15 +11,13 @@ namespace webapi.Utilities;
 public class CaculateUtility
 {
     private readonly IAnnualLeaveRuleRepository _annualLeaveRuleRepository;
-    private readonly ITakeLeaveDaysRuleRepository _takeLeaveDaysRuleRepository;
     private readonly ITakeLeaveRepository _takeLeaveReponsitory;
     private readonly IUserInfoRepository _userInfoRepository;
     private readonly IMapper _mapper;
 
-    public CaculateUtility(IAnnualLeaveRuleRepository annualLeaveRuleRepository, ITakeLeaveDaysRuleRepository takeLeaveDaysRuleRepository, ITakeLeaveRepository takeLeaveReponsitory, IUserInfoRepository userInfoRepository, IMapper mapper)
+    public CaculateUtility(IAnnualLeaveRuleRepository annualLeaveRuleRepository, ITakeLeaveRepository takeLeaveReponsitory, IUserInfoRepository userInfoRepository, IMapper mapper)
     {
         _annualLeaveRuleRepository = annualLeaveRuleRepository;
-        _takeLeaveDaysRuleRepository = takeLeaveDaysRuleRepository;
         _takeLeaveReponsitory = takeLeaveReponsitory;
         _userInfoRepository = userInfoRepository;
         _mapper = mapper;

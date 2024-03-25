@@ -319,7 +319,7 @@ export interface CompanyBenefitsStatisticsViewModel {
 export interface GroupViewModel {
     UserInfoId: string,
     GroupId: number,
-    AuthList: number[]
+
 }
 
 export interface PersonalInfoViewModel {
@@ -411,6 +411,23 @@ export interface CertificateViewModel {
     FormFilesDTO: FormFilesDTO
 }
 
+export interface AuthorityViewModel {
+    GroupId: number,
+    AuthList: number[]
+}
+
+export interface AuthorityQueryViewModel {
+    GroupId:number
+}
+
+export interface AuthViewModel {
+    UserInfoId: number,
+    GroupId: number,
+    AuthList: []
+}
+
+
+
 // Model
 export interface UserInfo {
     Id: number,
@@ -435,8 +452,10 @@ export interface TakeLeave {
     TakeLeaveDateS: string,
     TakeLeaveDateE: string,
     TotalHours: string,
-    SignStatus: boolean,
     Memo: string,
+    ApprovalStatus: boolean,
+    ApprovalDate: string,
+    ApprovalContent: string,
     CreateDate:string,
     UserInfoId: number,
     TakeLeaveTypeId: number,
@@ -653,7 +672,8 @@ export interface Authority {
 
 export interface Group {
     Id: number,
-    GroupName: string
+    GroupName: string,
+    Authority: Authority[] | null
 }
 
 export interface PersonalInfo {

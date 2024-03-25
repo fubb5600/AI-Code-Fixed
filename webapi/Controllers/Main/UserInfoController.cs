@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
@@ -67,6 +68,7 @@ public class UserInfoController : ControllerBase
     /// <param name="request">使用者資訊模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 1)]
     public IActionResult Post([FromBody] UserInfoViewModel request)
     {
         try
@@ -92,6 +94,7 @@ public class UserInfoController : ControllerBase
     /// <param name="request">使用者資訊模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 2)]
     public IActionResult Put([FromBody] UserInfoViewModel request)
     {
         try
@@ -131,6 +134,7 @@ public class UserInfoController : ControllerBase
     /// <param name="request">使用者Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 3)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

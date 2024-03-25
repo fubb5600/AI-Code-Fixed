@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.DTOs;
 using webapi.Enums;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
@@ -109,6 +109,7 @@ public class FeeApplyController : ControllerBase
     /// <param name="request">費用請款模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 28)]
     public IActionResult Post([FromBody] FeeApplyViewModel request)
     {
         try
@@ -139,6 +140,7 @@ public class FeeApplyController : ControllerBase
     /// <param name="request">費用請款模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 29)]
     public IActionResult Put([FromBody] FeeApplyViewModel request)
     {
         try
@@ -183,6 +185,7 @@ public class FeeApplyController : ControllerBase
     /// <param name="request">費用請款Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 30)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

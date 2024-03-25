@@ -19,21 +19,30 @@ public class TakeLeave
     public DateTime TakeLeaveDateE { get; set; }
 
     [Display(Name = "合計時數(小時)")]
-    public float TotalHours { get; set; }
-
-    [Display(Name = "簽核狀態")]
-    public bool SignStatus { get; set; }
+    public float TotalHours { get; set; }  
 
     [Display(Name = "備註")]
-    [MaxLength(30, ErrorMessage = "[{0}]不可超過{1}字元")]
-    [Column(TypeName = "nvarchar(30)")]
+    [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(50)")]
     public string? Memo { get; set; } = string.Empty;
+
+    [Display(Name = "審核狀態")]
+    public bool? ApprovalStatus { get; set; }
+
+    [Display(Name = "審核日期")]
+    [Column(TypeName = "datetime")]
+    public DateTime? ApprovalDate { get; set; }
+
+    [Display(Name = "審核內容")]
+    [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(50)")]
+    public string ApprovalContent { get; set; } = string.Empty;
 
     [Display(Name = "建立日期")]
     [Column(TypeName = "datetime")]
-    public DateTime CreateDate { get; set; }
+    public DateTime CreateDate { get; set; } = DateTime.Now;
 
-
+    
 
 
     #region 關聯表       
@@ -43,16 +52,16 @@ public class TakeLeave
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public virtual UserInfo? UserInfo { get; set; }
 
-    public int? TakeLeaveDaysRuleId { get; set; }
+    public TakeLeaveTypeEnum TakeLeaveTypeId { get; set; }
 
-    [ForeignKey("TakeLeaveDaysRuleId")]
+    [ForeignKey("TakeLeaveTypeId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual TakeLeaveDaysRule? TakeLeaveDaysRule { get; set; } // 假別
+    public virtual TakeLeaveType? TakeLeaveType { get; set; }
 
     public int? ApprovalPersonId { get; set; }
 
     [ForeignKey("ApprovalPersonId")]
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] //簽核人員
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] //審核人員
     public virtual UserInfo? ApprovalPerson { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -10,6 +13,8 @@ using webapi.Interface.Repository;
 using webapi.Repository;
 using webapi.Services;
 using webapi.Utilities;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +53,14 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings!.Audience,
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings!.SecretKey))
     };
+});
+builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+builder.Services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
+builder.Services.AddScoped<IUrlHelper>(x =>
+{
+    var actionContext = x.GetRequiredService<IActionContextAccessor>().ActionContext;
+    var factory = x.GetRequiredService<IUrlHelperFactory>();
+    return factory.GetUrlHelper(actionContext);
 });
 
 // ±ÂÅvªA°È
@@ -103,9 +116,7 @@ builder.Services.AddTransient<ITakeLeaveTypeRepository, TakeLeaveTypeRepository>
 builder.Services.AddTransient<ITakeLeaveRepository, TakeLeaveRepository>();
 builder.Services.AddTransient<IFieldWorkRepository, FieldWorkRepository>();
 builder.Services.AddTransient<IFieldLocationRepository, FieldLocationRepository>();
-builder.Services.AddTransient<ITakeLeaveSettingRepository, TakeLeaveSettingRepository>();
 builder.Services.AddTransient<IAnnualLeaveRuleRepository, AnnualLeaveRuleRepository>();
-builder.Services.AddTransient<ITakeLeaveDaysRuleRepository, TakeLeaveDaysRuleRepository>();
 builder.Services.AddTransient<IAnnouncePublishRepository, AnnouncePublishRepository>();
 builder.Services.AddTransient<IAnnouncePublishFileRepository, AnnouncePublishFileRepository>();
 builder.Services.AddTransient<IEventCalendarRepository, EventCalendarRepository>();

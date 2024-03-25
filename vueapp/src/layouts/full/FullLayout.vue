@@ -22,16 +22,13 @@
     import { get, type ApiResponse } from '@/services/api';
     import { useRouter } from "vue-router";
     import { useStore } from 'vuex';
-    import { type GroupViewModel } from '@/types/apiInterface';
+    import { type AuthViewModel } from '@/types/apiInterface';
     import SidebarVue from "./sidebar/Sidebar.vue";
     import Breadcrumbs from "./breadcrumbs/Breadcrumbs.vue";
 
-    const stroe = useStore();
-
+    const store = useStore();
     const { currentRoute } = useRouter();
     const heading = ref('');
-
-
 
     watch(() => currentRoute.value.meta.title, () => {
         getHeading();
@@ -47,16 +44,17 @@
     };
 
     const getAuthority = async () => {
-        const url = '/api/Main/Authority';
+        const url = '/api/Main/Authority/GetByUser';
 
         try {
-            const response: ApiResponse<GroupViewModel> = await get<GroupViewModel>(url);
+            const response: ApiResponse<AuthViewModel> = await get<AuthViewModel>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
 
                 if (data) {
                     localStorage.setItem('userGroup', JSON.stringify(data.GroupId));
-                    stroe.commit('SET_ROLE', data.GroupId);
+                    store.commit('SET_AUTH', data.AuthList);
+                    store.commit('SET_ROLE', data.GroupId);
                 }
             } else {
                 console.log(response.Message);

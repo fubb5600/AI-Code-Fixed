@@ -3,6 +3,7 @@ using Azure.Core;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Repository;
@@ -49,6 +50,7 @@ public class StampTypeController : ControllerBase
     /// <param name="request">用印類別模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 40)]
     public IActionResult Post([FromBody] StampTypeViewModel request)
     {
         try
@@ -78,6 +80,7 @@ public class StampTypeController : ControllerBase
     /// <param name="request">用印類別模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 42)]
     public IActionResult Put([FromBody] StampTypeViewModel request)
     {
         try
@@ -115,6 +118,7 @@ public class StampTypeController : ControllerBase
     /// <param name="request">用印類別Id</param> 
     /// <returns>新增結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 44)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

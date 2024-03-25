@@ -10,4 +10,25 @@ const router = createRouter({
     ]
 });
 
+
+router.beforeEach(async (to, from, next) => {
+    if (to.meta.requiresAuth) {
+        const jwtToken = localStorage.getItem('jwtToken');
+        if (jwtToken) {
+            next();
+        }
+        else {
+            next({ name: 'Login' });
+        }
+    }
+    else {
+        next();
+    }
+})
+
+
+
+
+
+
 export default router;

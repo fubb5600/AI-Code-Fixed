@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using webapi.Datas;
 using webapi.Interface.Repository;
 using webapi.Models;
@@ -21,7 +22,34 @@ namespace webapi.Repository
 
         public IEnumerable<Authority> GetByCondition(Expression<Func<Authority, bool>> condition)
         {
-            return _context.Authority.Where(condition).ToList();
+            return _context.Authority
+                .Include(page => page.PageFunction)
+                .Include(group => group.Group)
+                .Where(condition).ToList();
+        }
+
+        public void Add(Authority auth)
+        {
+            _context.Authority.Add(auth);
+            _context.SaveChanges();
+        }
+
+        public void AddRange(List<Authority> auth)
+        {
+            _context.Authority.AddRange(auth);
+            _context.SaveChanges();
+        }
+
+        public void Update(Authority auth)
+        {
+            _context.Authority.Update(auth);
+            _context.SaveChanges();
+        }
+
+        public void Delete(Authority auth)
+        {
+            _context.Remove(auth);
+            _context.SaveChanges();
         }
     }
 }

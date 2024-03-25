@@ -3,6 +3,7 @@ using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
@@ -100,6 +101,7 @@ public class CompanyBenefitsController : ControllerBase
     /// <param name="request">公司福利金模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
+    [AuthFilterAttribute(powerId: 35)]
     public IActionResult Post([FromBody] CompanyBenefitsViewModel request)
     {
         try
@@ -129,6 +131,7 @@ public class CompanyBenefitsController : ControllerBase
     /// <param name="request">公司福利金模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 36)]
     public IActionResult Put([FromBody] CompanyBenefitsViewModel request)
     {
         try
@@ -167,6 +170,7 @@ public class CompanyBenefitsController : ControllerBase
     /// <param name="request">公司福利金Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
+    [AuthFilterAttribute(powerId: 37)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)

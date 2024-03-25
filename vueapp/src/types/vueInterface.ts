@@ -2,7 +2,7 @@ import {
     type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
     type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
     type UserInfoViewModel, type FieldLocation, type FieldLocationViewModel, type AnnouncePublishViewModel,
-    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel, type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel, type PersonalInfo, type PersonalInfoViewModel
+    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel, type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel, type PersonalInfo, type PersonalInfoViewModel, type Authority, type Group
 } from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
@@ -59,6 +59,12 @@ export interface AnnouncePublishEditDialogConfig {
     visible: boolean,
     add: AnnouncePublishViewModel | null,
     edit: AnnouncePublish | null
+}
+
+export interface GroupEditDialogConfig {
+    visible: boolean,
+    add: Group | null,
+    edit: Group | null
 }
 
 export interface DeleteDialogConfig {

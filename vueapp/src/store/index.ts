@@ -7,14 +7,19 @@ const store = createStore({
         Role: 0,
         UserInfo: null,
         PersonalData: null,
-        UserData:null
+        UserData: null
     },
     getters: {
         getUserGroup(state) {
             console.log('getter');
             console.log(state.Role);
             return state.Role;
-        }
+        },
+        getAuthList(state) {
+            console.log('getter2');
+            console.log(state.Auth);
+            return state.Auth;
+        },
     },
     mutations: {
         SETUSERGROUP(state, data) {

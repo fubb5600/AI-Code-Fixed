@@ -3,6 +3,7 @@ using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
 using webapi.DTOs;
+using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
@@ -110,48 +111,12 @@ public class FeeApplyApprovalController : ControllerBase
     }
 
     /// <summary>
-    /// 新增 費用送審
-    /// </summary>
-    /// <param name="request">費用送審模型</param>
-    /// <returns>新增結果</returns>
-    [HttpPost("PostFeeApplyFirst")]
-    public IActionResult PostFeeApplyFirst([FromBody] FeeApplyApprovalViewModel request)
-    {
-        try
-        {
-            if (request.Id == 0)
-            {
-                FeeApplyApproval feeApplyApproval = _mapper.Map<FeeApplyApproval>(request);
-
-                _feeApplyApprovalRepository.Add(feeApplyApproval);
-
-                foreach (var id in request.InvoiceId)
-                {
-                    var feeApply = _feeApplyRepository.GetById(id);
-
-                    if (feeApply != null)
-                    {
-                        feeApply.FeeApplyApprovalId = feeApplyApproval.Id;
-                        _feeApplyRepository.Update(feeApply);
-                    }
-                }
-
-                return StatusCode(201, "新增成功");
-            }
-            else { return BadRequest(); }
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    /// <summary>
     /// 更新 費用送審(管理員)
     /// </summary>
     /// <param name="request">費用送審模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
+    [AuthFilterAttribute(powerId: 32)]
     public IActionResult Put([FromBody] FeeApplyApprovalViewModel request)
     {
         try

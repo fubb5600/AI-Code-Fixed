@@ -52,9 +52,6 @@
     import { RULES } from '@/constants/constants';
     import { type LoginViewModel } from '@/types/apiInterface';
     
-
-    const router = useRouter();
-
     const props = defineProps({
         modelValue: {
             type: Boolean,
@@ -66,16 +63,16 @@
         'update:modelValue': [val: Boolean]
     }>();
 
-
+    const router = useRouter();
+    const errorMessage = ref('');
+    const rules = ref(RULES);
     const loginFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const loading = ref(false);
     const loginForm = ref<LoginViewModel>({
         Account: '',
         Password: '',
     });
-
-    const errorMessage = ref('');
-    const rules = ref(RULES);
+  
     
     const login = async () => {
         const { valid } = await loginFormRef.value?.validate();

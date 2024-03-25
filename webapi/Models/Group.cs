@@ -17,7 +17,7 @@ namespace webapi.Models
 
         #region 關聯表
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public virtual ICollection<Authority>? PermissionSetting { get; set; }
+        public virtual ICollection<Authority>? Authority { get; set; }
         #endregion
     }
 }

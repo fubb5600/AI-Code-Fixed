@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using webapi.Datas;
 using webapi.Interface.Repository;
 using webapi.Models;
@@ -21,6 +22,8 @@ public class GroupRepository: IGroupRepository
 
     public IEnumerable<Group> GetByCondition(Expression<Func<Group, bool>> condition)
     {
-        return _context.Group.Where(condition).ToList();
+        return _context.Group
+            .Include(auth => auth.Authority)
+            .Where(condition).ToList();
     }
 }

@@ -6,18 +6,18 @@
     </v-app>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
     import { useStore } from "vuex";
 
     const store = useStore();
-
+   
     window.addEventListener('load', function (event) {
         if (localStorage.getItem('userGroup')) {
             store.commit('SETUSERGROUP', Number(localStorage.getItem('userGroup')))
         }
         console.log(store.state);
         console.log('重新更新');
-    });    
+    });
 </script>
 
 <style>
