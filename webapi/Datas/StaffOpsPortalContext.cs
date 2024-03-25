@@ -13,7 +13,6 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<SignInStatusType> SignInStatusType { get; set; } = null!;
     public virtual DbSet<TakeLeave> TakeLeave { get; set; } = null!;
     public virtual DbSet<TakeLeaveType> TakeLeaveType { get; set; } = null!;
-    public virtual DbSet<SickLeaveFile> SickLeaveFile { get; set; } = null!;
     public virtual DbSet<FieldWork> FieldWork { get; set; } = null!;
     public virtual DbSet<FieldLocation> FieldLocation { get; set; } = null!;
     public virtual DbSet<AnnualLeaveRule> AnnualLeaveRule { get; set; } = null!;

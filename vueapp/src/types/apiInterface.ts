@@ -54,6 +54,9 @@ export interface TakeLeaveViewModel {
     TEimeE:string,
     Memo: string,  
     TakeLeaveTypeId: number,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
 }
 
 export interface FieldWorkViewModel {
@@ -461,7 +464,10 @@ export interface TakeLeave {
     ApprovalStatus: boolean,
     ApprovalDate: string,
     ApprovalContent: string,
-    CreateDate:string,
+    CreateDate: string,
+    FileName: string,
+    UploadDate: string,
+    Path: string,
     UserInfoId: number,
     TakeLeaveTypeId: number,
     ApprovalPersonId: number

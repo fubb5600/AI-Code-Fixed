@@ -1081,37 +1081,6 @@ namespace webapi.Migrations
                     b.ToTable("ProjectManagement");
                 });
 
-            modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("FileName")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<string>("Path")
-                        .HasMaxLength(128)
-                        .HasColumnType("varchar(128)");
-
-                    b.Property<int>("TakeLeaveId")
-                        .HasColumnType("int");
-
-                    b.Property<DateTime?>("UploadDate")
-                        .HasColumnType("datetime");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TakeLeaveId")
-                        .IsUnique();
-
-                    b.ToTable("SickLeaveFile");
-                });
-
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
                     b.Property<int>("Id")
@@ -1381,9 +1350,18 @@ namespace webapi.Migrations
                     b.Property<DateTime>("CreateDate")
                         .HasColumnType("datetime");
 
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Memo")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .HasMaxLength(128)
+                        .HasColumnType("varchar(128)");
 
                     b.Property<DateTime>("TakeLeaveDateE")
                         .HasColumnType("datetime");
@@ -1396,6 +1374,9 @@ namespace webapi.Migrations
 
                     b.Property<float>("TotalHours")
                         .HasColumnType("real");
+
+                    b.Property<DateTime?>("UploadDate")
+                        .HasColumnType("datetime");
 
                     b.Property<int>("UserInfoId")
                         .HasColumnType("int");
@@ -1609,7 +1590,7 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.Authority", b =>
                 {
                     b.HasOne("webapi.Models.Group", "Group")
-                        .WithMany("PermissionSetting")
+                        .WithMany("Authority")
                         .HasForeignKey("GroupId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1800,17 +1781,6 @@ namespace webapi.Migrations
                     b.Navigation("UserInfo");
                 });
 
-            modelBuilder.Entity("webapi.Models.SickLeaveFile", b =>
-                {
-                    b.HasOne("webapi.Models.TakeLeave", "TakeLeave")
-                        .WithOne("SickLeaveFile")
-                        .HasForeignKey("webapi.Models.SickLeaveFile", "TakeLeaveId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("TakeLeave");
-                });
-
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
                     b.HasOne("webapi.Models.SignInStatusType", "SignInStatusType")
@@ -1971,7 +1941,7 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.Group", b =>
                 {
-                    b.Navigation("PermissionSetting");
+                    b.Navigation("Authority");
                 });
 
             modelBuilder.Entity("webapi.Models.PersonalInfo", b =>
@@ -1995,11 +1965,6 @@ namespace webapi.Migrations
             modelBuilder.Entity("webapi.Models.StampType", b =>
                 {
                     b.Navigation("StampTypeFile");
-                });
-
-            modelBuilder.Entity("webapi.Models.TakeLeave", b =>
-                {
-                    b.Navigation("SickLeaveFile");
                 });
 
             modelBuilder.Entity("webapi.Models.UserInfo", b =>

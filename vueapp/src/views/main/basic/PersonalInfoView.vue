@@ -80,7 +80,7 @@
     const personalInfoCardResult = async (isSuccess: boolean) => {
         if (isSuccess) {
             openSuccessDialog(`${actionMode.value}成功！`);
-            await searchItem();
+            await searchItem(role.value);
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);

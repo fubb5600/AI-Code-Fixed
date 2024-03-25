@@ -166,10 +166,10 @@
                 const data = response.Data;
                 personalInfoData.value = data || [];
             } else {
-                confirmResult(false);
+                openErrorDialog(response.Message);
             }
         } catch (error: any) {
-            confirmResult(false);
+            openErrorDialog(response.Message);
         }
 
         loading.value = false;
@@ -184,11 +184,11 @@
         try {
             const response: ApiResponse<any> = await del<any>(url, data);
             if (response.StatusCode === 200) {
-                openSuccessDialog(`${actionMode.value}成功！`);
+                openSuccessDialog('刪除成功！');
                 await searchItem();
             }
             else {
-                openErrorDialog(`${actionMode.value}失敗！`);
+                openErrorDialog(response.Message);
             }
         }
         catch (error: any) {
@@ -242,4 +242,24 @@
     const confirmResult = (bool: boolean) => {
         emit('result', bool);
     };
+
+    const openSuccessDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '成功';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-check-circle-outline',
+            color: 'success',
+        };
+    }
+
+    const openErrorDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '失敗';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-alert-circle-outline',
+            color: 'error',
+        };
+    }
 </script>

@@ -10,6 +10,9 @@ using webapi.ViewModels;
 using webapi.Utilities;
 using Microsoft.EntityFrameworkCore;
 using webapi.Filters;
+using Microsoft.AspNetCore.Hosting;
+using webapi.Repository;
+using System.Globalization;
 
 namespace webapi.Controllers.Main;
 
@@ -19,15 +22,21 @@ public class TakeLeaveController : ControllerBase
 {
     private readonly TokenService _tokenService;
     private readonly CaculateUtility _caculateUtility;
+    private readonly FileManagementService _fileManagementService;
+    private readonly DownloadManagementService _downloadManagementService;
+    private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly ITakeLeaveRepository _takeLeaveReponsitory;
     private readonly IMapper _mapper;
 
-    public TakeLeaveController(TokenService tokenService, CaculateUtility caculateUtility, ITakeLeaveRepository takeLeaveReponsitory, IMapper mapper)
+    public TakeLeaveController(TokenService tokenService, CaculateUtility caculateUtility, FileManagementService fileManagementService, DownloadManagementService downloadManagementService, ITakeLeaveRepository takeLeaveReponsitory, IMapper mapper, IWebHostEnvironment webHostEnvironment)
     {
         _tokenService = tokenService;
         _caculateUtility = caculateUtility;
         _takeLeaveReponsitory = takeLeaveReponsitory;
-        _mapper = mapper;
+        _fileManagementService = fileManagementService;
+        _downloadManagementService = downloadManagementService;
+        _webHostEnvironment= webHostEnvironment;
+       _mapper = mapper;
     }
 
     /// <summary>
@@ -44,9 +53,18 @@ public class TakeLeaveController : ControllerBase
     {
         Expression<Func<TakeLeave, bool>> condition = item => true;
 
-        if (query.UserInfoId > 0)
+        UserDTO userDTO = _tokenService.GetUser(User);
+
+        if (userDTO.GroupId == 3)
         {
-            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+            condition = condition.And(item => item.UserInfoId == userDTO.UserInfoId);
+        }
+        else
+        {
+            if (query.UserInfoId > 0)
+            {
+                condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+            }
         }
         if (query.DateS.HasValue)
         {
@@ -127,9 +145,82 @@ public class TakeLeaveController : ControllerBase
 
                 _takeLeaveReponsitory.Add(takeLeave);
 
-                return StatusCode(201, "新增成功");
+                return StatusCode(201, takeLeave.Id);
             }
             else { return BadRequest(); }
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 取得 附件
+    /// </summary>
+    /// <param name="FilePath">附件路徑</param> 
+    /// <returns>查詢結果</returns>
+    [HttpGet("GetFile")]
+    public IActionResult GetFile(string FilePath)
+    {
+        string graduationFile = _downloadManagementService.DownloadFile(FilePath);
+
+        string[] fileInfo = graduationFile.Split('@');
+        if (fileInfo.Length > 0)
+        {
+            return PhysicalFile(fileInfo[0], fileInfo[1]);
+        }
+
+        return BadRequest();
+    }
+
+    /// <summary>
+    /// 新增 附件
+    /// </summary>
+    /// <param name="request">附件模型</param>
+    /// <returns>新增結果</returns>
+    [HttpPost("UploadFile")]
+    public IActionResult UploadFile([FromForm] FileViewModel request)
+    {
+        try
+        {
+            if (request.Id > 0 && request.FormFilesDTO != null)
+            {
+                var takeLeave = _takeLeaveReponsitory.GetById(request.Id);
+
+                if (takeLeave == null)
+                {
+                    return NotFound("沒有該筆資料");
+                }
+
+                if (!string.IsNullOrEmpty(takeLeave.Path))
+                {
+                    string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, takeLeave.Path);
+                    if (System.IO.File.Exists(fileFolder))
+                    {
+                        System.IO.File.Delete(fileFolder);
+                    }
+                }
+
+
+                string fileName = "TakeLeaveFiles";
+                string filePath = Path.Combine(fileName, request.Id.ToString());
+
+                List<UploadFilesDTO> uploadFilesDTOs = _fileManagementService.UploadFile(filePath, request.FormFilesDTO);
+                if (uploadFilesDTOs.Count > 0)
+                {
+                    foreach (var file in uploadFilesDTOs)
+                    {
+                        takeLeave.FileName = file.FileName;
+                        takeLeave.UploadDate = file.UploadDate;
+                        takeLeave.Path = file.FilePath;
+
+                        _takeLeaveReponsitory.Update(takeLeave);
+                    }
+                }
+            }
+
+            return StatusCode(201, "新增成功");
         }
         catch (Exception ex)
         {
@@ -150,8 +241,6 @@ public class TakeLeaveController : ControllerBase
         {
             if (request.Id > 0)
             {
-                UserDTO userDTO = _tokenService.GetUser(User);
-
                 var takeLeave = _takeLeaveReponsitory.GetById(request.Id);
 
                 if (takeLeave == null)
@@ -162,7 +251,15 @@ public class TakeLeaveController : ControllerBase
                 double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
                     request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
 
+                var tDateS = DateTime.ParseExact(
+                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+                var tDateE = DateTime.ParseExact(
+                    string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateE, request.TEimeS, request.TEimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+                takeLeave.TakeLeaveDateS = tDateS;
+                takeLeave.TakeLeaveDateE = tDateE;
                 takeLeave.TotalHours = (float)totalHours;
+                takeLeave.TakeLeaveTypeId = (Enums.TakeLeaveTypeEnum)request.TakeLeaveTypeId;
                 takeLeave.Memo = request.Memo;
 
                 _takeLeaveReponsitory.Update(takeLeave);
@@ -244,7 +341,6 @@ public class TakeLeaveController : ControllerBase
 
         return BadRequest();
     }
-
 
     /// <summary>
     /// 取得 特休資訊

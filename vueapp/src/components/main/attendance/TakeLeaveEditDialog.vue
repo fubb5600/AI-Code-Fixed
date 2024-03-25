@@ -92,7 +92,28 @@
                                 </v-textarea>
                             </v-col>
                         </v-row>
-
+                        <v-row no-gutters>
+                            <v-col cols="12">
+                                <div class="font-weight-bold">病假上傳</div>
+                                <v-file-input class="mt-4"
+                                              v-model="sickFile"
+                                              label="請選擇檔案"
+                                              prepend-icon="mdi-paperclip"
+                                              density="compact"
+                                              variant="outlined">
+                                </v-file-input>
+                            </v-col>
+                            <v-col cols="12" v-if="leaveForm.FileName !== ''">
+                                <div class="font-weight-bold">附件 :</div>
+                                <v-list>
+                                    <v-list-item-title class="ml-5">
+                                        <a href="#" @click="downloadFile(leaveForm.Path, leaveForm.FileName)">
+                                            {{ leaveForm.FileName }}
+                                        </a>
+                                    </v-list-item-title>
+                                </v-list>
+                            </v-col>
+                        </v-row>
                     </v-container>
                 </v-form>
             </v-card-text>
@@ -108,7 +129,7 @@
     import { ref, onMounted, watch } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type TakeLeaveViewModel, type TakeLeaveType, type TakeLeave } from '@/types/apiInterface';
+    import { type TakeLeaveViewModel, type TakeLeaveType, type TakeLeave, type FileViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
 
@@ -142,6 +163,7 @@
     const dialogVisible = ref(false);
     const loading = ref(false);
     const rules = ref(RULES);
+    const sickFile = ref<File[]>([]);
     const leaveItems = ref<SelectedOption[]>([]);
     const tsItemS = ref(['09', '10', '11', '12', '13', '14', '15', '16', '17', '18']);
     const tsItemE = ref(['00', '30']);
@@ -157,6 +179,9 @@
         TEimeE:'',
         Memo: '',
         TakeLeaveTypeId: 0,
+        FileName: '',
+        UploadDate: '',
+        Path: '',
     });
 
 
@@ -239,6 +264,10 @@
         try {
             const response: ApiResponse<any> = await post<any>(url, data);
             if (response.StatusCode === 201) {
+                leaveForm.value.Id = response.Data;
+                if (sickFile.value.length > 0) {
+                    await saveFile(leaveForm.value.Id);
+                }
                 confirmResult(true);
             }
             else {
@@ -265,6 +294,9 @@
         try {
             const response: ApiResponse<any> = await put<any>(url, data);
             if (response.StatusCode === 200) {
+                if (sickFile.value.length > 0) {
+                    await saveFile(leaveForm.value.Id);
+                }
                 confirmResult(true);
             } else {
                 confirmResult(false);
@@ -274,6 +306,52 @@
             confirmResult(false);
         }
         loading.value = false;
+    };
+
+    const saveFile = async (Id: number) => {
+        const url = '/api/Main/TakeLeave/UploadFile';
+        const formData: FileViewModel = {
+            Id: Id,
+            FormFilesDTO: {
+                Files: sickFile.value
+            }
+        };
+
+        try {
+            const response: ApiResponse<any> = await post<any>(url, formData, 'formData');
+            if (response.StatusCode === 201) {
+                confirmResult(true);
+            } else {
+                confirmResult(false);
+            }
+        } catch (error: any) {
+            console.error(error.message);
+            confirmResult(false);
+        }
+    };
+
+    const downloadFile = async (Path: string, FileName: string) => {
+        const url = '/api/Main/TakeLeave/GetFile';
+        const param = { FilePath: Path };
+
+        try {
+            const response: ApiResponse<any> = await get<any>(url, param, 'blob');
+            if (response instanceof Blob) {
+                const _url = window.URL.createObjectURL(response);
+
+                const link = document.createElement('a');
+                link.href = _url;
+                link.setAttribute('download', FileName);
+                document.body.appendChild(link);
+                link.click();
+            } else {
+                console.error('查無檔案');
+                confirmResult(false);
+            }
+        } catch (error: any) {
+            console.error(error.message);
+            confirmResult(false);
+        }
     };
 
     const confirmResult = (bool: boolean) => {

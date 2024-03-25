@@ -93,8 +93,8 @@
                         <td><v-btn v-permission="[13]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'takeApprovalStatus')"></v-btn></td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editTakeLeave(item)"> mdi-lead-pencil </v-icon>
-                        <v-icon color="primary" @click="deleteTakeLeave(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[10]" color="primary" @click="editTakeLeave(item)"> mdi-lead-pencil </v-icon>
+                        <v-icon v-permission="[11]" color="primary" @click="deleteTakeLeave(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>

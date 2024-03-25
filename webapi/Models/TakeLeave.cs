@@ -42,7 +42,19 @@ public class TakeLeave
     [Column(TypeName = "datetime")]
     public DateTime CreateDate { get; set; } = DateTime.Now;
 
-    
+    [Display(Name = "檔案名稱")]
+    [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(50)")]
+    public string FileName { get; set; } = string.Empty;
+
+    [Display(Name = "上傳日期")]
+    [Column(TypeName = "datetime")]
+    public DateTime? UploadDate { get; set; }
+
+    [Display(Name = "檔案路徑")]
+    [MaxLength(128, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "varchar(128)")]
+    public string? Path { get; set; } = string.Empty;
 
 
     #region 關聯表       
@@ -63,8 +75,5 @@ public class TakeLeave
     [ForeignKey("ApprovalPersonId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] //審核人員
     public virtual UserInfo? ApprovalPerson { get; set; }
-
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public virtual SickLeaveFile? SickLeaveFile { get; set; }
     #endregion
 }
