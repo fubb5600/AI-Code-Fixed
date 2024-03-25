@@ -97,7 +97,7 @@
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
                     </template>
                     <template v-slot:item.ApprovalStatus="{ item }">
-                        <td><v-btn :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'approvalStatus')"></v-btn></td>
+                        <td><v-btn v-permission="[27]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'stampApprovalStatus')"></v-btn></td>
                     </template>
                     <template v-slot:item.Action="{ item }">
                         <div>

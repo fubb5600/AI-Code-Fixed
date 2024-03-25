@@ -80,19 +80,20 @@
                               :sort-by="[{ key: 'TakeLeaveDateS', order: 'desc' }]"
                               return-object
                               show-select>
+                    <template v-slot:item.CreateDate="{ value }">
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm' })}}</td>
+                    </template>
                     <template v-slot:item.TakeLeaveDateS="{ value }">
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
                     <template v-slot:item.TakeLeaveDateE="{ value }">
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
-                    <template v-slot:item.CreateDate="{ value }">
-                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
+                    <template v-slot:item.ApprovalStatus="{ item }">
+                        <td><v-btn v-permission="[13]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'takeApprovalStatus')"></v-btn></td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editTakeLeave(item)">
-                            mdi-lead-pencil
-                        </v-icon>
+                        <v-icon color="primary" @click="editTakeLeave(item)"> mdi-lead-pencil </v-icon>
                         <v-icon color="primary" @click="deleteTakeLeave(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
@@ -100,8 +101,9 @@
         </v-card-item>
 
 
-        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
+        <ApprovalDialog v-model="approvalDialog.visible" @result="approvalDialogResult" :title="approvalDialog.title" :content="approvalDialog.content" :kind="approvalDialog.kind" :func="approvalDialog.func" :param="approvalDialog.id" />
         <TakeLeaveEditDialog v-model="leaveEditDialog.visible" @result="leaveDialogResult" :add="leaveEditDialog.add" :edit="leaveEditDialog.edit" />
+        <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
 </template>
@@ -110,14 +112,17 @@
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
-    import { type TakeLeaveEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
+    import { type TakeLeaveEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
     import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveType, type TakeLeaveViewModel, type DeleteViewModel } from '@/types/apiInterface';
-    import BaseCard from "@/components/BaseCard.vue";
-    import MessageDialog from '@/components/MessageDialog.vue';
     import { formatDateToString } from '@/utils/momentUtils';
-    import SearchCard from '@/components/SearchCard.vue'
-    import TakeLeaveEditDialog from '@/components/main/attendance/TakeLeaveEditDialog.vue'
-    import DeleteDialog from '@/components/DeleteDialog.vue'
+
+    import BaseCard from '@/components/BaseCard.vue';
+    import MessageDialog from '@/components/MessageDialog.vue';
+    import SearchCard from '@/components/SearchCard.vue';
+    import DeleteDialog from '@/components/DeleteDialog.vue';
+    import TakeLeaveEditDialog from '@/components/main/attendance/TakeLeaveEditDialog.vue';
+    import ApprovalDialog from '@/components/ApprovalDialog.vue';
+
 
     interface SelectedOption {
         text: string;
@@ -143,15 +148,29 @@
         TakeLeaveTypeId: 0,
     });
     const headers = ref([
-    { title: '人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
-    { title: '請假時間(起)', key: 'TakeLeaveDateS' },
-    { title: '請假時間(迄)', key: 'TakeLeaveDateE' },
-    { title: '合計(小時)', key: 'TotalHours', sortable: false },
-    { title: '假別', key: 'TakeLeaveType.TypeName' },
-    { title: '請假備註', key: 'Memo', sortable: false },
-    { title: '建立時間', key: 'CreateDate' },
-    { title: '動作', key: 'Action', sortable: false }
-]);
+        { title: '登錄日期', key: 'CreateDate' },
+        { title: '人員', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
+        { title: '請假時間(起)', key: 'TakeLeaveDateS' },
+        { title: '請假時間(迄)', key: 'TakeLeaveDateE' },
+        { title: '合計時間(小時)', key: 'TotalHours', sortable: false },
+        { title: '假別', key: 'TakeLeaveType.TypeName', sortable: false },
+        { title: '備註', key: 'Memo', sortable: false },
+        { title: '簽核狀態', key: 'ApprovalStatus' },
+        { title: '動作', key: 'Action', sortable: false, align: 'center' }
+    ]);
+    const leaveEditDialog = ref<TakeLeaveEditDialoConfig>({
+        visible: false,
+        add: null,
+        edit: null
+    });
+    const approvalDialog = ref<ApprovalDialogConfig>({
+        visible: false,
+        id: 0,
+        title: '',
+        content: '',
+        kind: '',
+        func: ''
+    });
     const messageDialog = ref<MessageDialogConfig>({
         visible: false,
         title: '',
@@ -164,16 +183,11 @@
         sUser: 0,
         sTimePeriord: '',
     });
-    const leaveEditDialog = ref<TakeLeaveEditDialoConfig>({
-        visible: false,
-        add: null,
-        edit: null
-    });
     const deleteDialog = ref<DeleteDialogConfig>({
         visible: false,
         Id: []
     });
-    
+
 
 
     onMounted(async () => {
@@ -182,7 +196,7 @@
     });
 
     const getTakeLeaveType = async () => {
-        const url = '/api/Main/TakeLeave/GetTakeLeaveType';
+        const url = '/api/Main/TakeLeaveType';
 
         try {
             const response: ApiResponse<TakeLeaveType[]> = await get<TakeLeaveType[]>(url);
@@ -237,6 +251,7 @@
             const response: ApiResponse<any> = await del<any>(url, data);
             if (response.StatusCode === 200) {
                 openSuccessDialog(`${actionMode.value}成功！`);
+                selected.value = [];
                 await searchItem();
             }
             else {
@@ -258,6 +273,15 @@
         actionMode.value = '更新';
         leaveEditDialog.value.edit = takeLeave;
         leaveEditDialog.value.visible = true;
+    };
+
+    const editApproval = (item: TakeLeave, kind: string) => {
+        approvalDialog.value.title = '請假審核表';
+        approvalDialog.value.func = 'TakeLeave';
+        approvalDialog.value.id = item.Id;
+        approvalDialog.value.content = item.ApprovalContent;
+        approvalDialog.value.kind = kind;
+        approvalDialog.value.visible = true;
     };
 
     const deleteTakeLeave = (Id: number) => {
@@ -293,6 +317,50 @@
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
+        }
+    };
+
+    const approvalDialogResult = async (isSuccess: boolean) => {
+        if (isSuccess) {
+            openSuccessDialog('審核成功！');
+            await searchItem();
+        }
+        else {
+            openErrorDialog('審核失敗！');
+        }
+    };
+
+    const bindApproval = (item: any, func: any) => {
+        let Status;
+        Status = item.ApprovalStatus;
+
+        let isFinish;
+        if (Status == true) {
+            isFinish = true;
+        }
+        else if (Status == false) {
+            isFinish = false;
+        }
+
+
+        switch (func) {
+            case 'style':
+                return isFinish;
+                break;
+
+            case 'text':
+                if (Status == true) {
+                    return '已簽核';
+                }
+                else if (Status == false) {
+                    return '未簽核';
+                }
+                else {
+                    return '審核';
+                }
+                break;
+
+            default:
         }
     };
 
