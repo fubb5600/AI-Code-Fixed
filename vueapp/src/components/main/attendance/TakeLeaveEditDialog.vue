@@ -11,90 +11,88 @@
             <v-card-text>
                 <v-form ref="leaveFormRef">
                     <v-container>
-                        <v-row>
-                            <v-row no-gutters>
-                                <v-col cols="12">
-                                    <div class="font-weight-medium">請假日期(起)</div>
-                                </v-col>
-                                <v-col cols="6">
-                                    <v-text-field v-model="leaveForm.TakeLeaveDateS"
-                                                  :readonly="loading"
-                                                  :rules="rules.required"
-                                                  density="compact"
-                                                  placeholder="請填寫請假日期(起)"
-                                                  type="date"
-                                                  variant="outlined" 
-                                                  clearable></v-text-field>
-                                </v-col>
-                                <v-col cols="4">
-                                    <v-select v-model="leaveForm.TSimeS"
+                        <v-row no-gutters>
+                            <v-col cols="12">
+                                <div class="font-weight-medium">請假日期(起)</div>
+                            </v-col>
+                            <v-col cols="6">
+                                <v-text-field v-model="leaveForm.TakeLeaveDateS"
                                               :rules="rules.required"
-                                              :readonly="loading"
-                                              :items="tsItemS"
                                               density="compact"
-                                              variant="outlined"></v-select>
-                                </v-col>
-                                <v-col cols="2">
-                                    <v-select v-model="leaveForm.TSimeE"
-                                              :rules="rules.required"
-                                              :readonly="loading"
-                                              :items="tsItemE"
-                                              density="compact"
-                                              variant="outlined"></v-select>
-                                </v-col>
-                            </v-row>
-                            <v-row no-gutters>
-                                <v-col cols="12">
-                                    <div class="font-weight-medium">請假日期(迄)</div>
-                                </v-col>
-                                <v-col cols="6">
-                                    <v-text-field v-model="leaveForm.TakeLeaveDateE"
-                                                  :rules="rules.required"
-                                                  placeholder="請填寫請假日期(迄)"
-                                                  density="compact"
-                                                  variant="outlined" 
-                                                  type="date"
-                                                  clearable></v-text-field>
-                                </v-col>
-                                <v-col cols="4">
-                                    <v-select v-model="leaveForm.TEimeS"
-                                              :rules="rules.required"
-                                              :items="teItemS"
-                                              density="compact"
-                                              variant="outlined"></v-select>
-                                </v-col>
-                                <v-col cols="2">
-                                    <v-select v-model="leaveForm.TEimeE"
-                                              :rules="rules.required"
-                                              :items="teItemE"
-                                              density="compact"
-                                              variant="outlined"></v-select>
-                                </v-col>
-                            </v-row>
-                            <v-row no-gutters>
-                                <v-col cols="12">
-                                    <div class="font-weight-medium">假別</div>
-                                    <v-select v-model="leaveForm.TakeLeaveTypeId"
-                                              :rules="rules.required"
-                                              :items="leaveItems"
-                                              item-title="text"
-                                              item-value="value"
-                                              density="compact"
-                                              variant="outlined"></v-select>
-                                </v-col>
-                                <v-col cols="12">
-                                    <div class="font-weight-medium">請假說明</div>
-                                    <v-textarea v-model="leaveForm.Memo"
-                                                :rules="rules.required2"
-                                                clear-icon="mdi-close-circle"
-                                                placeholder="...請填寫"
-                                                density="compact"
-                                                variant="outlined"
-                                                clearable>
-                                    </v-textarea>
-                                </v-col>
-                            </v-row>
+                                              placeholder="請填寫請假日期(起)"
+                                              type="date"
+                                              variant="outlined"
+                                              clearable></v-text-field>
+                            </v-col>
+                            <v-col cols="4">
+                                <v-select v-model="leaveForm.TSimeS"
+                                          :rules="rules.required"
+                                          :readonly="loading"
+                                          :items="tsItemS"
+                                          density="compact"
+                                          variant="outlined"></v-select>
+                            </v-col>
+                            <v-col cols="2">
+                                <v-select v-model="leaveForm.TSimeE"
+                                          :rules="rules.required"
+                                          :readonly="loading"
+                                          :items="tsItemE"
+                                          density="compact"
+                                          variant="outlined"></v-select>
+                            </v-col>
                         </v-row>
+                        <v-row no-gutters>
+                            <v-col cols="12">
+                                <div class="font-weight-medium">請假日期(迄)</div>
+                            </v-col>
+                            <v-col cols="6">
+                                <v-text-field v-model="leaveForm.TakeLeaveDateE"
+                                              :rules="rules.required"
+                                              placeholder="請填寫請假日期(迄)"
+                                              density="compact"
+                                              variant="outlined"
+                                              type="date"
+                                              clearable></v-text-field>
+                            </v-col>
+                            <v-col cols="4">
+                                <v-select v-model="leaveForm.TEimeS"
+                                          :rules="rules.required"
+                                          :items="teItemS"
+                                          density="compact"
+                                          variant="outlined"></v-select>
+                            </v-col>
+                            <v-col cols="2">
+                                <v-select v-model="leaveForm.TEimeE"
+                                          :rules="rules.required"
+                                          :items="teItemE"
+                                          density="compact"
+                                          variant="outlined"></v-select>
+                            </v-col>
+                        </v-row>
+                        <v-row no-gutters>
+                            <v-col cols="12">
+                                <div class="font-weight-medium">假別</div>
+                                <v-select v-model="leaveForm.TakeLeaveTypeId"
+                                          :rules="rules.required"
+                                          :items="leaveItems"
+                                          item-title="text"
+                                          item-value="value"
+                                          density="compact"
+                                          variant="outlined"></v-select>
+                            </v-col>
+                            <v-col cols="12">
+                                <div class="font-weight-medium">請假說明</div>
+                                <v-textarea v-model="leaveForm.Memo"
+                                            :rules="rules.required2"
+                                            clear-icon="mdi-close-circle"
+                                            placeholder="...請填寫"
+                                            density="compact"
+                                            variant="outlined"
+                                            clearable>
+                                </v-textarea>
+                            </v-col>
+                        </v-row>
+
                     </v-container>
                 </v-form>
             </v-card-text>
@@ -110,7 +108,7 @@
     import { ref, onMounted, watch } from 'vue';
     import { get, post, put, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
-    import { type TakeLeaveViewModel, type TakeLeaveDaysRule, type TakeLeave } from '@/types/apiInterface';
+    import { type TakeLeaveViewModel, type TakeLeaveType, type TakeLeave } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
 
@@ -160,66 +158,57 @@
         Memo: '',
         TakeLeaveTypeId: 0,
     });
-    
 
-    watch(() => props.add, (newVal) => {
-        initializeFieldForm(newVal);
-    });
-
-    watch(() => props.edit, (newVal) => {
-        initializeFieldForm(newVal);
-    });
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
     });
 
-    const initializeFieldForm = (data: any) => {
-        if (data) {
-            if (data.Id === 0) {
-                formTitle.value = "新增請假紀錄";
-                leaveForm.value = data;
-                leaveForm.value.TSimeS = "09";
-                leaveForm.value.TSimeE = "00";
-                leaveForm.value.TEimeS = "18";
-                leaveForm.value.TEimeE = "00";
-            }
-            else if (data.Id > 0) {
-                formTitle.value = "編輯請假紀錄";
-                leaveForm.value.TakeLeaveDateS = formatDateToString(data.TakeLeaveDateS, { pattern: 'YYYY-MM-DD' });
-                leaveForm.value.TakeLeaveDateE = formatDateToString(data.TakeLeaveDateE, { pattern: 'YYYY-MM-DD' });
-                leaveForm.value.TSimeS = new Date(data.TakeLeaveDateS).getHours().toString().padStart(2, '0');
-                leaveForm.value.TSimeE = new Date(data.TakeLeaveDateS).getMinutes().toString().padStart(2, '0');
-                leaveForm.value.TEimeS = new Date(data.TakeLeaveDateE).getHours().toString().padStart(2, '0');
-                leaveForm.value.TEimeE = new Date(data.TakeLeaveDateE).getMinutes().toString().padStart(2, '0');
-                leaveForm.value.Memo = data.Memo;
-                leaveForm.value.TakeLeaveTypeId = data.TakeLeaveDaysRuleId ?? '請選擇假別';
-                leaveForm.value.Id = data.Id;
-            }
+
+    watch(() => props.add, (newVal) => {
+        if (newVal) {
+            formTitle.value = "新增請假紀錄";
+            leaveForm.value = newVal;
+            leaveForm.value.TSimeS = "09";
+            leaveForm.value.TSimeE = "00";
+            leaveForm.value.TEimeS = "18";
+            leaveForm.value.TEimeE = "00";
         }
-    };
-
-    const closeDialog = () => {
-        emit('update:modelValue', !dialogVisible.value);
-    };
-
-    onMounted(async () => {
-        await getTakeLeaveDaysRule();
     });
 
-    const getTakeLeaveDaysRule = async () => {
-        const url = '/api/Main/TakeLeaveDaysRule';
+    watch(() => props.edit, (newVal) => {
+        if (newVal) {
+            formTitle.value = "編輯請假紀錄";
+            leaveForm.value = {
+                ...newVal,
+                TakeLeaveDateS: formatDateToString(newVal.TakeLeaveDateS, { pattern: 'YYYY-MM-DD' }),
+                TakeLeaveDateE: formatDateToString(newVal.TakeLeaveDateE, { pattern: 'YYYY-MM-DD' }),
+                TSimeS: new Date(newVal.TakeLeaveDateS).getHours().toString().padStart(2, '0'),
+                TSimeE: new Date(newVal.TakeLeaveDateS).getMinutes().toString().padStart(2, '0'),
+                TEimeS: new Date(newVal.TakeLeaveDateE).getHours().toString().padStart(2, '0'),
+                TEimeE: new Date(newVal.TakeLeaveDateE).getMinutes().toString().padStart(2, '0'),
+            };
+        }
+    });
+
+
+    onMounted(async () => {
+        await getTakeLeaveType();
+    });
+
+    const getTakeLeaveType = async () => {
+        const url = '/api/Main/TakeLeaveType';
 
         try {
-            const response: ApiResponse<TakeLeaveDaysRule[]> = await get<TakeLeaveDaysRule[]>(url);
+            const response: ApiResponse<TakeLeaveType[]> = await get<TakeLeaveType[]>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
                 if (data != null) {
                     const options: SelectedOption[] = data.map((item) => ({
-                        text: item.TakeLeaveType.TypeName,
+                        text: item.TypeName,
                         value: item.Id,
                     }));
-                    leaveItems.value = [{ text: '請選擇假別', value: 0 }, ...options];
+                    leaveItems.value = [{ text: '不限', value: 0 }, ...options];
                 }
             } else {
                 console.log(response.Message);
@@ -290,5 +279,9 @@
     const confirmResult = (bool: boolean) => {
         emit('result', bool);
         closeDialog();
+    };
+
+    const closeDialog = () => {
+        emit('update:modelValue', !dialogVisible.value);
     };
 </script>
