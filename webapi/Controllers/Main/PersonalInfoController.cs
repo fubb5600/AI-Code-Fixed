@@ -346,7 +346,7 @@ public class PersonalInfoController : ControllerBase
 
                             if (cert.FormFilesDTO != null)
                             {
-                                isSaveFile = SaveCerttificateFile(cert.FormFilesDTO, request.PersonalInfoId, certtificate.Id);
+                                isSaveFile = _fileManagementService.SaveCerttificateFile(cert.FormFilesDTO, request.PersonalInfoId, certtificate.Id);
                                 if (!isSaveFile)
                                 {
                                     return BadRequest("證照儲存失敗");
@@ -364,7 +364,7 @@ public class PersonalInfoController : ControllerBase
 
                             if (cert.FormFilesDTO != null)
                             {
-                                isSaveFile = SaveCerttificateFile(cert.FormFilesDTO, request.PersonalInfoId, isCertificate.Id);
+                                isSaveFile = _fileManagementService.SaveCerttificateFile(cert.FormFilesDTO, request.PersonalInfoId, isCertificate.Id);
                                 if (!isSaveFile)
                                 {
                                     return BadRequest("證照儲存失敗");
@@ -384,51 +384,7 @@ public class PersonalInfoController : ControllerBase
         }
     }
 
-    public bool SaveCerttificateFile(FormFilesDTO formFiles, int personalInfoId, int certtificateId)
-    {
-        try
-        {
-            var certificate = _certificateRepository.GetById(certtificateId);
-
-            if (certificate == null)
-            {
-                return false;
-            }
-
-            if (!string.IsNullOrEmpty(certificate.Path))
-            {
-                string fileFolder = Path.Combine(_webHostEnvironment.WebRootPath, certificate.Path);
-                if (System.IO.File.Exists(fileFolder))
-                {
-                    System.IO.File.Delete(fileFolder);
-                }
-            }
-
-            string fileName = "PersonalInfoFiles";
-            string filePath = Path.Combine(fileName, personalInfoId.ToString());
-
-            List<UploadFilesDTO> uploadFilesDTOs = _fileManagementService.UploadFile(filePath, formFiles);
-            if (uploadFilesDTOs.Count > 0)
-            {
-                foreach (var file in uploadFilesDTOs)
-                {
-                    certificate.FileName = file.FileName;
-                    certificate.UploadDate = file.UploadDate;
-                    certificate.Path = file.FilePath;
-
-                    _certificateRepository.Update(certificate);
-                }
-
-                return true;
-            }
-
-            return false;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    
     ///// <summary>
     ///// 刪除 個人資料管理
     ///// </summary>

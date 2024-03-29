@@ -139,7 +139,8 @@ builder.Services.AddTransient<IFamilyBackgroundRepository, FamilyBackgroundRepos
 builder.Services.AddTransient<ICertificateRepository, CertificateRepository>();
 builder.Services.AddTransient<ISkillRecordRepository, SkillRecordRepository>();
 builder.Services.AddTransient<IWorkExperienceRepository, WorkExperienceRepository>();
-
+builder.Services.AddTransient<IAnnualLeaveRepository, AnnualLeaveRepository>();
+builder.Services.AddTransient<ISettlementRepository, SettlementRepository>();
 
 //資料庫連線  
 //用擴充方法AddDbContext，將服務新增至容器

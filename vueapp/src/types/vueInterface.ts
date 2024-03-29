@@ -2,7 +2,7 @@ import {
     type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
     type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
     type UserInfoViewModel, type FieldLocation, type FieldLocationViewModel, type AnnouncePublishViewModel,
-    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel, type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel, type PersonalInfo, type PersonalInfoViewModel, type Authority, type Group
+    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel, type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel, type PersonalInfo, type PersonalInfoViewModel, type Authority, type Group, type AnnualLeaveSpecialAdd, type AnnualLeaveViewModel, type AnnualLeaveDaysViewModel
 } from '@/types/apiInterface';
 import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
 
@@ -65,6 +65,11 @@ export interface GroupEditDialogConfig {
     visible: boolean,
     add: Group | null,
     edit: Group | null
+}
+
+export interface SalaryEditDialogConfig {
+    visible: boolean,
+    add: AnnualLeaveViewModel | null
 }
 
 export interface DeleteDialogConfig {
@@ -211,6 +216,12 @@ export interface PersonalInfoEditDialogConfig {
 export interface PersonalInfoFormConfig {
     add: PersonalInfoViewModel | null
     edit: PersonalInfo | null,
+}
+
+export interface AnnualLeaveEditDialogConfig {
+    visible: boolean,
+    add: AnnualLeaveDaysViewModel | null
+    annual: any,
 }
 
 export interface MessageDialogConfig {

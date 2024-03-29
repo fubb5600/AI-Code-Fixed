@@ -103,7 +103,7 @@
     import { formatDateToString } from '@/utils/momentUtils';
 
     import BaseCard from "@/components/BaseCard.vue";
-    import SearchCard from '@/components/SearchCard.vue'
+    import SearchCard from '@/components/SearchCard.vue';
     import DeleteDialog from '@/components/DeleteDialog.vue';
     import MessageDialog from '@/components/MessageDialog.vue';
     import FieldWorkMasterCard from '@/views/main/field/fieldTabsComponents/FieldWorkMasterCard.vue';

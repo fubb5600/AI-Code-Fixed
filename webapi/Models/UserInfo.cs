@@ -40,6 +40,9 @@ namespace webapi.Models
         [Column(TypeName = "datetime")]
         public DateTime? EditDate { get; set; } = DateTime.Now;
 
+        [Display(Name = "預設夾帶年資")]
+        public int DefaultSeniority { get; set; } 
+
 
         #region 關聯表      
         public int? GroupId { get; set; }
@@ -50,6 +53,9 @@ namespace webapi.Models
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public virtual ICollection<SignIn>? SignIn { get; set; }
+
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public virtual ICollection<Settlement>? Settlement { get; set; }
         #endregion
     }
 }

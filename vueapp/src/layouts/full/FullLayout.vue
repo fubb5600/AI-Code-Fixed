@@ -53,6 +53,7 @@
 
                 if (data) {
                     localStorage.setItem('userGroup', JSON.stringify(data.GroupId));
+                    localStorage.setItem('userAuth', JSON.stringify(data.AuthList));
                     store.commit('SET_AUTH', data.AuthList);
                     store.commit('SET_ROLE', data.GroupId);
                 }

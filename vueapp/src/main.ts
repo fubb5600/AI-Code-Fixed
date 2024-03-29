@@ -56,7 +56,7 @@ app.directive('permission', (el, binding, vnode) => {
     } else {
         return el.disabled = !hasPermission;
     }
-});   
+});
 
 // ¨Ï¥Î Vue Router
 app.use(router);

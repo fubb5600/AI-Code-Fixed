@@ -19,6 +19,7 @@
     <Folder Include="src\services\" />
     <Folder Include="src\store\" />
     <Folder Include="src\plugins\" />
+    <Folder Include="src\views\main\attendance\annualLeaveTabsComponents\" />
   </ItemGroup>
   <ItemGroup>
     <TypeScriptConfiguration Remove="src\data\**" />

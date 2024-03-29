@@ -146,6 +146,9 @@
         TEimeE: '',
         Memo: '',
         TakeLeaveTypeId: 0,
+        FileName: '',
+        UploadDate: '',
+        Path: ''
     });
     const headers = ref([
         { title: '登錄日期', key: 'CreateDate' },

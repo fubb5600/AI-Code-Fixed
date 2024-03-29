@@ -15,6 +15,10 @@
         if (localStorage.getItem('userGroup')) {
             store.commit('SETUSERGROUP', Number(localStorage.getItem('userGroup')))
         }
+        if (localStorage.getItem('userAuth')) {
+            const userAuth = JSON.parse(localStorage.getItem('userAuth')!);
+            store.commit('SET_AUTH', userAuth);
+        }
         console.log(store.state);
         console.log('重新更新');
     });

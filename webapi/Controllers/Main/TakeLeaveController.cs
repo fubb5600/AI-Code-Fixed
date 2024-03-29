@@ -341,31 +341,4 @@ public class TakeLeaveController : ControllerBase
 
         return BadRequest();
     }
-
-    /// <summary>
-    /// 取得 特休資訊
-    /// </summary>
-    /// <param name="DateS">請假日期(起)</param> 
-    /// <param name="DateE">請假日期(迄)</param> 
-    /// <returns>查詢結果</returns>
-    [HttpGet("AnnualLeave")]
-    public IActionResult GetAnnualLeave([FromQuery] AnnualLeaveQueryViewModel query)
-    {
-        Expression<Func<TakeLeave, bool>> condition = item => true;
-       
-        if (query.DateS.HasValue)
-        {
-            condition = condition.And(item => item.TakeLeaveDateS >= query.DateS.Value);
-        }
-        if (query.DateE.HasValue)
-        {
-            condition = condition.And(item => item.TakeLeaveDateE < query.DateE.Value.AddDays(1));
-        }
-
-        condition = condition.And(item => (int)item.TakeLeaveTypeId == 1);
-
-        var annualLeave = _takeLeaveReponsitory.GetByCondition(condition);
-
-        return Ok(annualLeave ?? Enumerable.Empty<TakeLeave>());
-    }
 }

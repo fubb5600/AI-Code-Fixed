@@ -15,7 +15,9 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<TakeLeaveType> TakeLeaveType { get; set; } = null!;
     public virtual DbSet<FieldWork> FieldWork { get; set; } = null!;
     public virtual DbSet<FieldLocation> FieldLocation { get; set; } = null!;
+    public virtual DbSet<AnnualLeave> AnnualLeave { get; set; } = null!;
     public virtual DbSet<AnnualLeaveRule> AnnualLeaveRule { get; set; } = null!;
+    public virtual DbSet<Settlement> Settlement { get; set; } = null!;
     public virtual DbSet<AnnouncePublish> AnnouncePublish { get; set; } = null!;
     public virtual DbSet<AnnouncePublishFile> AnnouncePublishFile { get; set; } = null!;
     public virtual DbSet<EventCalendar> EventCalendar { get; set; } = null!;

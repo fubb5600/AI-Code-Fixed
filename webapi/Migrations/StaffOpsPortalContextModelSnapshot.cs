@@ -117,6 +117,52 @@ namespace webapi.Migrations
                     b.ToTable("AnnouncePublishFile");
                 });
 
+            modelBuilder.Entity("webapi.Models.AnnualLeave", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AnnualLeaveDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AnnualLeaveHours")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AnnualLeaveRuleId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Memo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<DateTime>("SettlementDateE")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime>("SettlementDateS")
+                        .HasColumnType("datetime");
+
+                    b.Property<bool>("Status")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnnualLeaveRuleId");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("AnnualLeave");
+                });
+
             modelBuilder.Entity("webapi.Models.AnnualLeaveRule", b =>
                 {
                     b.Property<int>("Id")
@@ -1081,6 +1127,38 @@ namespace webapi.Migrations
                     b.ToTable("ProjectManagement");
                 });
 
+            modelBuilder.Entity("webapi.Models.Settlement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreateDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Memo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("SettlementAmount")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SettlementHour")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserInfoId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserInfoId");
+
+                    b.ToTable("Settlement");
+                });
+
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
                     b.Property<int>("Id")
@@ -1492,6 +1570,9 @@ namespace webapi.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("DefaultSeniority")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("EditDate")
                         .HasColumnType("datetime");
 
@@ -1585,6 +1666,23 @@ namespace webapi.Migrations
                         .IsRequired();
 
                     b.Navigation("AnnouncePublish");
+                });
+
+            modelBuilder.Entity("webapi.Models.AnnualLeave", b =>
+                {
+                    b.HasOne("webapi.Models.AnnualLeaveRule", "AnnualLeaveRule")
+                        .WithMany()
+                        .HasForeignKey("AnnualLeaveRuleId");
+
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany()
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("AnnualLeaveRule");
+
+                    b.Navigation("UserInfo");
                 });
 
             modelBuilder.Entity("webapi.Models.Authority", b =>
@@ -1781,6 +1879,17 @@ namespace webapi.Migrations
                     b.Navigation("UserInfo");
                 });
 
+            modelBuilder.Entity("webapi.Models.Settlement", b =>
+                {
+                    b.HasOne("webapi.Models.UserInfo", "UserInfo")
+                        .WithMany("Settlement")
+                        .HasForeignKey("UserInfoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserInfo");
+                });
+
             modelBuilder.Entity("webapi.Models.SignIn", b =>
                 {
                     b.HasOne("webapi.Models.SignInStatusType", "SignInStatusType")
@@ -1969,6 +2078,8 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.UserInfo", b =>
                 {
+                    b.Navigation("Settlement");
+
                     b.Navigation("SignIn");
                 });
 #pragma warning restore 612, 618

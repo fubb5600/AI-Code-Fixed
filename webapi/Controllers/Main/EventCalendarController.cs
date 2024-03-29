@@ -57,8 +57,8 @@ public class EventCalendarController : ControllerBase
                             title = calendar.EventName,
                             start = calendar.StartDate,
                             end = calendar.EndDate,
-                            startStr = calendar.StartDate.ToString("yyyy-MM-ddTHH:mm:ss"),
-                            endStr = calendar.EndDate.ToString("yyyy-MM-ddTHH:mm:ss"),
+                            //startStr = calendar.StartDate.ToString("yyyy-MM-ddTHH:mm:ss"),
+                            //endStr = calendar.EndDate.ToString("yyyy-MM-ddTHH:mm:ss"),
                             allDay = calendar.AllDay,
                             backgroundColor = calendar.Color,
                             extendedProps = new ExtendedPropsViewModel

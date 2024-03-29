@@ -434,7 +434,38 @@ export interface AuthViewModel {
     AuthList: []
 }
 
+export interface AnnualLeaveViewModel {
+    Id: number,
+    EnglishName: string,
+    Seniority: string,
+    SettlementDateS: string,
+    SettlementDateE: string,
+    AnnualLeaveDays: number,
+    UsedHours: string,
+    UnUseHours: string,
+    UserInfoId: number,
+    AnnualLeaveRuleId: number,
+    Settlements: SettlementViewModel[]
+}
 
+export interface SettlementViewModel {
+    Id: number,
+    SettlementAmount: number,
+    SettlementHour: number,
+    Memo: string,
+    UserInfoId: number,
+    Price: number | null
+}
+
+export interface AnnualLeaveDaysViewModel {
+    Id: number,
+    SettlementDateS: string,
+    SettlementDateE: string,
+    AnnualLeaveDays: number,
+    Memo: string,
+    Status: boolean
+    UserInfoId: number
+}
 
 // Model
 export interface UserInfo {
@@ -496,20 +527,23 @@ export interface FieldWork {
     FieldLocationId: number,
 }
 
-export interface TakeLeaveSetting {
+export interface AnnualLeave {
     Id: number,
-    Year: number,
-    CalculateSign: string,
-    TakeLeaveHourSet: string,
-    RestDateS: string,
-    RestDateE: string,
-    Memo: string,
-    EditDate: string,
+    AnnualLeaveYears: number,
+    Seniority: string,
+    SettlementDateS: string,
+    SettlementDateE: string,
+    AnnualLeaveDays: string,
+    AnnualLeaveHours: string,
+    UsedHours: string,
+    UnUsedHours: string,
+    Settlement: string,
+    ApprovalStatus: null,
+    ApprovalDate: string,
+    ApprovalContent: string,
     UserInfoId: number,
-    TakeLeaveTypeId: number,
-    AnnualLeaveRuleId: number,
-    LeaveSetterId: number,
-    TakeLeaveDaysRuleId: number
+    ApprovalPersonId: number,
+    AnnualLeaveRuleId: number
 }
 
 export interface AnnualLeaveRule {
@@ -760,4 +794,12 @@ export interface Certificate {
     UploadDate: string,
     Path: string,
     PersonalInfoId: number
+}
+
+export interface Settlement {
+    Id: number,
+    SettlementAmount: number,
+    SettlementHour: number,
+    Memo: string,
+    UserInfoId: number
 }

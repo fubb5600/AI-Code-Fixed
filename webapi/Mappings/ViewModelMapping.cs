@@ -43,6 +43,9 @@ namespace webapi.Mappings
             CreateMap<SkillRecordViewModel, SkillRecord>();
             CreateMap<CertificateViewModel, Certificate>();
             CreateMap<AuthorityViewModel, Authority>();
+            CreateMap<Settlement,SettlementViewModel>();
+            CreateMap<SettlementViewModel, Settlement>();
+            CreateMap<AnnualLeaveDaysViewModel, AnnualLeave>();
         }
     }
 }
