@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
@@ -17,12 +17,14 @@ public class CompanyBenefitsController : ControllerBase
 {
     private readonly TokenService _tokenService;
     private readonly ICompanyBenefitsRepository _companyBenefitsRepository;
+    private readonly IFeeApplyRepository _feeApplyRepository;
     private readonly IMapper _mapper;
 
-    public CompanyBenefitsController(TokenService tokenService,ICompanyBenefitsRepository companyBenefitsRepository, IMapper mapper)
+    public CompanyBenefitsController(TokenService tokenService,ICompanyBenefitsRepository companyBenefitsRepository, IFeeApplyRepository feeApplyRepository, IMapper mapper)
     {
         _tokenService = tokenService;
         _companyBenefitsRepository = companyBenefitsRepository;
+        _feeApplyRepository = feeApplyRepository;
         _mapper = mapper;
     }
 
@@ -38,14 +40,21 @@ public class CompanyBenefitsController : ControllerBase
 
         if (query.IEDate.HasValue)
         {
-            var year = query.IEDate.Value.Year;
-            var month = query.IEDate.Value.Month;
-            var daysInMonth = DateTime.DaysInMonth(year, month);
-            var datetimeS = new DateTime(year, month, 1);
-            var datetimeE = new DateTime(year, month, daysInMonth);
+            var targetDate = query.IEDate.Value.Date;
+            var nextDay = targetDate.AddDays(1);
 
-            condition = condition.And(item => item.IEDate >= datetimeS);
-            condition = condition.And(item => item.IEDate < datetimeE.AddDays(1));
+            condition = condition.And(item => item.IEDate >= targetDate);
+            condition = condition.And(item => item.IEDate < nextDay);
+        }
+        
+        if (query.DateS.HasValue)
+        {
+            condition = condition.And(item => item.IEDate >= query.DateS.Value.Date);
+        }
+        
+        if (query.DateE.HasValue)
+        {
+            condition = condition.And(item => item.IEDate <= query.DateE.Value.Date);
         }
 
         var companyBenefits = _companyBenefitsRepository.GetByCondition(condition);
@@ -114,6 +123,27 @@ public class CompanyBenefitsController : ControllerBase
                 companyBenefits.UserInfoId = userDTO.UserInfoId;
 
                 _companyBenefitsRepository.Add(companyBenefits);
+
+                if (companyBenefits.Type == "Expense")
+                {
+                    var feeApply = new FeeApply
+                    {
+                        ProductName = companyBenefits.ProductName,
+                        Type = "福利金",
+                        Unit = "式",
+                        Count = 1,
+                        Price = companyBenefits.Price,
+                        ReceiptNumber = companyBenefits.ReceiptNumber,
+                        InvoiceNumber = string.Empty,
+                        InvoiceDate = companyBenefits.IEDate,
+                        Memo = companyBenefits.Memo,
+                        UserInfoId = userDTO.UserInfoId,
+                        PaymentTypeId = webapi.Enums.PaymentTypeEnum.管銷成本,
+                        FeeApplyApprovalId = null
+                    };
+
+                    _feeApplyRepository.Add(feeApply);
+                }
 
                 return StatusCode(201, "儲存成功");
             }

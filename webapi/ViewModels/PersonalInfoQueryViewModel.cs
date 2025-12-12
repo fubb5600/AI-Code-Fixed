@@ -3,5 +3,5 @@
 public class PersonalInfoQueryViewModel
 {
     public int Role { get; set; }
-    public string? EnglishName { get; set; } 
+    public string? KeyWords { get; set; }
 }

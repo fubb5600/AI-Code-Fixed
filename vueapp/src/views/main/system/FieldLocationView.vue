@@ -44,17 +44,17 @@
                 <v-btn prepend-icon="mdi-magnify" color="primary" @click="searchItem" :loading="loading">
                     查詢
                 </v-btn>
-                <v-btn prepend-icon="mdi-plus" color="secondary" @click="addFieldLocation">
+                <v-btn v-permission="[59]" prepend-icon="mdi-plus" color="secondary" @click="addFieldLocation">
                     新增
                 </v-btn>
-                <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                <v-btn v-permission="[62]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                     匯出
                 </v-btn>
 
                 <v-spacer></v-spacer>
                 <div v-if="selected.length > 0">
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFieldLocation(selected)">
+                    <v-btn v-permission="[61]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFieldLocation(selected)">
                         刪除
                     </v-btn>
                 </div>
@@ -76,8 +76,8 @@
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editFieldLocation(item)">mdi-lead-pencil</v-icon>
-                        <v-icon color="primary" @click="deleteFieldLocation(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[60]" color="primary" @click="editFieldLocation(item)">mdi-lead-pencil</v-icon>
+                        <v-icon v-permission="[61]" color="primary" @click="deleteFieldLocation(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>
@@ -107,7 +107,7 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const actionMode = ref('');
     const selected = ref<number[]>([]);

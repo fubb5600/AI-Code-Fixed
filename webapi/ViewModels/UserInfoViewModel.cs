@@ -10,4 +10,6 @@ public class UserInfoViewModel
     public int GroupId { get; set; } 
     public DateTime OnBoardDate { get; set; }               
     public bool? Status { get; set; }
+    public int? CompanyId { get; set; }
+
 }

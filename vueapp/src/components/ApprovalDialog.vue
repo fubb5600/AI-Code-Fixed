@@ -18,9 +18,9 @@
                 </v-textarea>
             </v-card-text>
             <v-card-actions class="justify-end bg-warning px-6 py-5">
-                <v-btn color="secondary" variant="flat" size="large" @click="updateData(true)" v-if="props.kind == 'paymentStatus' || props.kind == 'approvalStatus' || props.kind == 'stampApprovalStatus' || props.kind == 'takeApprovalStatus'">通過</v-btn>
-                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.kind == 'stampApprovalStatus'">不通過</v-btn>
-                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.kind == 'approvalStatus'">退件</v-btn>
+                <v-btn color="secondary" variant="flat" size="large" @click="updateData(true)" v-if="props.kind == 'paymentStatus' || props.kind == 'approvalStatus' || props.kind == 'stampApprovalStatus' || props.kind == 'takeApprovalStatus'">同意</v-btn>
+                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.kind == 'stampApprovalStatus'">不同意</v-btn>
+                <v-btn color="error" variant="flat" size="large" @click="updateData(false)" v-if="props.kind == 'approvalStatus'">不同意</v-btn>
                 <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog" v-if="props.kind == 'paymentStatus' || props.kind == 'takeApprovalStatus'">關閉</v-btn>
             </v-card-actions>
         </v-card>
@@ -59,8 +59,8 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
     }>();
 
 
@@ -69,10 +69,15 @@
     const url = ref('');
     const dialogVisible = ref(false);
 
-
-
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
+        if (newVal) {
+            // 對話框開啟時初始化 
+            content.value = props.content;
+        } else {
+            // 對話框關閉時清空 content（可選）
+            content.value = '';
+        }
     });
 
     watch(() => props.content, (newVal) => {
@@ -133,6 +138,8 @@
     };
 
     const closeDialog = () => {
+        console.log(999)
+        console.log(content.value)
         emit('update:modelValue', !dialogVisible.value);
     };
 

@@ -12,7 +12,7 @@
                 <v-container>
                     <v-form ref="companyBenefitsFormRef">
                         <v-row class="pb-4">
-                            <v-col cols="5">
+                            <v-col cols="3">
                                 <div class="font-weight-bold">帳上餘額</div>
                                 <v-text-field v-model="Balance"
                                               density="compact"
@@ -20,8 +20,16 @@
                                               readonly>
                                 </v-text-field>
                             </v-col>
-                            <v-col cols="5">
-                                <div class="font-weight-bold">收支日期</div>
+                            <v-col cols="3">
+                                <div class="font-weight-bold">收入金額</div>
+                                <v-text-field v-model="IncomeBalance"
+                                              density="compact"
+                                              variant="outlined"
+                                              >
+                                </v-text-field>
+                            </v-col>
+                            <v-col cols="3">
+                                <div class="font-weight-bold">收入日期</div>
                                 <v-text-field v-model="IEDDate"
                                               :rules="rules.required"
                                               type="date"
@@ -31,7 +39,7 @@
                             </v-col>
 
                             <v-col cols="2">
-                                <v-btn color="primary" variant="flat" size="large" class="mt-6" :loading="loading" @click="searchItem">確定新增</v-btn>
+                                <v-btn color="primary" variant="flat" size="large" class="mt-6" :loading="loading" @click="quickAddIncome">確定新增</v-btn>
                             </v-col>
                         </v-row>
                     </v-form>
@@ -45,7 +53,7 @@
                                       :items="companyBenefitsData">
                             <template v-slot:top>
                                 <v-toolbar flat>
-                                    <v-toolbar-title> {{ formatDateToString(IEDDate,{ pattern: 'YYYY-MM' }) }}月份 收支明細表</v-toolbar-title>
+                                    <v-toolbar-title> {{ formatDateToString(IEDDate,{ pattern: 'YYYY-MM-DD' }) }} 收支明細表</v-toolbar-title>
                                 </v-toolbar>
                             </template>
                             <template v-slot:item.IEDate="{ value }">
@@ -78,7 +86,7 @@
 
 <script setup lang="ts">
     import { ref, onMounted,watch } from 'vue';
-    import { get, del, type ApiResponse } from '@/services/api';
+    import { get, post, del, type ApiResponse } from '@/services/api';
     import { RULES } from '@/constants/constants';
     import { type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsQueryViewModel, type CompanyBenefitsStatisticsViewModel, type DeleteViewModel } from '@/types/apiInterface';
     import { type CompanyBenefitsFormDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
@@ -106,9 +114,9 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
-        'delete': [val: Number]
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
+        'delete': [val: number]
     }>();
 
 
@@ -119,6 +127,7 @@
     const loading = ref(false);
     const rules = ref(RULES);
     const Balance = ref(0);
+    const IncomeBalance = ref(0);
     const IEDDate = ref('');
     const companyBenefitsFormRef = ref<HTMLFormElement | null>(null); //用ref獲取DOM元素定義寫法
     const companyBenefitsData = ref<CompanyBenefits[] | null>([]);
@@ -139,9 +148,8 @@
         { title: '收支日期', key: 'IEDate' },
         { title: '單據(發票)號碼', key: 'ReceiptNumber', sortable: false },
         { title: '類別', key: 'ProductType', sortable: false },
-        { title: '品名', key: 'ProductName', sortable: false },
+        { title: '項目', key: 'ProductName', sortable: false },
         { title: '金額', key: 'Price' },
-        { title: '備註', key: 'Memo', sortable: false },
         { title: '動作', key: 'Action', sortable: false ,align:'center'},
     ]);
     const expenseFormDialog = ref<CompanyBenefitsFormDialogConfig>({
@@ -171,14 +179,17 @@
     });
 
     watch(() => props.add, (newVal) => {
-        formTitle.value = '新增收支';
+        formTitle.value = '新增支出';
     });
 
     watch(() => props.edit, (newVal) => {
         if (newVal) {
             formTitle.value = '編輯收支';
             IEDDate.value = newVal.MonthYear;
-            companyBenefitsData.value = newVal.CompanyBenefits;
+            companyBenefitsData.value = (newVal.CompanyBenefits || []).map(it => ({
+                ...it,
+                Type: it.Type === '收入' ? 'Income' : it.Type === '支出' ? 'Expense' : it.Type
+            }));
             show.value = true;
         }
     });
@@ -204,12 +215,17 @@
         try {
             const response: ApiResponse<CompanyBenefits[]> = await get<CompanyBenefits[]>(url, param);
             if (response.StatusCode === 200) {
-                const data = response.Data;
-                companyBenefitsData.value = data || [];
+                const data = response.Data || [];
+                companyBenefitsData.value = data.map(it => ({
+                    ...it,
+                    Type: it.Type === '收入' ? 'Income' : it.Type === '支出' ? 'Expense' : it.Type
+                }));
                 show.value = true;
             } else {
                 companyBenefitsData.value = [];
             }
+
+            // 不合併 FeeApply 至 CompanyBenefits，避免重複統計
         } catch (error: any) {
             confirmResult(false);
         }
@@ -225,8 +241,11 @@
         try {
             const response: ApiResponse<CompanyBenefits[]> = await get<CompanyBenefits[]>(url);
             if (response.StatusCode === 200) {
-                const data = response.Data;
-                companyBenefitsAllData.value = data || [];
+                const data = response.Data || [];
+                companyBenefitsAllData.value = data.map(it => ({
+                    ...it,
+                    Type: it.Type === '收入' ? 'Income' : it.Type === '支出' ? 'Expense' : it.Type
+                }));
                 calculateBalance();
             } else {
                 openErrorDialog(response.Message);
@@ -260,11 +279,53 @@
         }
     };
 
-    const addIncome = () => {
+    const quickAddIncome = async () => {
+        const { valid } = await companyBenefitsFormRef.value?.validate();
+        if (!valid) return;
+        
+        if (!IncomeBalance.value || IncomeBalance.value <= 0) {
+            openErrorDialog('請輸入有效的收入金額');
+            return;
+        }
+
+        loading.value = true;
         actionMode.value = '新增';
-        incomeFormDialog.value.add = Object.assign({}, defaultData.value);
-        incomeFormDialog.value.add = { ...defaultData.value, Type: 'Income', IEDate: IEDDate.value };
-        incomeFormDialog.value.visible = true;
+
+        const url = '/api/Main/CompanyBenefits';
+        const data: CompanyBenefitsViewModel = {
+            Id: 0,
+            Type: 'Income',
+            IEDate: new Date(IEDDate.value).toISOString().split('T')[0],
+            ReceiptNumber: '',
+            ProductName: '收入',
+            ProductType: '收入',
+            Price: IncomeBalance.value,
+            Memo: '',
+            UserInfoId: 0
+        };
+
+        try {
+            const response: ApiResponse<any> = await post<any>(url, data);
+            if (response.StatusCode === 201) {
+                openSuccessDialog('收入新增成功！');
+                IncomeBalance.value = 0;
+                await searchAllItem();
+                await searchItem();
+            } else {
+                openErrorDialog('收入新增失敗！');
+            }
+        } catch (error: any) {
+            openErrorDialog('收入新增失敗：' + error.message);
+        }
+
+        loading.value = false;
+    };
+
+    const addIncome = async () => {
+        // 直接調用快速新增收入功能，不打開表單對話框
+        await quickAddIncome();
+        // 新增成功後關閉對話框，跳轉到外面的大表
+        closeDialog();
     };
 
     const addExpense = () => {
@@ -321,7 +382,7 @@
         companyBenefitsAllData.value?.forEach(item => {
             if (item.Type === 'Income') {
                 income += item.Price;
-            } else if (item.Type === 'Expense') {
+            } else if (item.Type === 'Expense' && item.ProductName === '支出') {
                 expense += item.Price;
             }
         });

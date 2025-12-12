@@ -64,18 +64,18 @@
 
             <v-row justify="end">
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                    <v-btn v-permission="[26]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                         匯出
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addStampApply">
+                    <v-btn v-permission="[23]" prepend-icon="mdi-plus" color="secondary" @click="addStampApply">
                         新增
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiStampApply(selected)">
+                    <v-btn v-permission="[25]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiStampApply(selected)">
                         刪除
                     </v-btn>
                 </v-col>
@@ -87,9 +87,10 @@
                               :headers="headers"
                               :items="stampApplyData"
                               item-value="Id"
-                              :sort-by="[{ key: 'CreateDate', order: 'desc' }]"
+                              :sort-by="[{ key: 'StampDate', order: 'desc' }]"
                               return-object
-                              show-select>
+                              show-select
+                              item-selectable="selectable">
                     <template v-slot:item.CreateDate="{ value }">
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
@@ -97,13 +98,21 @@
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
                     </template>
                     <template v-slot:item.ApprovalStatus="{ item }">
-                        <td><v-btn v-permission="[27]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'stampApprovalStatus')"></v-btn></td>
+                        <!--<td><v-btn v-permission="[27]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'stampApprovalStatus')"></v-btn></td>-->
+                        <td>
+                            <div v-if="getRoleTemplate ()">
+                                <span :class="{'text-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true,'text-error': bindApproval(item, 'style', 'ApprovalStatus') === false}">{{ bindApproval(item, 'text', 'ApprovalStatus') }}</span>
+                            </div>
+                            <div v-else>
+                                <v-btn v-permission="[27]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item, 'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="item.ApprovalStatus== null ? editApproval(item, 'stampApprovalStatus') : null"></v-btn>
+                            </div>
+                        </td>
                     </template>
                     <template v-slot:item.Action="{ item }">
                         <div>
-                            <v-icon color="primary" @click="editStampApply(item)">mdi-lead-pencil</v-icon>
-                            <v-icon color="primary" @click="detailStampApply(item)">mdi-file-multiple</v-icon>
-                            <v-icon color="primary" @click="deleteStampApply(item.Id)">mdi-delete</v-icon>
+                            <v-icon v-permission="[70]" color="primary" @click="detailStampApply(item)">mdi-file-multiple</v-icon>
+                            <v-icon v-permission="[24]" color="primary" @click="item.ApprovalStatus== null ? editStampApply(item) : null">mdi-lead-pencil</v-icon>
+                            <v-icon v-permission="[25]" color="primary" @click="item.ApprovalStatus== null ? deleteStampApply(item.Id) : null">mdi-delete</v-icon>
                         </div>
                     </template>
                 </v-data-table>
@@ -122,6 +131,7 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
+    import { useStore } from 'vuex';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type StampApplyEditDialogConfig, type StampApplyDetailDialogConfig, type DeleteDialogConfig, type MessageDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
     import { type StampApply, type StampApplyViewModel, type DeleteViewModel, type StampType, type DocumentType, type StampApplyQueryViewModel } from '@/types/apiInterface';
@@ -141,6 +151,7 @@
         value: number | null;
     }
 
+    const store = useStore();
     const isManager = ref(true); // 管理者
     const show = ref(false);
     const selected = ref([]);
@@ -168,9 +179,9 @@
         ApprovalPersonId: 0
     });
     const headers = ref([
-        { title: '申請人', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
-        { title: '登錄日期', key: 'CreateDate', sortable: false },
-        { title: '用印日期', key: 'StampDate', sortable: false },
+        { title: '申請人', key: 'UserInfo.EnglishName', align: 'start' },
+        { title: '登錄日期', key: 'CreateDate' },
+        { title: '用印日期', key: 'StampDate'},
         { title: '用印文書類別', key: 'DocumentType.TypeName' },
         { title: '印章類別', key: 'StampType.TypeName' },
         { title: '用印單位', key: 'FieldLocation.UnitName' },
@@ -219,6 +230,15 @@
         await searchItem();
     });
 
+    const getRoleTemplate = () => {
+        if (Number(store.state.Role) === 3) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
+
     const searchItem = async () => {
         const url = '/api/Main/StampApply';
         const param: StampApplyQueryViewModel =
@@ -233,10 +253,14 @@
         loading.value = true;
 
         try {
+
             const response: ApiResponse<StampApply[]> = await get<StampApply[]>(url, param);
             if (response.StatusCode === 200) {
                 const data = response.Data;
-                stampApplyData.value = data || [];
+                stampApplyData.value = (data || []).map(item => ({
+                    ...item,
+                    selectable: item.ApprovalStatus == null ? true : false
+                }));
             } else {
                 openErrorDialog(response.Message);
             }
@@ -376,7 +400,11 @@
         else if (Status == false) {
             isFinish = false;
         }
-
+        else {
+            if (Number(store.state.Role) === 3) {
+                isFinish = false;
+            }
+        }
 
         switch (func) {
             case 'style':
@@ -385,13 +413,18 @@
 
             case 'text':
                 if (Status == true) {
-                    return '通過';
+                    return '已審核';
                 }
                 else if (Status == false) {
-                    return '不通過';
+                    return '不同意';
                 }
                 else {
-                    return '審核';
+                    if (Number(store.state.Role) === 3) {
+                        return '未審核';
+                    }
+                    else {
+                        return '審核';
+                    }
                 }
                 break;
 

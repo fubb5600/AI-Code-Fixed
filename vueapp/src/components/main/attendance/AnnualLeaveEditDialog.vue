@@ -16,6 +16,7 @@
                                 <div class="font-weight-bold">員工</div>
                                 <v-select v-model="annualForm.UserInfoId"
                                           :items="userItems"
+                                          :rules="rules.required"
                                           item-title="text"
                                           item-value="value"
                                           density="compact"

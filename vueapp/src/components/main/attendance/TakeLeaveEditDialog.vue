@@ -17,7 +17,7 @@
                             </v-col>
                             <v-col cols="6">
                                 <v-text-field v-model="leaveForm.TakeLeaveDateS"
-                                              :rules="rules.required"
+                                              :rules="[rules.required,dateValidator]"
                                               density="compact"
                                               placeholder="請填寫請假日期(起)"
                                               type="date"
@@ -47,7 +47,7 @@
                             </v-col>
                             <v-col cols="6">
                                 <v-text-field v-model="leaveForm.TakeLeaveDateE"
-                                              :rules="rules.required"
+                                              :rules="[rules.required,dateValidator]"
                                               placeholder="請填寫請假日期(迄)"
                                               density="compact"
                                               variant="outlined"
@@ -82,8 +82,7 @@
                             </v-col>
                             <v-col cols="12">
                                 <div class="font-weight-medium">請假說明</div>
-                                <v-textarea v-model="leaveForm.Memo"
-                                            :rules="rules.required2"
+                                <v-textarea v-model="leaveForm.Memo"                                            
                                             clear-icon="mdi-close-circle"
                                             placeholder="...請填寫"
                                             density="compact"
@@ -123,6 +122,9 @@
             </v-card-actions>
         </v-card>
     </v-dialog>
+
+    <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
+
 </template>
 
 <script setup lang="ts">
@@ -131,7 +133,12 @@
     import { RULES } from '@/constants/constants';
     import { type TakeLeaveViewModel, type TakeLeaveType, type TakeLeave, type FileViewModel } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
+    import { useStore } from 'vuex';
+    import MessageDialog from '@/components/MessageDialog.vue';
+    import { type MessageDialogConfig } from '@/types/vueInterface';
 
+
+    const store = useStore();
 
     const props = defineProps({
         modelValue: {
@@ -176,7 +183,11 @@
         TSimeE:'',
         TakeLeaveDateE: '',
         TEimeS: '',
-        TEimeE:'',
+        TEimeE: '',
+        LunchS: '',
+        LunchE: '',
+        WorkS: '',
+        WorkE: '',
         Memo: '',
         TakeLeaveTypeId: 0,
         FileName: '',
@@ -194,14 +205,25 @@
         if (newVal) {
             formTitle.value = "新增請假紀錄";
             leaveForm.value = newVal;
-            leaveForm.value.TSimeS = "09";
-            leaveForm.value.TSimeE = "00";
-            leaveForm.value.TEimeS = "18";
-            leaveForm.value.TEimeE = "00";
+            //leaveForm.value.TSimeS = "09";
+            //leaveForm.value.TSimeE = "00";
+            //leaveForm.value.TEimeS = "18";
+            //leaveForm.value.TEimeE = "00";
+
+            const [hours, minuts] = store.state.UserData.Company.WorkHourStart.split(':');
+            const [houre, minute] = store.state.UserData.Company.WorkHourEnd.split(':');
+            leaveForm.value.TSimeS = hours;
+            leaveForm.value.TSimeE = minuts;
+            leaveForm.value.TEimeS = houre;
+            leaveForm.value.TEimeE = minute;
+            leaveForm.value.WorkS = store.state.UserData.Company.WorkHourStart;
+            leaveForm.value.WorkE = store.state.UserData.Company.WorkHourEnd;
+            leaveForm.value.LunchS = store.state.UserData.Company.LunchBreakStart;
+            leaveForm.value.LunchE = store.state.UserData.Company.LunchBreakEnd;
         }
     });
 
-    watch(() => props.edit, (newVal) => {
+    watch(() => props.edit, (newVal) => {      
         if (newVal) {
             formTitle.value = "編輯請假紀錄";
             leaveForm.value = {
@@ -212,14 +234,28 @@
                 TSimeE: new Date(newVal.TakeLeaveDateS).getMinutes().toString().padStart(2, '0'),
                 TEimeS: new Date(newVal.TakeLeaveDateE).getHours().toString().padStart(2, '0'),
                 TEimeE: new Date(newVal.TakeLeaveDateE).getMinutes().toString().padStart(2, '0'),
+                WorkS: store.state.UserData.Company.WorkHourStart,
+                WorkE: store.state.UserData.Company.WorkHourEnd,
+                LunchS: store.state.UserData.Company.LunchBreakStart,
+                LunchE: store.state.UserData.Company.LunchBreakEnd,
             };
         }
     });
 
-
     onMounted(async () => {
         await getTakeLeaveType();
     });
+
+    //日期起不可大於日期迄
+    const dateValidator = (value: string) => {
+        if (leaveForm.value.TakeLeaveDateS.trim() !== "" && leaveForm.value.TakeLeaveDateE.trim() !== "") {
+            if (leaveForm.value.TakeLeaveDateS > leaveForm.value.TakeLeaveDateE) {
+                return '請重新選擇日期';
+            }
+        }
+        return true;
+    };
+
 
     const getTakeLeaveType = async () => {
         const url = '/api/Main/TakeLeaveType';
@@ -243,8 +279,88 @@
         }
     };
 
-    const save = () => {
-        if (props.add?.Id === 0) {
+    //確認是否還有特休假可以使用
+    const checkIsAddTakeLeave = async () => {
+        const url = '/api/Main/AnnualLeave';
+        const param: AnnualLeaveViewModel = {
+            UserInfoId: store.state.UserData.Id,
+            TakeLeaveId: leaveForm.value.Id
+        };
+
+        let IsAdd = false;
+        let Hours = 0;
+        try {
+            const response: ApiResponse<AnnualLeaveViewModel[]> = await get<AnnualLeaveViewModel[]>(url, param);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                //特休剩餘時數
+                Hours = data.filter(i => i.SettlementDateS <= leaveForm.value.TakeLeaveDateS && i.SettlementDateE >= leaveForm.value.TakeLeaveDateE)!.reduce((sum, item) => sum + item.UnUseHours, 0);
+                if (Hours > 0) {
+                    //請假時數
+                    const takeLeaveHours = await calculateTakeLeaveTime();
+                    if (Hours >= takeLeaveHours) {
+                        IsAdd = true;
+                    }
+                    else {
+                        IsAdd = false;
+                    }
+                }
+                else {
+                    IsAdd = false;
+                }
+            } else {
+                IsAdd = false;
+            }
+        } catch (error: any) {
+            IsAdd = false;
+        }
+
+        return { IsAdd, Hours }
+    };
+
+    //計算當前請特休假時數
+    const calculateTakeLeaveTime = async () => {
+        let hours = 0;
+        const url = '/api/Main/TakeLeave/GetTakeLeaveTotalHours';
+        const data = leaveForm.value;
+
+        try {
+            const response: ApiResponse<any> = await get<any>(url, data);
+            if (response.StatusCode === 200) {
+                hours = response.Data;
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error.message);
+        }
+        return hours;
+    };
+
+    const save = async () => {
+        const { valid } = await leaveFormRef.value?.validate();
+        if (!valid) return;
+
+        //先確認日期起迄非空白
+        if (leaveForm.value.TakeLeaveDateS === '' || leaveForm.value.TakeLeaveDateE === '') {
+            return;
+        }      
+
+        //如果假別是特休，先確認有剩餘時數才允許送出
+        if (leaveForm.value.TakeLeaveTypeId === 1) {
+            const result = await checkIsAddTakeLeave();
+            if (!result.IsAdd) {
+                if (props.add !== null) {
+                    openErrorDialog(`可使用特休時數為 ${result.Hours} 小時`);
+                }
+                else {
+                    openErrorDialog(`可使用特休時數為 ${result.Hours} 小時\n(包含原請假時數)`);
+                }
+                return;
+            }       
+        }
+        
+        if (props.add !== null) {
             addData();
         }
         else {
@@ -255,7 +371,7 @@
     const addData = async () => {
         const { valid } = await leaveFormRef.value?.validate();
         if (!valid) return;
-
+        
         loading.value = true;
 
         const url = '/api/Main/TakeLeave';
@@ -319,11 +435,11 @@
 
         try {
             const response: ApiResponse<any> = await post<any>(url, formData, 'formData');
-            if (response.StatusCode === 201) {
-                confirmResult(true);
-            } else {
-                confirmResult(false);
-            }
+            //if (response.StatusCode === 201) {
+            //    confirmResult(true);
+            //} else {
+            //    confirmResult(false);
+            //}
         } catch (error: any) {
             console.error(error.message);
             confirmResult(false);
@@ -362,4 +478,21 @@
     const closeDialog = () => {
         emit('update:modelValue', !dialogVisible.value);
     };
+
+    const messageDialog = ref<MessageDialogConfig>({
+        visible: false,
+        title: '',
+        message: '',
+        iconConfig: null,
+    });
+
+    const openErrorDialog = (message: string) => {
+        messageDialog.value.visible = true;
+        messageDialog.value.title = '失敗';
+        messageDialog.value.message = `${message}`;
+        messageDialog.value.iconConfig = {
+            material: 'mdi-alert-circle-outline',
+            color: 'error',
+        };
+    }
 </script>

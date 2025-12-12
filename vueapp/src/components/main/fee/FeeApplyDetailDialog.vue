@@ -9,11 +9,11 @@
             </v-card-title>
             <v-divider></v-divider>
 
-            <v-card-item class="pa-10">
-                <div class="mt-8">
-                    <FeeApplyTable :data="feeApplyData" :func="false" />
-                </div>
-            </v-card-item>
+           <v-card-item class="pa-10">
+               <div class="mt-8">
+                   <FeeApplyTable :data="feeApplyData" :func="''" />
+               </div>
+           </v-card-item>
 
             <v-card-actions class="justify-end bg-warning px-6 py-5">
                 <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog">關閉</v-btn>
@@ -47,8 +47,8 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
     }>();
 
     const formTitle = ref('');
@@ -61,7 +61,7 @@
     });
 
     watch(() => props.title, (newVal) => {
-        formTitle.value = `檢視 [${newVal}] 費用清單`;
+        formTitle.value = newVal;
     });
 
     watch(() => props.modelValue, (newVal) => {

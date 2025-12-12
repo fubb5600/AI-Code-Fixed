@@ -56,6 +56,14 @@ namespace webapi.Models
 
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public virtual ICollection<Settlement>? Settlement { get; set; }
+
+
+        public int? CompanyId { get; set; }
+
+        [ForeignKey("CompanyId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public virtual Company? Company { get; set; }
+
         #endregion
     }
 }

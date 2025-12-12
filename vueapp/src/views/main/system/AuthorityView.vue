@@ -38,7 +38,7 @@
                 <v-spacer></v-spacer>
                 <div v-if="selected.length > 0">
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiGroup(selected)">
+                    <v-btn v-permission="[58]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiGroup(selected)">
                         刪除
                     </v-btn>
                 </div>
@@ -59,8 +59,8 @@
                         <td>{{ formatDateToString(value,{ pattern: 'YYYY-MM-DD' }) }}</td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editGroup(item)">mdi-lead-pencil</v-icon>
-                        <v-icon color="primary" @click="deleteGroup(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[57]" color="primary" @click="editGroup(item)">mdi-lead-pencil</v-icon>
+                        <v-icon v-permission="[58]" color="primary" @click="deleteGroup(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>

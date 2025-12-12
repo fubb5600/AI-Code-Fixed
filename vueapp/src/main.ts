@@ -1,22 +1,41 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import router from './router'; // ¤Þ¤J Vue Router ¬ÛÃö°t¸m
-import store from './store'; // ¤Þ¤J Vuex ¬ÛÃö°t¸m
-import axios from 'axios'; // ¤Þ¤J Axios
-import vuetify from './plugins/vuetify'; // ¤Þ¤J Vuetify ¬ÛÃö°t¸m
+import router from './router'; // ï¿½Þ¤J Vue Router ï¿½ï¿½ï¿½ï¿½ï¿½tï¿½m
+import store from './store'; // ï¿½Þ¤J Vuex ï¿½ï¿½ï¿½ï¿½ï¿½tï¿½m
+import axios from 'axios'; // ï¿½Þ¤J Axios
+import vuetify from './plugins/vuetify'; // ï¿½Þ¤J Vuetify ï¿½ï¿½ï¿½ï¿½ï¿½tï¿½m
 import "@/scss/style.scss";
-import '@mdi/font/css/materialdesignicons.css'; // ¤Þ¤J ¦rÅé¹Ï¼Ð
+import '@mdi/font/css/materialdesignicons.css'; // ï¿½Þ¤J ï¿½rï¿½ï¿½Ï¼ï¿½
 
 
-// ¥´¥]«áºô§}½Õ¾ã
-axios.defaults.baseURL = process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/';
+// ï¿½ï¿½ï¿½]ï¿½ï¿½ï¿½ï¿½}ï¿½Õ¾ï¿½
+//axios.defaults.baseURL = process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/';
+/*axios.defaults.baseURL = '/';*/
+axios.defaults.baseURL = (import.meta.env as any).VITE_API_BASE || (import.meta.env.PROD ? '/' : '/');
 
-// ¦b³o¸Ì³]©w Axios ªºÄdºI¾¹
+// è¨­ç½® axios é»˜èªé…ç½®
+axios.defaults.timeout = 10000; // 10ç§’è¶…æ™‚
+axios.defaults.withCredentials = false;
+
+// åœ¨é–‹ç™¼ç’°å¢ƒä¸­å¿½ç•¥ HTTPS è­‰æ›¸é©—è­‰
+if (import.meta.env.DEV) {
+    // æ³¨æ„ï¼šé€™å€‹è¨­ç½®åœ¨ç€è¦½å™¨ç’°å¢ƒä¸­ä¸æœƒç”Ÿæ•ˆï¼Œä¸»è¦ç”¨æ–¼ Node.js ç’°å¢ƒ
+    // ç€è¦½å™¨çš„ HTTPS è­‰æ›¸é©—è­‰ç”±ç€è¦½å™¨æœ¬èº«è™•ç†
+    console.log('Development mode: HTTPS certificate validation handled by browser');
+}
+
+// ï¿½bï¿½oï¿½Ì³]ï¿½w Axios ï¿½ï¿½ï¿½dï¿½Iï¿½ï¿½
 axios.interceptors.request.use(config => {
     const jwtToken = localStorage.getItem('jwtToken');
     if (jwtToken) {
         config.headers.Authorization = `Bearer ${jwtToken}`;
     }
+    console.log('Request config:', {
+        url: config.url,
+        method: config.method,
+        baseURL: config.baseURL,
+        headers: config.headers
+    });
     return config;
 });
 
@@ -28,8 +47,19 @@ axios.interceptors.response.use(response => {
             router.push({ name: 'Dashboard' });
         }
         else {
-            // ²M°£ JWT Token
+            // ï¿½Mï¿½ï¿½  JWT Tokenï¿½Bï¿½Ó¤Hï¿½ï¿½ï¿½
             localStorage.removeItem('jwtToken');
+            localStorage.removeItem('userGroup');
+            localStorage.removeItem('userAuth');
+            localStorage.removeItem('userData');
+
+            // ï¿½Mï¿½ï¿½ Vuex store ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+            store.commit('CLEAR_AUTH');
+            store.commit('CLEAR_ROLE');
+            store.commit('CLEAR_USERGROUP');
+            store.commit('CLEAR_USERDTA');
+            store.commit('CLEAR_PERSONALDTA');                   
+            store.commit('CLEAR_USERINFO');     
             router.push({ name: 'Login' });
         }
     }
@@ -39,8 +69,8 @@ axios.interceptors.response.use(response => {
 
 const app = createApp(App);
 
-// ¦Û»s¥þ°ì Åv­­«ü¥O
-// el => À³¥Î can «ü¥Oªº¤¸¯À¡C binding => ¨Ï¥Î«ü¥O³z¹L¤¸¯À¶Ç»¼ªº­È ¡Cvnode => Vue ½sÄ¶¾¹²£¥ÍªºµêÀÀ¸`ÂI¡C
+// ï¿½Û»sï¿½ï¿½ï¿½ï¿½ ï¿½vï¿½ï¿½ï¿½ï¿½ï¿½O
+// el => ï¿½ï¿½ï¿½ï¿½ can ï¿½ï¿½ï¿½Oï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½C binding => ï¿½Ï¥Î«ï¿½ï¿½Oï¿½zï¿½Lï¿½ï¿½ï¿½ï¿½ï¿½Ç»ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Cvnode => Vue ï¿½sÄ¶ï¿½ï¿½ï¿½ï¿½ï¿½Íªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½`ï¿½Iï¿½C
 app.directive('permission', (el, binding, vnode) => {
     const permissions = store.state.Auth as any;
 
@@ -58,13 +88,13 @@ app.directive('permission', (el, binding, vnode) => {
     }
 });
 
-// ¨Ï¥Î Vue Router
+// ï¿½Ï¥ï¿½ Vue Router
 app.use(router);
 
-// ¨Ï¥Î Vuex
+// ï¿½Ï¥ï¿½ Vuex
 app.use(store);
 
-// ¨Ï¥Î Vuetify
+// ï¿½Ï¥ï¿½ Vuetify
 app.use(vuetify);
 
 app.mount('#app');

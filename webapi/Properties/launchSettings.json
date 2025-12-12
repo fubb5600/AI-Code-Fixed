@@ -1,15 +1,5 @@
 {
   "profiles": {
-    "http": {
-      "commandName": "Project",
-      "launchBrowser": true,
-      "launchUrl": "swagger",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "dotnetRunMessages": true,
-      "applicationUrl": "http://localhost:5281"
-    },
     "https": {
       "commandName": "Project",
       "launchUrl": "swagger",
@@ -17,7 +7,7 @@
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7129;http://localhost:5281"
+      "applicationUrl": "https://localhost:44324;http://localhost:5281"
     },
     "IIS Express": {
       "commandName": "IISExpress",

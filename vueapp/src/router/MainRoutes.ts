@@ -18,7 +18,7 @@ const MainRoutes = {
             path: "/main/dashboard",
             component: () =>
                 import("@/views/main/dashboard/Dashboard.vue"),
-            meta: { title: '首頁'}
+            meta: { title: '首頁' }
         },
         {
             name: "UserAccountView",
@@ -104,6 +104,7 @@ const MainRoutes = {
                 import("@/views/main/system/ProjectManagementView.vue"),
             meta: { title: '專案名稱管理', main: '系統後台管理' },
         },
+        
         {
             name: "StampManageView",
             path: "/main/StampManage",
@@ -131,6 +132,12 @@ const MainRoutes = {
             component: () =>
                 import("@/views/main/system/AuthorityView.vue"),
             meta: { title: '權限設定', main: '系統後台管理' },
+        },
+        {
+            name: "LoginManagementView",
+            path: "/main/LoginManagement",
+            component: () => import("@/views/main/system/LoginManagementView.vue"),
+            meta: { title: '登入管理', main: '系統後台管理' },
         },
     ]
 };

@@ -1,6 +1,6 @@
 <template>
     <v-breadcrumbs class="breadcrumb" :items="breadcrumbList">
-        <template v-slot:title="{ item }">
+        <template v-slot:title="{item }">
             <v-breadcrumbs-item :to="item.path"
                                 exact>
                   {{ item.meta!.title }}

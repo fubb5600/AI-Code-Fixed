@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
@@ -50,11 +50,17 @@ public class FeeApplyController : ControllerBase
         }
         if (query.DateS.HasValue)
         {
-            condition = condition.And(item => item.CreateDate >= query.DateS.Value);
+            var start = query.DateS.Value.Date;
+            condition = condition.And(item => item.InvoiceDate.HasValue
+                ? item.InvoiceDate.Value.Date >= start
+                : item.CreateDate.Date >= start);
         }
         if (query.DateE.HasValue)
         {
-            condition = condition.And(item => item.CreateDate < query.DateE.Value.AddDays(1));
+            var endExclusive = query.DateE.Value.Date.AddDays(1);
+            condition = condition.And(item => item.InvoiceDate.HasValue
+                ? item.InvoiceDate.Value.Date < endExclusive
+                : item.CreateDate.Date < endExclusive);
         }
 
         condition = condition.And(item => item.FeeApplyApprovalId > 0);
@@ -71,13 +77,21 @@ public class FeeApplyController : ControllerBase
     [HttpGet("GetUnApproval")]
     public IActionResult GetUnApproval()
     {
-        UserDTO userDTO = _tokenService.GetUser(User);
-
-        var feeApply = _feeApplyRepository.GetByCondition(item => item.UserInfoId == userDTO.UserInfoId && item.FeeApplyApprovalId == null);
+        var feeApply = _feeApplyRepository.GetByCondition(item => item.FeeApplyApprovalId == null && item.Type != "福利金");
 
         return Ok(feeApply ?? Enumerable.Empty<FeeApply>());
     }
+    /// <summary>
+    /// 取得 費用請款(未送審)
+    /// </summary>
+    /// <returns>查詢結果</returns>
+    [HttpGet("GetUnApproval1")]
+    public IActionResult GetUnApproval1()
+    {
+        var feeApply = _feeApplyRepository.GetByCondition(item => item.FeeApplyApprovalId == null);
 
+        return Ok(feeApply ?? Enumerable.Empty<FeeApply>());
+    }
     /// <summary>
     /// 取得 費用請款(已送審)
     /// </summary>
@@ -86,7 +100,16 @@ public class FeeApplyController : ControllerBase
     [HttpGet("GetApproval")]
     public IActionResult GetApproval(int Id)
     {
+        //在編輯費用紀錄，編輯、刪除明細資料後 都會重新跑這段，並重新把金額寫回到 FeeApplyApproval.Total
         var feeApply = _feeApplyRepository.GetByCondition(item => item.FeeApplyApprovalId == Id);
+
+        var feeApplyApproval = _feeApplyApprovalRepository.GetById(Id);
+        if (feeApplyApproval != null)
+        {
+            //重新寫回金額
+            feeApplyApproval.Total = feeApply.Sum(sum => sum.Count * sum.Price);
+            _feeApplyApprovalRepository.Update(feeApplyApproval);
+        }
 
         return Ok(feeApply ?? Enumerable.Empty<FeeApply>());
     }
@@ -109,7 +132,6 @@ public class FeeApplyController : ControllerBase
     /// <param name="request">費用請款模型</param>
     /// <returns>新增結果</returns>
     [HttpPost]
-    [AuthFilterAttribute(powerId: 28)]
     public IActionResult Post([FromBody] FeeApplyViewModel request)
     {
         try
@@ -120,7 +142,17 @@ public class FeeApplyController : ControllerBase
 
                 FeeApply feeApply = _mapper.Map<FeeApply>(request);
                 feeApply.UserInfoId = userDTO.UserInfoId;
-                feeApply.FeeApplyApprovalId = request.FeeApplyApprovalId > 0 ? request.FeeApplyApprovalId : null;
+                feeApply.PaymentTypeId = (PaymentTypeEnum)request.PaymentTypeId;
+                int? approvalId = request.FeeApplyApprovalId > 0 ? request.FeeApplyApprovalId : null;
+                if (approvalId.HasValue)
+                {
+                    var approval = _feeApplyApprovalRepository.GetById(approvalId.Value);
+                    if (approval == null)
+                    {
+                        approvalId = null;
+                    }
+                }
+                feeApply.FeeApplyApprovalId = approvalId;
 
                 _feeApplyRepository.Add(feeApply);
 
@@ -140,7 +172,6 @@ public class FeeApplyController : ControllerBase
     /// <param name="request">費用請款模型</param>
     /// <returns>更新結果</returns>
     [HttpPut]
-    [AuthFilterAttribute(powerId: 29)]
     public IActionResult Put([FromBody] FeeApplyViewModel request)
     {
         try
@@ -156,15 +187,45 @@ public class FeeApplyController : ControllerBase
                     return NotFound("沒有該筆資料");
                 }
 
+                // 未送審：僅允許本人編輯
+                if (feeApply.FeeApplyApprovalId == null)
+                {
+                    if (feeApply.UserInfoId != userDTO.UserInfoId)
+                    {
+                        var errorResponse = new ApiResponse<object>
+                        {
+                            StatusCode = 401,
+                            Data = "NoPermissions",
+                            Message = "未授權"
+                        };
+                        return StatusCode(401, errorResponse);
+                    }
+                }
+                else
+                {
+                    // 已送審：僅管理者可編輯（GroupId != 3）
+                    if (userDTO.GroupId == 3)
+                    {
+                        var errorResponse = new ApiResponse<object>
+                        {
+                            StatusCode = 401,
+                            Data = "NoPermissions",
+                            Message = "未授權"
+                        };
+                        return StatusCode(401, errorResponse);
+                    }
+                }
+
                 feeApply.ProductName = request.ProductName;
-                feeApply.ReceiptNumber = request.ProductName;
+                feeApply.Type = request.Type;
+                feeApply.ReceiptNumber = request.ReceiptNumber;
                 feeApply.InvoiceNumber = request.InvoiceNumber;
                 feeApply.InvoiceDate = request.InvoiceDate;
                 feeApply.Price = request.Price;
                 feeApply.Count = request.Count;
                 feeApply.Unit = request.Unit;
                 feeApply.Memo = request.Memo;
-                feeApply.UserInfoId = userDTO.UserInfoId;
+                //feeApply.UserInfoId = userDTO.UserInfoId; //不更新申請人
                 feeApply.PaymentTypeId = (PaymentTypeEnum)request.PaymentTypeId!;
 
                 _feeApplyRepository.Update(feeApply);
@@ -185,7 +246,6 @@ public class FeeApplyController : ControllerBase
     /// <param name="request">費用請款Id</param> 
     /// <returns>刪除結果</returns>
     [HttpDelete]
-    [AuthFilterAttribute(powerId: 30)]
     public IActionResult Delete(DeleteViewModel request)
     {
         if (request.Id.Count > 0)
@@ -197,6 +257,35 @@ public class FeeApplyController : ControllerBase
                 if (feeApply == null)
                 {
                     return NotFound("沒有該筆資料");
+                }
+
+                var userDTO = _tokenService.GetUser(User);
+                // 未送審：僅允許本人刪除；已送審：僅管理者可刪除
+                if (feeApply.FeeApplyApprovalId == null)
+                {
+                    if (feeApply.UserInfoId != userDTO.UserInfoId)
+                    {
+                        var errorResponse = new ApiResponse<object>
+                        {
+                            StatusCode = 401,
+                            Data = "NoPermissions",
+                            Message = "未授權"
+                        };
+                        return StatusCode(401, errorResponse);
+                    }
+                }
+                else
+                {
+                    if (userDTO.GroupId == 3)
+                    {
+                        var errorResponse = new ApiResponse<object>
+                        {
+                            StatusCode = 401,
+                            Data = "NoPermissions",
+                            Message = "未授權"
+                        };
+                        return StatusCode(401, errorResponse);
+                    }
                 }
 
                 _feeApplyRepository.Delete(feeApply);

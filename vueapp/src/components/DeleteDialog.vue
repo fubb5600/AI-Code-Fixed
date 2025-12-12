@@ -1,8 +1,7 @@
 <template>
     <v-dialog v-model="dialogVisible" max-width="500px" @click:outside="closeDialog">
         <v-card class="mx-auto"
-                elevation="16"
-                :title="title">
+                elevation="16">
 
             <v-divider></v-divider>
 
@@ -40,8 +39,8 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Number[]],
+        'update:modelValue': [val: boolean],
+        'result': [val: number[]],
     }>();
 
     const dialogVisible = ref(false);

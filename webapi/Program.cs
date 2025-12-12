@@ -1,8 +1,11 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+ï»¿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Routing;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -13,73 +16,72 @@ using webapi.Interface.Repository;
 using webapi.Repository;
 using webapi.Services;
 using webapi.Utilities;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.AddControllers(options =>
-{
-    // ³]¸m¥ş°ì½d³òªº¹LÂo¾¹
-    options.Filters.Add(new CustomExceptionFilterAttribute());
-    options.Filters.Add(new CustomResultFilterAttribute());
-})
-.AddJsonOptions(options =>
-{
-    options.JsonSerializerOptions.PropertyNamingPolicy = null;
-    options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
-});
+// -------------------- MVC + Filters + JSON --------------------
+builder.Services
+    .AddControllers(options =>
+    {
+        options.Filters.Add(new CustomExceptionFilterAttribute());
+        options.Filters.Add(new CustomResultFilterAttribute());
+    })
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
 
-// Configure AutoMapper
+// -------------------- AutoMapper --------------------
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
-// ²K¥[¨­¥÷ÅçÃÒ
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-}).AddJwtBearer(options =>
-{
-    var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettingsDTO>();
-
-    options.TokenValidationParameters = new TokenValidationParameters
+// -------------------- Authentication (JWT) --------------------
+builder.Services
+    .AddAuthentication(options =>
     {
-        ValidateIssuer = true,
-        ValidateAudience = true,
-        ValidateLifetime = true,
-        ValidateIssuerSigningKey = true,
-        ValidIssuer = jwtSettings!.Issuer,
-        ValidAudience = jwtSettings!.Audience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings!.SecretKey))
-    };
-});
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettingsDTO>();
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtSettings!.Issuer,
+            ValidAudience = jwtSettings!.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings!.SecretKey))
+        };
+    });
+
+builder.Services.AddAuthorization();
+
+// -------------------- Helpers (HttpContext / UrlHelper) --------------------
 builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 builder.Services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
-builder.Services.AddScoped<IUrlHelper>(x =>
+builder.Services.AddScoped<IUrlHelper>(sp =>
 {
-    var actionContext = x.GetRequiredService<IActionContextAccessor>().ActionContext;
-    var factory = x.GetRequiredService<IUrlHelperFactory>();
+    var actionContext = sp.GetRequiredService<IActionContextAccessor>().ActionContext;
+    var factory = sp.GetRequiredService<IUrlHelperFactory>();
     return factory.GetUrlHelper(actionContext);
 });
 
-// ±ÂÅvªA°È
-builder.Services.AddAuthorization();
-
-// ²K¥[ Swagger ¬ÛÃö°t¸m
+// -------------------- Swagger (with JWT) --------------------
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
-        Description = "¨Ï¥Î Bearer ¤è®×ªº JWT ±ÂÅv¼ĞÀY¡C¦b¤U¤èªº¤å¦r¿é¤J®Ø¤¤¿é¤J Token¡C",
+        Description = "åœ¨æ­¤è¼¸å…¥ JWTï¼šBearer {token}",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT"
     });
-
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
         {
@@ -96,20 +98,14 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// JWTÅçÃÒªA°È
+// -------------------- App Services --------------------
 builder.Services.AddScoped<TokenService>();
-
-// ¤å¥ó¤W¶ÇªA°È
 builder.Services.AddTransient<FileManagementService>();
-
-// ¤u¨ã
 builder.Services.AddScoped<CaculateUtility>();
-
-//¤å¥ó¤U¸üªA°È
+builder.Services.AddScoped<EMailUtility>();
 builder.Services.AddScoped<DownloadManagementService>();
 
-
-//StaffOpsPortal
+// Repositories (StaffOpsPortal)
 builder.Services.AddTransient<IUserInfoRepository, UserInfoRepository>();
 builder.Services.AddTransient<ISignInRepository, SignInRepository>();
 builder.Services.AddTransient<ITakeLeaveTypeRepository, TakeLeaveTypeRepository>();
@@ -141,15 +137,35 @@ builder.Services.AddTransient<ISkillRecordRepository, SkillRecordRepository>();
 builder.Services.AddTransient<IWorkExperienceRepository, WorkExperienceRepository>();
 builder.Services.AddTransient<IAnnualLeaveRepository, AnnualLeaveRepository>();
 builder.Services.AddTransient<ISettlementRepository, SettlementRepository>();
+builder.Services.AddTransient<ICompanyRepository, CompanyRepository>();
 
-//¸ê®Æ®w³s½u  
-//¥ÎÂX¥R¤èªkAddDbContext¡A±NªA°È·s¼W¦Ü®e¾¹
-builder.Services.AddDbContext<StaffOpsPortalContext>(x => x.UseSqlServer(builder.Configuration.GetConnectionString("StaffOpsPortal")));
+// AddTime
+builder.Services.AddTransient<IAddTimeRepository, AddTimeRepository>();
 
+// -------------------- EF Core --------------------
+builder.Services.AddDbContext<StaffOpsPortalContext>(x =>
+    x.UseSqlServer(builder.Configuration.GetConnectionString("StaffOpsPortal")));
+
+// -------------------- Upload size (Excel import needs this) --------------------
+builder.Services.Configure<FormOptions>(o =>
+{
+    o.MultipartBodyLengthLimit = 50 * 1024 * 1024; // 50MB
+});
+
+// -------------------- CORS --------------------
+// Vite é è¨­æ˜¯ http://localhost:5173ï¼ˆé httpsï¼‰ï¼›å…©å€‹éƒ½æ”¾è¡Œæœ€ä¿éšª
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowSpecificOrigin", p =>
+        p.WithOrigins("http://localhost:5173", "https://localhost:5173")
+         .AllowAnyHeader()
+         .AllowAnyMethod());
+    // è‹¥éœ€è¦æ”œå¸¶ Cookie æˆ–æˆæ¬Šæ†‘è­‰ï¼Œé¡å¤–åŠ ä¸Š .AllowCredentials()
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// -------------------- Pipeline --------------------
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -160,8 +176,13 @@ else
     app.UseDefaultFiles();
     app.UseStaticFiles();
 }
-app.UseHttpsRedirection();
 
+app.UseHttpsRedirection();        // è‹¥æœ¬æ©Ÿæ†‘è­‰æœ‰å•é¡Œï¼Œå¯æš«æ™‚è¨»è§£
+app.UseRouting();
+
+app.UseCors("AllowSpecificOrigin");
+
+app.UseAuthentication();          // âœ… ä¸€å®šè¦åœ¨ Authorization ä¹‹å‰
 app.UseAuthorization();
 
 app.MapControllers();

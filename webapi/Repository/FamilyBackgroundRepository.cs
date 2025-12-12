@@ -41,4 +41,10 @@ public class FamilyBackgroundRepository: IFamilyBackgroundRepository
         _context.Remove(family);
         _context.SaveChanges();
     }
+
+    public void Delete(List<FamilyBackground> familys)
+    {
+        _context.RemoveRange(familys);
+        _context.SaveChanges();
+    }
 }

@@ -126,7 +126,7 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const actionMode = ref('');
     const formTitle = ref('');

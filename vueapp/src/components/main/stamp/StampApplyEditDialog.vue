@@ -181,7 +181,7 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const step = ref(1);
     const formTitle = ref('');

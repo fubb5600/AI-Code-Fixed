@@ -25,7 +25,7 @@
                 </v-list-item>
             </v-list>
             <div class="pt-4 pb-4 px-5 text-center">
-                <v-btn to="/auth/login" color="primary" variant="outlined" block>Logout</v-btn>
+                <v-btn @click="logout" color="primary" variant="outlined" block>Logout</v-btn>
             </div>
         </v-sheet>
     </v-menu>
@@ -33,4 +33,14 @@
 
 <script setup lang="ts">
     import { UserIcon, MailIcon, ListCheckIcon } from 'vue-tabler-icons';
+
+    import { useRouter } from 'vue-router';
+    const router = useRouter();
+
+    function logout() {
+        // 清除 Token
+        localStorage.removeItem('jwtToken');  
+        // 導向登入頁面
+        router.push({ name: 'Login' });
+    }
 </script>

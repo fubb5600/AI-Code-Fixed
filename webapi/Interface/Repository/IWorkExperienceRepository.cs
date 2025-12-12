@@ -10,4 +10,5 @@ public interface IWorkExperienceRepository
     void Add(WorkExperience work);
     void Update(WorkExperience work);
     void Delete(WorkExperience work);
+    void Delete(List<WorkExperience> works);
 }

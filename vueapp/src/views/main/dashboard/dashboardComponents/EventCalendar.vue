@@ -1,6 +1,6 @@
 <template>
-    <v-card class="calendar-card">
-        <v-card-title>
+    <v-card class="calendar-card d-flex flex-column fill-height pa-4">
+        <v-card-title class="py-2 px-4">
             <div class="d-sm-flex align-center">
                 <h6 class="title text-h6 font-weight-black text-primary">行事曆</h6>
                 <v-spacer></v-spacer>
@@ -9,7 +9,7 @@
                         <template v-slot:activator="{ props }">
                             <v-avatar color="#2469ce">
                                 <v-btn icon="mdi-rocket" variant="plain" color="#fff" v-bind="props" @click="navigateToRoute"></v-btn>
-                            </v-avatar>                    
+                            </v-avatar>
                         </template>
                     </v-tooltip>
                 </div>
@@ -291,4 +291,5 @@
         display: flex;
         align-items: center;
     }
+
 </style>

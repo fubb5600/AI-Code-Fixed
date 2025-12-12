@@ -42,12 +42,12 @@
 
             <v-row justify="end">
                 <v-col cols="auto">
-                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                    <v-btn v-permission="[17]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                         匯出
                     </v-btn>
                 </v-col>
                 <v-col cols="auto">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addAnnualLeaveDays">
+                    <v-btn v-permission="[67]" prepend-icon="mdi-plus" color="secondary" @click="addAnnualLeaveDays">
                         新增特休天數
                     </v-btn>
                 </v-col>
@@ -57,12 +57,12 @@
                 <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
                     <v-tab :value="1">特休請休狀況</v-tab>
                     <v-tab :value="2">未請休結算狀況</v-tab>
-                    <v-tab :value="3" v-permission="[25]">特休管理(管理者)</v-tab>
+                    <v-tab :value="3" v-permission="[67]">特休管理(管理者)</v-tab>
                 </v-tabs>
                 <v-window v-model="tab">
                     <v-window-item :value="1">
                         <v-container fluid>
-                            <AnnualLeaveCard :data="annualData" @select="selectedMasterResult" @result="commonResult" />
+                            <AnnualLeaveCard :data="annualData" @select="selectedResult" @result="commonResult" />
                         </v-container>
                     </v-window-item>
                     <v-window-item :value="2">
@@ -88,6 +88,7 @@
 
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
+    import { useStore } from 'vuex';
     import { get, type ApiResponse } from '@/services/api';
     import { type AnnualLeaveEditDialogConfig ,type MessageDialogConfig } from '@/types/vueInterface';
     import { type TakeLeave, type AnnualLeaveViewModel, type AnnualLeaveDaysViewModel } from '@/types/apiInterface';
@@ -102,7 +103,7 @@
     import SalaryEditDialog from '@/components/main/attendance/SalaryEditDialog.vue';
     import AnnualLeaveEditDialog from '@/components/main/attendance/AnnualLeaveEditDialog.vue';
 
-
+    const store = useStore();
     const tab = ref(null);
     const show = ref(false);
     const actionMode = ref('');
@@ -138,11 +139,15 @@
         iconConfig: null,
     });
     
-
-
     onMounted(async () => {
         await searchItem();
         await searchNotUsedItem();
+
+        //有「特休管理(管理者)」權限再載入資料
+        const auths = store.state.Auth.filter(i => i === 67)
+        if (auths.length !== 0) {
+            await searchAnnualLeaveMaster();
+        }
     });
 
 
@@ -153,13 +158,15 @@
             DateE: searchCard.value.sDateE,
             UserInfoId: searchCard.value.sUser,
             TimePeriod: searchCard.value.sTimePeriord,
+            TakeLeaveTypeId: 1,
+
             KeyWords: keywords.value
         };
 
         try {
-            const response: ApiResponse<TakeLeave[]> = await get<TakeLeave[]>(url, param);
+            const response: ApiResponse<TakeLeaveResponse> = await get<TakeLeaveResponse>(url, param);
             if (response.StatusCode === 200) {
-                const data = response.Data;
+                const data = response.Data.Data;
                 annualData.value = data || [];
             } else {
                 openErrorDialog(response.Message);
@@ -171,10 +178,9 @@
 
     const searchNotUsedItem = async () => {
         const url = '/api/Main/AnnualLeave';
-        const param = {
-            UserInfoId: searchCard.value.sUser
+        const param: AnnualLeaveViewModel = {
+            UserInfoId: searchCard.value.sUser,
         };
-
 
     try {
         const response: ApiResponse<AnnualLeaveViewModel[]> = await get<AnnualLeaveViewModel[]>(url, param);
@@ -185,8 +191,8 @@
             }
             else {
                 unAnnualData.value = data || [];
-                annualMasterData.value = data || [];
-            }
+                //annualMasterData.value = data || [];
+            }           
         } else {
             openErrorDialog(response.Message);
         }
@@ -194,6 +200,26 @@
         openErrorDialog(error.message);
     }
     };
+
+    const searchAnnualLeaveMaster = async () => {
+        const url = '/api/Main/AnnualLeave/GetAnnualLeaveMaster';
+        const param: AnnualLeaveViewModel = {
+            UserInfoId: searchCard.value.sUser
+        };
+
+        try {
+            const response: ApiResponse<AnnualLeaveViewModel[]> = await get<AnnualLeaveViewModel[]>(url, param);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                annualMasterData.value = data || [];
+            } else {
+                openErrorDialog(response.Message);
+            }
+        } catch (error: any) {
+            openErrorDialog(error.message);
+        }
+    };
+
    
     const addAnnualLeaveDays = () => {
         actionMode.value = '新增';

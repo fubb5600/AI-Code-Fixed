@@ -10,8 +10,8 @@
                 <td>{{ }}</td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editDocumentType(item)">mdi-lead-pencil</v-icon>
-                <v-icon color="primary" @click="deleteDocumentType(item.Id)">mdi-delete</v-icon>
+                <v-icon v-permission="[43]" color="primary" @click="editDocumentType(item)">mdi-lead-pencil</v-icon>
+                <v-icon v-permission="[45]" color="primary" @click="deleteDocumentType(item.Id)">mdi-delete</v-icon>
             </template>
         </v-data-table>
     </v-card>

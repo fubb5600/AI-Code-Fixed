@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 using webapi.Datas;
 using webapi.Interface.Repository;
@@ -26,7 +26,8 @@ public class FeeApplyApprovalRepository: IFeeApplyApprovalRepository
             .Include(apply => apply.FeeApply!)
             .ThenInclude(user => user.UserInfo)
             .Include(apply => apply.FeeApply!)
-            .ThenInclude(user => user.PaymentType);
+            .ThenInclude(user => user.PaymentType)
+            .Include(apply => apply.ProjectManagement);
 
         return result.Where(condition).ToList();
     }

@@ -1,7 +1,7 @@
 <template>
     <BaseCard>
         <v-card-item class="pa-10">
-            <UserForm :data="userData"   @result="userFormResult" />
+            <UserForm :data="userData"   @result="userFormResult"  :isShowSave="isShowSave"/>
         </v-card-item>
 
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
@@ -30,10 +30,15 @@
         iconConfig: null,
     });
 
+    const isShowSave = ref<boolean>(true);  //控制按鈕是否顯示  
 
-   
     onMounted(async () => {
         await searchItem();
+
+        //儲存按鈕是否顯示
+        //if (userData.value !== null && userData.value.GroupId !== 3) {
+        //    isShowSave.value = true;
+        //}
     });
 
     const searchItem = async () => {
@@ -43,8 +48,7 @@
             const response: ApiResponse<UserInfo> = await get<UserInfo>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
-                userData.value = data;
-                //store.commit('SET_USERDTA', data)
+                userData.value = data;                               
             } else {
                 openErrorDialog(response.Message);
             }

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using webapi.Enums;
@@ -25,7 +25,7 @@ public class FeeApply
     [Column(TypeName = "nvarchar(2)")]
     public string Unit { get; set; } = string.Empty;
 
-    [Display(Name = "數量")]
+    [Display(Name = "數量(公里)")]
     public int Count { get; set; }
 
     [Display(Name = "金額")]
@@ -49,6 +49,11 @@ public class FeeApply
     [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
     [Column(TypeName = "nvarchar(50)")]
     public string Memo { get; set; } = string.Empty;
+
+    [Display(Name = "專案名稱")]
+    [MaxLength(50, ErrorMessage = "[{0}]不可超過{1}字元")]
+    [Column(TypeName = "nvarchar(50)")]
+    public string ProjectName { get; set; } = string.Empty;
 
     [Display(Name = "建立日期")]
     [Column(TypeName = "datetime")]

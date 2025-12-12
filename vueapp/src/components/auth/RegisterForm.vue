@@ -69,7 +69,7 @@
         Account: string,
         Password: string,
         NewPassword:string
-    }; //需跟後臺viewmodel同名
+    } //需跟後臺viewmodel同名
 
     const props = defineProps({
         modelValue: {

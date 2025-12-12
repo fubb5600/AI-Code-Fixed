@@ -23,22 +23,40 @@ const store = createStore({
     },
     mutations: {
         SETUSERGROUP(state, data) {
-            state.Role = data
+            state.Role = data;
         },
         SET_AUTH(state, payload) {
-            state.Auth = payload
+            state.Auth = payload;
         },
         SET_ROLE(state, payload) {
-            state.Role = payload
+            state.Role = payload;
         },
         SET_USERINFO(state, payload) {
             state.UserInfo = payload
         },
         SET_PERSONALDTA(state, payload) {
-            state.PersonalData = payload
+            state.PersonalData = payload;
         },
         SET_USERDTA(state, payload) {
-            state.UserData = payload
+            state.UserData = payload;
+        },
+        CLEAR_USERGROUP(state) {
+            state.Role = 0;
+        },
+        CLEAR_AUTH(state) {
+            state.Auth = null;
+        },
+        CLEAR_ROLE(state) {
+            state.Role = 0;
+        },
+        CLEAR_USERINFO(state) {
+            state.UserInfo = null;
+        },
+        CLEAR_PERSONALDTA(state) {
+            state.PersonalData = null;
+        },
+        CLEAR_USERDTA(state) {
+            state.UserData = null;
         },
     }
 });

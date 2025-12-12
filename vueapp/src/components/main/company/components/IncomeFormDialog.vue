@@ -101,8 +101,8 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
     }>();
 
 
@@ -169,11 +169,12 @@
                 confirmResult(true);
             }
             else {
+                console.error('API Error:', response.Message || response);
                 confirmResult(false);
             }
         }
         catch (error: any) {
-            console.error(error.message);
+            console.error('Network Error:', error.message || error);
             confirmResult(false);
         }
 
@@ -194,10 +195,11 @@
             if (response.StatusCode === 200) {
                 confirmResult(true);
             } else {
+                console.error('API Error:', response.Message || response);
                 confirmResult(false);
             }
         } catch (error: any) {
-            console.error(error.message);
+            console.error('Network Error:', error.message || error);
             confirmResult(false);
         }
         loading.value = false;

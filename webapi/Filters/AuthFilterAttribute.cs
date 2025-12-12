@@ -29,6 +29,7 @@ public class AuthFilterAttribute: ActionFilterAttribute
         }
         else
         {
+
             var claims = context.HttpContext.User.Claims;
 
             var groupId = claims.Where(c => c.Type == "GroupId").Select(t => t.Value).First();

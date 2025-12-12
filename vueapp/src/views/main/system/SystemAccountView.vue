@@ -24,18 +24,18 @@
                 </v-col>
 
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                    <v-btn v-permission="[55]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                         匯出
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addUser">
+                    <v-btn v-permission="[52]" prepend-icon="mdi-plus" color="secondary" @click="addUser">
                         新增
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiUser(selected)">
+                    <v-btn v-permission="[54]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiUser(selected)">
                         刪除
                     </v-btn>
                 </v-col>
@@ -52,8 +52,8 @@
                         <v-chip :color="getColor(value)"> {{ displayNameForTableType(value.toString()) }} </v-chip>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editUser(item)"> mdi-lead-pencil </v-icon>
-                        <v-icon color="primary" @click="deleteUser(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[53]" color="primary" @click="editUser(item)"> mdi-lead-pencil </v-icon>
+                        <v-icon v-permission="[54]" color="primary" @click="deleteUser(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>
@@ -92,15 +92,17 @@
         EnglishName: '',
         Account: '',
         Password: '',
-        OnBoardDate: '',
+        OnBoardDate:  formatDateToString(new Date()),
         Status: false,
-        GroupId: 0
+        GroupId: 0,
+        CompanyId:0
     });
     const headers = ref([
         { title: '姓名', key: 'EnglishName', align: 'start', sortable: false },
         { title: '狀態', key: 'Status' },
         { title: '帳號(EMAIL)', key: 'Account', sortable: false },
         { title: '群組', key: 'Group.GroupName' },
+        { title: '分公司', key: 'Company.CompanyName' },
         { title: '動作', key: 'Action', sortable: false, align: 'center'  },
     ]);
     const userEditDialog = ref<UserEditDialogConfig>({
@@ -118,7 +120,6 @@
         message: '',
         iconConfig: null,
     });
-
 
 
     onMounted(async () => {
@@ -172,14 +173,18 @@
     };
 
     const addUser = () => {
+        console.log('addUser')
+        console.log(defaultData.value)
+
+
         actionMode.value = '新增';
-        userEditDialog.value.add = Object.assign({}, defaultData.value);
+        userEditDialog.value.add = JSON.parse(JSON.stringify(defaultData.value));  //Object.assign({}, defaultData.value);
         userEditDialog.value.visible = true;
     };
 
     const editUser = (user: UserInfo) => {
         actionMode.value = '更新';
-        userEditDialog.value.edit = user;
+        userEditDialog.value.edit = JSON.parse(JSON.stringify(user)); //user;
         userEditDialog.value.visible = true;
     };
 

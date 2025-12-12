@@ -15,12 +15,11 @@
                                     <h4 class="text-h4 font-weight-bold text-primary">
                                         管理系統
                                     </h4>
-                                    <img src="/src/assets/images/login.svg" width="400" class="mt-5"/>
+                                    <img src="/src/assets/images/logos/MYGIS.png" width="400"   class="mt-5"  v-show="true"/>
                                 </v-card-text>
                             </v-col>
                             <v-col class="bg-primary text-white" cols="12" md="6">
                                 <v-card-text>
-
                                     <LoginForm />
                                 </v-card-text>
                             </v-col>

@@ -9,7 +9,7 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editFieldWork(item.UserInfoId)">mdi-lead-pencil</v-icon>
+                <v-icon v-permission="[20]" color="primary" @click="editFieldWork(item.UserInfoId)">mdi-lead-pencil</v-icon>
                 <!--<v-icon color="primary" @click="deleteFieldWork(item.Id)">mdi-delete</v-icon>-->
             </template>
         </v-data-table>

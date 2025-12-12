@@ -41,4 +41,10 @@ public class AchievementExperienceRepository: IAchievementExperienceRepository
         _context.Remove(achieve);
         _context.SaveChanges();
     }
+
+    public void Delete(List<AchievementExperience> achieves)
+    {
+        _context.RemoveRange(achieves);
+        _context.SaveChanges();
+    }
 }

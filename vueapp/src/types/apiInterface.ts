@@ -7,6 +7,7 @@ export interface UserInfoViewModel {
     OnBoardDate: string,
     Status: boolean,
     GroupId: number,
+    CompanyId: number
 }
 
 export interface UserInfoQueryViewModel {
@@ -26,7 +27,10 @@ export interface SignInQueryViewModel {
 export interface SignInViewModel {
     Id: number,
     SignInDate: string,
-    UserInfoId: number
+    UserInfoId: number,
+    TimeStart?: string,
+    TimeEnd?: string,
+    Memo?: string
 }
 
 export interface LoginViewModel {
@@ -48,11 +52,15 @@ export interface TakeLeaveViewModel {
     Id: number,
     TakeLeaveDateS: string,
     TSimeS: string,
-    TSimeE:string,
+    TSimeE: string,
     TakeLeaveDateE: string,
     TEimeS: string,
-    TEimeE:string,
-    Memo: string,  
+    TEimeE: string,
+    LunchS: string,
+    LunchE: string,
+    WorkS: string,
+    WorkE: string,
+    Memo: string,
     TakeLeaveTypeId: number,
     FileName: string,
     UploadDate: string,
@@ -147,12 +155,12 @@ export interface AnnouncePublishViewModel {
     ExpirDate: string,
     Subject: string,
     PublishContent: string,
-    AnnounceDate:string
+    AnnounceDate: string
 }
 
 export interface FileViewModel {
     Id: number,
-    FormFilesDTO: FormFilesDTO 
+    FormFilesDTO: FormFilesDTO
 }
 
 export interface EventCalendarViewModel {
@@ -177,8 +185,8 @@ export interface EventViewModel {
     id: number,
     title: string,
     start: null,
-    end:null
-    startStr:string,
+    end: null
+    startStr: string,
     endStr: string,
     allDay: boolean,
     backgroundColor: string,
@@ -273,11 +281,11 @@ export interface FeeApplyApprovalViewModel {
     ApprovalContent: string,
     PaymentStatus: boolean,
     PaymentDate: string,
-    ProjectManagementId:number,
+    ProjectManagementId: number,
     InvoiceId: number[]
 }
 
-export interface ApprovalStatusViewModel {
+export interface FeeApplyApprovalQueryViewModel {
     Id: number,
     ApprovalStatus: boolean,
     ApprovalContent: string,
@@ -286,11 +294,12 @@ export interface ApprovalStatusViewModel {
 
 export interface FeeApplyApprovalQueryViewModel {
     DateS: null,
-    DateE:null,
+    DateE: null,
     ApprovalStatus: null,
     PaymentStatus: null,
     User: number
 }
+
 
 export interface FeeApplyQueryViewModel {
     DateS: string,
@@ -360,7 +369,7 @@ export interface PersonalInfoViewModel {
 
 export interface PersonalInfoQueryViewModel {
     Role: number,
-    EnglishName: string,
+    KeyWords: string
 }
 
 export interface PersonalInfoFileViewModel {
@@ -385,14 +394,20 @@ export interface WorkExperienceViewModel {
     Position: string,
     StartDate: string,
     EndDate: string,
-    ReasonForLeaving: string
+    ReasonForLeaving: string,
+    ServiceUnitError: string,
+    PositionError: string,
+    ReasonForLeavingError: string
 }
 
 export interface FamilyBackgroundViewModel {
     Id: number,
     RelativeTitle: string,
     Name: string,
-    Job: string
+    Job: string,
+    RelativeTitleError: string,
+    NameError: string,
+    JobError: string
 }
 
 
@@ -401,12 +416,16 @@ export interface AchievementExperienceViewModel {
     ServiceObject: string,
     ProjectName: string,
     Role: string,
-    ProjectDate: string
+    ProjectDate: string,
+    ServiceObjectError: string,
+    ProjectNameError: string,
+    RoleError: string,
 }
 
 export interface SkillRecordViewModel {
     Id: number,
-    TechnicalSkill: string
+    TechnicalSkill: string,
+    TechnicalSkillError: string
 }
 
 
@@ -416,7 +435,8 @@ export interface CertificateViewModel {
     FileName: string,
     UploadDate: string,
     Path: string,
-    FormFilesDTO: FormFilesDTO
+    FormFilesDTO: FormFilesDTO,
+    CertificateNameError: string
 }
 
 export interface AuthorityViewModel {
@@ -425,7 +445,7 @@ export interface AuthorityViewModel {
 }
 
 export interface AuthorityQueryViewModel {
-    GroupId:number
+    GroupId: number
 }
 
 export interface AuthViewModel {
@@ -485,7 +505,6 @@ export interface SignIn {
     SignInDate: string,
     UserInfoId: number
 }
-
 export interface TakeLeave {
     Id: number,
     TakeLeaveDateS: string,
@@ -501,7 +520,13 @@ export interface TakeLeave {
     Path: string,
     UserInfoId: number,
     TakeLeaveTypeId: number,
-    ApprovalPersonId: number
+    ApprovalPersonId: number,
+    Remark: string
+}
+
+export interface TakeLeaveResponse {
+    Data: TakeLeave[];
+    Remark: string;
 }
 
 export interface TakeLeaveType {
@@ -655,7 +680,7 @@ export interface DocumentType {
 export interface FeeApply {
     Id: number,
     ProductName: string,
-    Type:string,
+    Type: string,
     Unit: string,
     Count: number,
     Price: number,
@@ -670,13 +695,13 @@ export interface FeeApply {
     FeeApplyApproval: [],
 }
 
-export interface FeeApplyApproval{
+export interface FeeApplyApproval {
     Id: number,
     FeeApplyName: string,
     Total: number,
     ApprovalStatus: boolean,
     ApprovalDate: string,
-    ApprovalContent:string,
+    ApprovalContent: string,
     PaymentStatus: boolean,
     PaymentDate: string,
     CreateDate: string,
@@ -700,7 +725,7 @@ export interface ProjectManagement {
 export interface CompanyBenefits {
     Id: number,
     Type: string,
-    IEDate:string,
+    IEDate: string,
     ReceiptNumber: string,
     ProductName: string,
     ProductType: string,
@@ -723,7 +748,7 @@ export interface Group {
 
 export interface PersonalInfo {
     Id: number,
-    Gender:string,
+    Gender: string,
     BloodType: string,
     Birth: string,
     MaritalStatus: string,
@@ -802,4 +827,20 @@ export interface Settlement {
     SettlementHour: number,
     Memo: string,
     UserInfoId: number
+}
+
+export interface SignInStatisticsViewModel {
+    UserInfoId: number,
+    EnglishName: string,
+    OnBoardDate: string,
+    SignInDate: string,
+    SignInStatusTypeId: number
+}
+export interface TakeLeaveSpecialAdd {
+    Id: number,
+    Year: number,
+    AnnualLeaveDays: number,
+    EditDate: string,
+    UserInfoId: number,
+    ApprovalPersonId: number
 }

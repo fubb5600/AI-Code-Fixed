@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +9,7 @@ using webapi.Filters;
 using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.Services;
+using webapi.Utilities;
 using webapi.ViewModels;
 
 namespace webapi.Controllers.Main;
@@ -18,13 +19,15 @@ namespace webapi.Controllers.Main;
 public class FieldWorkController : ControllerBase
 {
     private readonly TokenService _tokenService;
+    private readonly CaculateUtility _caculateUtility;
     private readonly IFieldWorkRepository _fieldWorkReponsitory;
     private readonly IUserInfoRepository _userInfoRepository;
     private readonly IMapper _mapper;
 
-    public FieldWorkController(TokenService tokenService, IFieldWorkRepository fieldWorkReponsitory, IUserInfoRepository userInfoRepository, IMapper mapper)
+    public FieldWorkController(TokenService tokenService, CaculateUtility caculateUtility, IFieldWorkRepository fieldWorkReponsitory, IUserInfoRepository userInfoRepository, IMapper mapper)
     {
         _tokenService = tokenService;
+        _caculateUtility = caculateUtility;
         _fieldWorkReponsitory = fieldWorkReponsitory;
         _userInfoRepository = userInfoRepository;
         _mapper = mapper;
@@ -44,20 +47,10 @@ public class FieldWorkController : ControllerBase
     {
         Expression<Func<FieldWork, bool>> condition = item => true;
 
-        UserDTO userDTO = _tokenService.GetUser(User);
-
-        if (userDTO.GroupId == 3)
+        if (query.UserInfoId > 0)
         {
-            // 一般使用者僅能查自己
-            condition = condition.And(item => item.UserInfoId == userDTO.UserInfoId);
+            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
         }
-        else
-        {
-            if (query.UserInfoId > 0)
-            {
-                condition = condition.And(item => item.UserInfoId == query.UserInfoId);
-            }
-        } 
         if (query.DateS.HasValue)
         {
             condition = condition.And(item => item.FieldWorkDateS >= query.DateS.Value);
@@ -129,6 +122,7 @@ public class FieldWorkController : ControllerBase
         {
             condition = condition.And(item => item.UserInfoId == query.UserInfoId);
         }
+
         if (query.DateS.HasValue)
         {
             condition = condition.And(item => item.FieldWorkDateS >= query.DateS.Value);
@@ -184,26 +178,31 @@ public class FieldWorkController : ControllerBase
         fieldWorkViewModels = fieldWork.GroupBy(field => field.UserInfoId)
        .Select(g => new FieldWorkStatisticsViewModel
        {
+           UserInfoId = g.Key,
            EnglishName = g.ToList().Select(item => item.UserInfo!.EnglishName).First(),
            OnBoardDate = g.ToList().Select(item => item.UserInfo!.OnBoardDate).First(),
-           FieldTime = g.Sum(field => (field.FieldWorkDateE - field.FieldWorkDateS).TotalHours),// 計算時間累加
+           //FieldTime = g.Sum(field => (field.FieldWorkDateE - field.FieldWorkDateS).TotalHours),// 計算時間累加
+           FieldTime = g.Sum(field => _caculateUtility.CaculateTakeLeaveHours(field.FieldWorkDateS.ToString("yyyy-MM-dd"), field.FieldWorkDateS.Hour.ToString(), field.FieldWorkDateS.Minute.ToString(),
+                                                                                                                                              field.FieldWorkDateE.ToString("yyyy-MM-dd"), field.FieldWorkDateE.Hour.ToString(), field.FieldWorkDateE.Minute.ToString(),
+                                                                                                                                              field.UserInfo.Company.LunchBreakStart.ToString(), field.UserInfo.Company.LunchBreakEnd.ToString(),
+                                                                                                                                              field.UserInfo.Company.WorkHourStart.ToString(), field.UserInfo.Company.WorkHourEnd.ToString())),// 計算時間累加
            FieldTimes = g.Count()
-       }).ToList();
+       }).OrderBy(o => o.OnBoardDate).ToList();
 
-        var userInfo = _userInfoRepository.GetByCondition(item => item.Status == true)
-            .Select(t => new { t.EnglishName , t.OnBoardDate, t.Id })
-            .ToList();
+        //241113 不需要再重新join
+        //var userInfo = _userInfoRepository.GetByCondition(item => item.Status == true)
+        //    .Select(t => new { t.EnglishName , t.OnBoardDate, t.Id })
+        //    .ToList();
 
-
-        fieldWorkViewModels = userInfo.GroupJoin(fieldWorkViewModels, a => a.EnglishName, b => b.EnglishName,
-        (a, b) => new { EnglishName = a.EnglishName, OnBoardDate = a.OnBoardDate, UserInfoId = a.Id, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
-                (p, s1) => new FieldWorkStatisticsViewModel
-                {   UserInfoId = p.UserInfoId,
-                    EnglishName = p.EnglishName,
-                    OnBoardDate = p.OnBoardDate,
-                    FieldTime = s1 == null ? 0 : s1.FieldTime,
-                    FieldTimes = s1 == null ? 0 : s1.FieldTimes
-                }).OrderBy(t => t.OnBoardDate).ToList();
+        //fieldWorkViewModels = userInfo.GroupJoin(fieldWorkViewModels, a => a.EnglishName, b => b.EnglishName,
+        //(a, b) => new { EnglishName = a.EnglishName, OnBoardDate = a.OnBoardDate, UserInfoId = a.Id, List = b }).SelectMany(p => p.List.DefaultIfEmpty(),
+        //        (p, s1) => new FieldWorkStatisticsViewModel
+        //        {   UserInfoId = p.UserInfoId,
+        //            EnglishName = p.EnglishName,
+        //            OnBoardDate = p.OnBoardDate,
+        //            FieldTime = s1 == null ? 0 : s1.FieldTime,
+        //            FieldTimes = s1 == null ? 0 : s1.FieldTimes
+        //        }).OrderBy(t => t.OnBoardDate).ToList();
 
 
         return Ok(fieldWorkViewModels ?? Enumerable.Empty<FieldWorkStatisticsViewModel>());

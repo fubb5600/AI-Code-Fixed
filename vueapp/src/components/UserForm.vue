@@ -5,9 +5,9 @@
                 <div class="font-weight-bold">姓名</div>
                 <v-text-field v-model="userInfoForm.UserName"
                               :rules="readonly('UserName') ? [] :rules.required"
-                              :readonly="readonly('UserName')"
-                              :bg-color="readonly('UserName') ? 'grey-lighten-3' : ''"
-                              :clearable="!readonly('UserName')"
+                              :readonly="TextBoxReadonly()"
+                              :bg-color="TextBoxReadonly() ? 'grey-lighten-3' : ''"
+                              :clearable="!TextBoxReadonly()"
                               placeholder="請填寫中文全名"
                               density="compact"
                               variant="outlined">
@@ -17,9 +17,7 @@
                 <div class="font-weight-bold">英文名字</div>
                 <v-text-field v-model="userInfoForm.EnglishName"
                               :rules="readonly('EnglishName') ? [] :rules.required"
-                              :readonly="readonly('EnglishName')"
-                              :bg-color="readonly('EnglishName') ? 'grey-lighten-3' : ''"
-                              :clearable="!readonly('EnglishName')"
+                              :clearable="!TextBoxReadonly()"
                               placeholder="請填寫英文名"
                               density="compact"
                               variant="outlined">
@@ -29,9 +27,9 @@
                 <div class="font-weight-bold">帳號</div>
                 <v-text-field v-model="userInfoForm.Account"
                               :rules="readonly('Account') ? [] :rules.required"
-                              :readonly="readonly('Account')"
-                              :bg-color="readonly('Account') ? 'grey-lighten-3' : ''"
-                              :clearable="!readonly('Account')"
+                              :readonly="TextBoxReadonly()"
+                              :bg-color="TextBoxReadonly() ? 'grey-lighten-3' : ''"
+                              :clearable="!TextBoxReadonly()"
                               placeholder="請填寫Email"
                               density="compact"
                               variant="outlined">
@@ -44,9 +42,7 @@
                               :append-inner-icon="visible ? 'mdi-eye-off' : 'mdi-eye'"
                               :type="visible ? 'text' : 'password'"
                               @click:append-inner="visible = !visible"
-                              :readonly="readonly('Password')"
-                              :bg-color="readonly('Password') ? 'grey-lighten-3' : ''"
-                              :clearable="!readonly('Password')"
+                              :clearable="!TextBoxReadonly()"
                               placeholder="請填寫密碼"
                               density="compact"
                               variant="outlined">
@@ -87,11 +83,23 @@
                               variant="outlined"
                               type="date"></v-text-field>
             </v-col>
+            <v-col cols="6">
+                <div class="font-weight-bold">分公司</div>
+                <v-select v-model="userInfoForm.CompanyId"
+                          :rules="readonly('CompanyId') ? [] :rules.required"
+                          :items="companyItems"
+                          item-title="text"
+                          item-value="value"
+                          :readonly="readonly('CompanyId')"
+                          :bg-color="readonly('CompanyId') ? 'grey-lighten-3' : ''"
+                          density="compact"
+                          variant="outlined"></v-select>
+            </v-col>
         </v-row>
     </v-form>
     <div class="d-flex justify-center gap-2 mt-5">
-        <v-btn color="secondary" variant="flat" size="large" :loading="loading" @click="save">儲存</v-btn>
-        <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog"  v-show="isShow">關閉</v-btn>
+        <v-btn color="secondary" variant="flat" size="large" :loading="loading" @click="save" v-show="props.isShowSave">儲存</v-btn>
+        <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog" v-show="props.isShowClose">關閉</v-btn>
     </div>
 </template>
 
@@ -117,6 +125,18 @@
         edit: {
             type: Object as () => UserInfoViewModel | null,
             default: null,
+        },
+        isShowClose: {
+            type: Boolean,
+            default: false,  // 預設為不顯示按鈕
+        },
+        isShowSave: {
+            type: Boolean,
+            default: false,  // 預設為不顯示按鈕
+        },
+        viewType: {
+            type: String,
+            default: "",
         }
     });
 
@@ -128,11 +148,11 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const store = useStore();
     const rules = ref(RULES);
-    const isShow = ref(false);
+    //const isShow = ref(false);
     const loading = ref(false);
     const dialogVisible = ref(false);
     const visible = ref(false);
@@ -145,37 +165,44 @@
         Password: '',
         OnBoardDate: '',
         Status: true,
-        GroupId: 0
+        GroupId: 0,
+        CompanyId: 0
     });
     const groupItems = ref<SelectedOption[]>([]);
+    const companyItems = ref<SelectedOption[]>([]);
     const statusItems = ref([
         { title: '啟用', value: true },
         { title: '停用', value: false }
     ]);
 
-
     watch(() => props.data, (newVal) => {
-        if (newVal) {
-            userInfoForm.value = newVal;
-            userInfoForm.value.OnBoardDate = formatDateToString(newVal.OnBoardDate, { pattern: 'YYYY-MM-DD' });
-        }
+        //個人帳號管理
+        //if (newVal) {
+        //    userInfoForm.value = newVal;
+        //    userInfoForm.value.OnBoardDate = formatDateToString(newVal.OnBoardDate, { pattern: 'YYYY-MM-DD' });
+        //}
     });
 
-    
     const userData = computed(() => {
         return store.state.UserData;
     });
    
     watchEffect(() => {
-        if (userData.value) {
-            userInfoForm.value = userData.value;
-            userInfoForm.value.OnBoardDate = formatDateToString(userInfoForm.value.OnBoardDate, { pattern: 'YYYY-MM-DD' });
-            userInfoForm.value.GroupId = userInfoForm.value.GroupId ?? 0;
-            isShow.value = true;
+        //個人帳號管理，後台帳號管理-新增、編輯、
+        if (props.viewType === "ADD") {
+            userInfoForm.value = props.add;
         }
+        else if (props.viewType === "EDIT") {
+            userInfoForm.value = props.edit;
+        }
+        else {
+            userInfoForm.value = userData.value;
+        } 
+        userInfoForm.value.OnBoardDate = formatDateToString(userInfoForm.value.OnBoardDate, { pattern: 'YYYY-MM-DD' });
+        userInfoForm.value.GroupId = userInfoForm.value.GroupId ?? 0;
+        userInfoForm.value.CompanyId = userInfoForm.value.CompanyId ?? 0;
     });
   
-
     const role = computed(() => {
         console.log('Page_UserForm:' + Number(store.getters.getUserGroup));
         return Number(store.getters.getUserGroup);
@@ -183,6 +210,7 @@
 
     onMounted(async () => {
         await getGroup();     
+        await getCompany();
     });
 
     const getGroup = async () => {
@@ -207,7 +235,32 @@
         }
     };
 
-    const save = () => {
+    const getCompany = async () => {
+        const url = '/api/Main/Company';
+
+        try {
+            const response: ApiResponse<Company[]> = await get<Company[]>(url);
+            if (response.StatusCode === 200) {
+                const data = response.Data;
+                if (data != null) {
+                    const options: SelectedOption[] = data.map((item) => ({
+                        text: item.CompanyName,
+                        value: item.Id,
+                    }));
+                    companyItems.value = [{ text: '請選擇分公司', value: 0 }, ...options];
+                }
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error.message);
+        }
+    };
+
+    const save = async () => {
+        const { valid } = await userInfoFormRef.value?.validate();
+        if (!valid) return;
+
         if (userInfoForm.value.Id === 0) {
             addData();
         }
@@ -215,7 +268,6 @@
             updateData();
         }
     };
-
     const addData = async () => {
         const valid = await userInfoFormRef.value?.validate();
         if (!valid) return;
@@ -277,9 +329,24 @@
             case 'Status':
             case 'GroupId':
             case 'OnBoardDate':
+            case 'CompanyId':
                 return role.value !== 1 && role.value !== 2;
             default:
                 return false ;
+        }
+    };
+
+    const TextBoxReadonly = () => {        
+        if (props.viewType === "ADD") {
+            return false;
+        }
+        else {
+            if (userData.value && userData.value.Id ) {
+                return true;
+            }
+            else {
+                return role.value !== 1 && role.value !== 2;
+            }            
         }
     };
 

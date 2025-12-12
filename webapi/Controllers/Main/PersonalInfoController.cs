@@ -60,11 +60,10 @@ public class PersonalInfoController : ControllerBase
         {
             condition = condition.And(item => item.UserInfoId == userDTO.UserInfoId);
         }
-        if (!string.IsNullOrEmpty(query.EnglishName))
+        if (!string.IsNullOrEmpty(query.KeyWords))
         {
-            condition = condition.And(item => item.UserInfo!.EnglishName == query.EnglishName);
+            condition = condition.And(item => item.UserInfo!.EnglishName == query.KeyWords);
         }
-
         var personalInfo = _personalInfoRepository.GetByCondition(condition);
 
         return Ok(personalInfo ?? Enumerable.Empty<PersonalInfo>());
@@ -237,7 +236,11 @@ public class PersonalInfoController : ControllerBase
 
             if (request.PersonalInfoId > 0)
             {
-                if (request.WorkExperience.Count > 0)
+                //不存在畫面刪除
+                List<WorkExperience> workExperiences = _workExperienceRepository.GetByCondition(i => i.PersonalInfoId == request.PersonalInfoId && !request.WorkExperience.Select(s => s.Id).Contains(i.Id)).ToList();
+                _workExperienceRepository.Delete(workExperiences);
+
+                if (request.WorkExperience.Count > 0)                
                 {
                     foreach (var work in request.WorkExperience)
                     {
@@ -247,7 +250,6 @@ public class PersonalInfoController : ControllerBase
                         {
                             WorkExperience workExperience = _mapper.Map<WorkExperience>(work);
                             workExperience.PersonalInfoId = request.PersonalInfoId;
-
                             _workExperienceRepository.Add(workExperience);
                         }
                         else
@@ -256,11 +258,17 @@ public class PersonalInfoController : ControllerBase
                             isWork.EndDate = work.EndDate;
                             isWork.ServiceUnit = work.ServiceUnit;
                             isWork.Position = work.Position;
+                            isWork.ReasonForLeaving = work.ReasonForLeaving;
 
                             _workExperienceRepository.Update(isWork);
                         }    
                     }
                 }
+
+                //不存在畫面刪除
+                List<FamilyBackground> familyBackgrounds = _familyBackgroundRepository.GetByCondition(i => i.PersonalInfoId == request.PersonalInfoId && !request.FamilyBackground.Select(s => s.Id).Contains(i.Id)).ToList();
+                _familyBackgroundRepository.Delete(familyBackgrounds);
+
                 if (request.FamilyBackground.Count > 0)
                 {
                     foreach (var family in request.FamilyBackground)
@@ -284,6 +292,11 @@ public class PersonalInfoController : ControllerBase
                         }
                     }
                 }
+
+                //不存在畫面刪除
+                List<AchievementExperience> achievementExperiences = _achievementExperienceRepository.GetByCondition(i => i.PersonalInfoId == request.PersonalInfoId && !request.AchievementExperience.Select(s => s.Id).Contains(i.Id)).ToList();
+                _achievementExperienceRepository.Delete(achievementExperiences);
+
                 if (request.AchievementExperience.Count > 0)
                 {
                     foreach (var achieve in request.AchievementExperience)
@@ -308,6 +321,11 @@ public class PersonalInfoController : ControllerBase
                         }    
                     }
                 }
+
+                //不存在畫面刪除
+                List<SkillRecord> skillRecords = _skillRecordRepository.GetByCondition(i => i.PersonalInfoId == request.PersonalInfoId && !request.SkillRecord.Select(s => s.Id).Contains(i.Id)).ToList();
+                _skillRecordRepository.Delete(skillRecords);
+
                 if (request.SkillRecord.Count > 0)
                 {
                     foreach (var ski in request.SkillRecord)
@@ -329,6 +347,11 @@ public class PersonalInfoController : ControllerBase
                         }
                     }
                 }
+
+                //不存在畫面刪除
+                List<Certificate> certificates = _certificateRepository.GetByCondition(i => i.PersonalInfoId == request.PersonalInfoId && !request.Certificate.Select(s => s.Id).Contains(i.Id)).ToList();
+                _certificateRepository.Delete(certificates);
+
                 if (request.Certificate.Count > 0)
                 {
                     foreach (var cert in request.Certificate)
@@ -355,11 +378,7 @@ public class PersonalInfoController : ControllerBase
                         }
                         else
                         {
-                            isCertificate.UploadDate = cert.UploadDate;
-                            isCertificate.Path = cert.Path;
-                            isCertificate.FileName = cert.FileName;
                             isCertificate.CertificateName = cert.CertificateName;
-
                             _certificateRepository.Update(isCertificate);
 
                             if (cert.FormFilesDTO != null)

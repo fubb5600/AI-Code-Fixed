@@ -62,7 +62,6 @@
     watch(() => props.add, (newVal) => {
         if (newVal) {
             store.commit('SET_PERSONALDTA', newVal);
-
             formTitle.value = '新增員工資料';
             personalInfoFormConfig.value.add = newVal;
         }
@@ -71,11 +70,11 @@
     watch(() => props.edit, (newVal) => {
         if (newVal) {
             store.commit('SET_PERSONALDTA', newVal);
-
             formTitle.value = '編輯員工資料';
             personalInfoFormConfig.value.edit = newVal;
         }
     });
+
 
     const personalInfoFormResult = (isSuccess: boolean) => {
         if (isSuccess) {
@@ -84,7 +83,6 @@
         else {
             confirmResult(false);
         }
-
     };
 
     const confirmResult = (bool: boolean) => {

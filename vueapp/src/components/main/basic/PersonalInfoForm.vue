@@ -11,7 +11,7 @@
                 <v-form ref="personalInfoFormRef" class="mt-8">
                     <v-row no-gutters>
                         <v-col cols="4">
-                            <div class="font-weight-bold">員工</div>
+                            <div class="font-weight-bold">帳號</div>
                             <v-select class="mr-2"
                                       v-model="personalInfoForm.UserInfoId"
                                       :rules="rules.required"
@@ -20,7 +20,7 @@
                                       item-value="value"
                                       density="compact"
                                       variant="outlined"
-                                      :readonly="role==3">
+                                     :readonly="role==3">
                             </v-select>
                         </v-col>
                         <v-col cols="4">
@@ -75,10 +75,11 @@
                             <div class="font-weight-bold">身分證字號</div>
                             <v-text-field class="mr-2"
                                           v-model="personalInfoForm.IDNo"
-                                          :rules="rules.required"
+                                          :rules="[rules.required, rules.maxLength]"
                                           placeholder="請填寫身分證字號"
                                           density="compact"
                                           variant="outlined"
+                                          maxlength="10"
                                           clearable>
                             </v-text-field>
                         </v-col>
@@ -86,11 +87,13 @@
                             <div class="font-weight-bold">行動電話</div>
                             <v-text-field class="mr-2"
                                           v-model="personalInfoForm.MobilePhone"
-                                          :rules="rules.required"
+                                          :rules="[rules.required, rules.maxLength]"
                                           placeholder="請填寫行動電話"
                                           density="compact"
                                           variant="outlined"
-                                          clearable>
+                                          clearable
+                                          maxlength="10" 
+                                          counter >
                             </v-text-field>
                         </v-col>
                     </v-row>
@@ -145,22 +148,26 @@
                             <div class="font-weight-bold">緊急聯絡人市內電話</div>
                             <v-text-field class="mr-2"
                                           v-model="personalInfoForm.HomePhone"
-                                          :rules="rules.required"
+                                          :rules="[rules.required, rules.maxLength]"
                                           placeholder="請填寫緊急聯絡人市內電話"
                                           density="compact"
                                           variant="outlined"
-                                          clearable>
+                                          clearable
+                                          maxlength="10" 
+                                          counter  >
                             </v-text-field>
                         </v-col>
                         <v-col cols="3">
                             <div class="font-weight-bold">緊急聯絡人行動電話</div>
                             <v-text-field class="mr-2"
                                           v-model="personalInfoForm.CellPhone"
-                                          :rules="rules.required"
+                                          :rules="[rules.required, rules.maxLength]"
                                           placeholder="請填寫緊急聯絡人行動電話"
                                           density="compact"
                                           variant="outlined"
-                                          clearable>
+                                          clearable
+                                          maxlength="10" 
+                                          counter  >
                             </v-text-field>
                         </v-col>
                     </v-row>
@@ -253,7 +260,7 @@
                             <div class="font-weight-bold">畢業證書上傳 (最高學歷)</div>
                             <v-file-input class="mt-4"
                                           v-model="graduatedFile"
-                                          :rules="personalInfoForm.FileName !== '' ? []: rules.validateFile"
+                                         :rules="[]"
                                           label="請選擇檔案"
                                           prepend-icon="mdi-paperclip"
                                           density="compact"
@@ -275,44 +282,45 @@
             </v-stepper-window-item>
             <v-stepper-window-item :value="2">
                 <div class="mt-8">
+                   
                     <v-btn class="mb-6 mr-2" prepend-icon="mdi-plus" @click="addWorkExperience">新增工作經歷</v-btn>
                     <v-row v-for="(row, index) in workRows" :key="index" no-gutters>
-                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.ServiceUnit" placeholder="請填寫服務單位" density="compact" variant="outlined" clearable></v-text-field></v-col>
-                        <v-col cols="1" class="mr-2"><v-text-field v-model="row.Position" placeholder="請填寫職務" density="compact" variant="outlined" clearable></v-text-field></v-col>
-                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.StartDate" placeholder="請填寫任職年月" density="compact" variant="outlined" type="date" clearable></v-text-field></v-col>
-                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.EndDate" placeholder="請填寫離職年月" density="compact" variant="outlined" type="date" clearable></v-text-field></v-col>
-                        <v-col cols="1" class="mr-2"><v-text-field v-model="row.ReasonForLeaving" placeholder="請填寫離職原因" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.ServiceUnit" :rules="rules.required"  :error-messages="row.ServiceUnitError" placeholder="請填寫服務單位" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.Position" :rules="rules.required" :error-messages="row.PositionError" placeholder="請填寫職務" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.StartDate" placeholder="請填寫任職年月" density="compact" variant="outlined" type="date" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.EndDate" placeholder="請填寫離職年月" density="compact" variant="outlined" type="date" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.ReasonForLeaving" :rules="rules.required" :error-messages="row.ReasonForLeavingError" placeholder="請填寫離職原因" density="compact" variant="outlined" clearable></v-text-field></v-col>
                         <v-col class="ma-2"><v-icon color="primary" @click="deleteData(index,'WorkExperience')" size="large">mdi-close-circle-outline</v-icon></v-col>
                     </v-row>
 
                     <v-btn class="mb-6 mr-2" prepend-icon="mdi-plus" @click="addFamilyBackground">新增家庭成員</v-btn>
                     <v-row v-for="(row, index) in familyRows" :key="index" no-gutters>
-                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.RelativeTitle" placeholder="家庭狀況-稱謂" density="compact" variant="outlined" clearable></v-text-field></v-col>
-                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.Name" placeholder="家庭狀況-姓名" density="compact" variant="outlined" clearable></v-text-field></v-col>
-                        <v-col cols="4" class="mr-2"><v-text-field v-model="row.Job" placeholder="家庭狀況-職業" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.RelativeTitle" :rules="rules.required"  :error-messages="row.RelativeTitleError" placeholder="家庭狀況-稱謂" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.Name" :rules="rules.required"  :error-messages="row.NameError" placeholder="家庭狀況-姓名" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="4" class="mr-2"><v-text-field v-model="row.Job" :rules="rules.required"  :error-messages="row.JobError" placeholder="家庭狀況-職業" density="compact" variant="outlined" clearable></v-text-field></v-col>
                         <v-col class="ma-2"><v-icon color="primary" @click="deleteData(index,'FamilyBackground')" size="large">mdi-close-circle-outline</v-icon></v-col>
                     </v-row>
 
                     <v-btn class="mb-6 mr-2" prepend-icon="mdi-plus" @click="addAchievementExperience">新增實績經驗</v-btn>
                     <v-row v-for="(row, index) in achievementRows" :key="index" no-gutters>
-                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.ServiceObject" placeholder="請填寫服務對象" density="compact" variant="outlined" clearable></v-text-field></v-col>
-                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.ProjectName" placeholder="請填寫專案名稱" density="compact" variant="outlined" clearable></v-text-field></v-col>
-                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.Role" placeholder="請填寫擔任角色" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.ServiceObject" :rules="rules.required"  :error-messages="row.ServiceObjectError" placeholder="請填寫服務對象" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.ProjectName" :rules="rules.required"  :error-messages="row.ProjectNameError" placeholder="請填寫專案名稱" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="2" class="mr-2"><v-text-field v-model="row.Role" :rules="rules.required"  :error-messages="row.RoleError" placeholder="請填寫擔任角色" density="compact" variant="outlined" clearable></v-text-field></v-col>
                         <v-col cols="3" class="mr-2"><v-text-field v-model="row.ProjectDate" placeholder="請填寫專案日期" density="compact" variant="outlined" type="date" clearable></v-text-field></v-col>
-                        <v-col class="ma-2"><v-icon color="primary" @click="deleteData(index,'FamilyBackground')" size="large">mdi-close-circle-outline</v-icon></v-col>
+                        <v-col class="ma-2"><v-icon color="primary" @click="deleteData(index,'AchievementExperience')" size="large">mdi-close-circle-outline</v-icon></v-col>
                     </v-row>
 
                     <v-btn class="mb-6 mr-2" prepend-icon="mdi-plus" @click="addSkillRecord">新增專長</v-btn>
                     <v-row v-for="(row, index) in skillRows" :key="index" no-gutters>
-                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.TechnicalSkill" placeholder="請填寫技術專長" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="3" class="mr-2"><v-text-field v-model="row.TechnicalSkill" :rules="rules.required"  :error-messages="row.TechnicalSkillError" placeholder="請填寫技術專長" density="compact" variant="outlined" clearable></v-text-field></v-col>
                         <v-col class="ma-2"><v-icon color="primary" @click="deleteData(index,'SkillRecord')" size="large">mdi-close-circle-outline</v-icon></v-col>
                     </v-row>
 
                     <v-btn class="mb-6 mr-2" prepend-icon="mdi-plus" @click="addCertificate">新增證照</v-btn>
                     <v-row v-for="(row, index) in certificateRows" :key="index" no-gutters>
-                        <v-col cols="4" class="mr-2"><v-text-field v-model="row.CertificateName" placeholder="請填寫技術證照名稱" density="compact" variant="outlined" clearable></v-text-field></v-col>
+                        <v-col cols="4" class="mr-2"><v-text-field v-model="row.CertificateName" :rules="rules.required"  :error-messages="row.CertificateNameError" placeholder="請填寫技術證照名稱" density="compact" variant="outlined" clearable></v-text-field></v-col>
                         <v-col cols="3" class="mr-2">
-                            <v-file-input v-model="row.FormFilesDTO"
+                            <v-file-input v-model="row.FormFilesDTO.Files"                 
                                           label="請上傳證照"
                                           prepend-icon="mdi-paperclip"
                                           density="compact"
@@ -444,24 +452,34 @@
         Position: '',
         StartDate: '',
         EndDate: '',
-        ReasonForLeaving: ''
+        ReasonForLeaving: '',
+        ServiceUnitError: '',
+        PositionError: '',
+        ReasonForLeavingError: ''
     });
     const defaultFamilyBackgroundData = ref<FamilyBackgroundViewModel>({
         Id: 0,
         RelativeTitle: '',
         Name: '',
-        Job: ''
+        Job: '',
+        RelativeTitleError: '',
+        NameError: '',
+        JobError: ''
     });
     const defaultAchievementExperienceData = ref<AchievementExperienceViewModel>({
         Id: 0,
         ServiceObject: '',
         ProjectName: '',
         Role: '',
-        ProjectDate: ''
+        ProjectDate: '',
+        ServiceObjectError: '',
+        ProjectNameError: '',
+        RoleError: '',
     });
     const defaultSkillRecordData = ref<SkillRecordViewModel>({
         Id: 0,
-        TechnicalSkill: ''
+        TechnicalSkill: '',
+        TechnicalSkillError: ''
     });
     const defaultCertificateData = ref<CertificateViewModel>({
         Id: 0,
@@ -471,7 +489,8 @@
         UploadDate: '',
         FormFilesDTO: {
             Files: []
-        }
+        },
+        CertificateNameError: ''
     });
     const workRows = ref<WorkExperienceViewModel[]>([defaultWorkExperienceData.value]);
     const familyRows = ref<FamilyBackgroundViewModel[]>([defaultFamilyBackgroundData.value]);
@@ -495,19 +514,34 @@
             workRows.value = newVal[0].WorkExperience !== undefined ? newVal[0].WorkExperience.map(work => ({
                 ...work,
                 StartDate: formatDateToString(work.StartDate, { pattern: 'YYYY-MM-DD' }),
-                EndDate: formatDateToString(work.EndDate, { pattern: 'YYYY-MM-DD' })
+                EndDate: formatDateToString(work.EndDate, { pattern: 'YYYY-MM-DD' }),
+                ServiceUnitError: '',
+                PositionError: '',
+                ReasonForLeavingError: ''
             })) : [];
-            familyRows.value = newVal[0].FamilyBackground;
+            familyRows.value = newVal[0].FamilyBackground !== undefined ? newVal[0].FamilyBackground.map(family => ({
+                ...family,
+                RelativeTitleError: '',
+                NameError: '',
+                JobError: ''
+            })) : [];
             achievementRows.value = newVal[0].AchievementExperience !== undefined ? newVal[0].AchievementExperience.map(achievement => ({
                 ...achievement,
-                ProjectDate: formatDateToString(achievement.ProjectDate, { pattern: 'YYYY-MM-DD' })
+                ProjectDate: formatDateToString(achievement.ProjectDate, { pattern: 'YYYY-MM-DD' }),
+                ServiceObjectError: '',
+                ProjectNameError: '',
+                RoleError: ''
             })) : [];
-            skillRows.value = newVal[0].SkillRecord !== undefined ? newVal[0].SkillRecord : [];
+            skillRows.value = newVal[0].SkillRecord !== undefined ? newVal[0].SkillRecord.map(skill => ({
+                ...skill,
+                TechnicalSkillError: ''
+            })) : [];
             certificateRows.value = newVal[0].Certificate !== undefined ? newVal[0].Certificate.map(certificate => ({
                 ...certificate,
                 FormFilesDTO: {
                     Files: []
-                }
+                },
+                CertificateNameError: ''
             })) : [];
         }
     });
@@ -515,26 +549,40 @@
     watchEffect(() => {
         if (personalData.value) {
             personalInfoForm.value = personalData.value;
-
             personalInfoForm.value.Birth = formatDateToString(personalData.value.Birth, { pattern: 'YYYY-MM-DD' });
             personalInfoForm.value.WithdrawalDate = formatDateToString(personalData.value.WithdrawalDate, { pattern: 'YYYY-MM-DD' });
             personalInfoForm.value.EnrollmentDate = formatDateToString(personalData.value.EnrollmentDate, { pattern: 'YYYY-MM-DD' });
             workRows.value = personalData.value.WorkExperience !== undefined ? personalData.value.WorkExperience.map(work => ({
                 ...work,
                 StartDate: formatDateToString(work.StartDate, { pattern: 'YYYY-MM-DD' }),
-                EndDate: formatDateToString(work.EndDate, { pattern: 'YYYY-MM-DD' })
+                EndDate: formatDateToString(work.EndDate, { pattern: 'YYYY-MM-DD' }),
+                ServiceUnitError: '',
+                PositionError: '',
+                ReasonForLeavingError: ''
             })) : [];
-            familyRows.value = personalData.value.FamilyBackground;
+            familyRows.value = personalData.value.FamilyBackground !== undefined ? personalData.value.FamilyBackground.map(family => ({
+                ...family,
+                RelativeTitleError: '',
+                NameError: '',
+                JobError: ''
+            })) : [];
             achievementRows.value = personalData.value.AchievementExperience !== undefined ? personalData.value.AchievementExperience.map(achievement => ({
                 ...achievement,
-                ProjectDate: formatDateToString(achievement.ProjectDate, { pattern: 'YYYY-MM-DD' })
+                ProjectDate: formatDateToString(achievement.ProjectDate, { pattern: 'YYYY-MM-DD' }),
+                ServiceObjectError: '',
+                ProjectNameError: '',
+                RoleError: ''
             })) : [];
-            skillRows.value = personalData.value.SkillRecord !== undefined ? personalData.value.SkillRecord : [];
+            skillRows.value = personalData.value.SkillRecord !== undefined ? personalData.value.SkillRecord.map(skill => ({
+                ...skill,
+                TechnicalSkillError: ''
+            })) : [];
             certificateRows.value = personalData.value.Certificate !== undefined ? personalData.value.Certificate.map(certificate => ({
                 ...certificate,
                 FormFilesDTO: {
                     Files: []
-                }
+                },
+                CertificateNameError: ''
             })) : [];
         }
         //else {
@@ -622,7 +670,12 @@
             const response: ApiResponse<any> = await post<any>(url, data);
             if (response.StatusCode === 201) {
                 personalInfoForm.value.Id = response.Data;
-                await saveFile(personalInfoForm.value.Id);
+                if (graduatedFile.value.length > 0) {
+                    await saveFile(personalInfoForm.value.Id);
+                }
+                else {
+                    step.value++;
+                }
             }
             else {
                 confirmResult(false);
@@ -713,6 +766,48 @@
     };
 
     const saveBackground = async () => {
+
+        const isValid = workRows.value.every(work => {
+            return work.ServiceUnit && work.Position && work.ReasonForLeaving;
+        }) &&
+            familyRows.value.every(work => {
+                return work.RelativeTitle && work.Name && work.Job;
+            }) &&
+            achievementRows.value.every(work => {
+                return work.ServiceObject && work.ProjectName && work.Role;
+            }) &&
+            skillRows.value.every(work => {
+                return work.TechnicalSkill;
+            }) &&
+            certificateRows.value.every(work => {
+                return work.CertificateName;
+            });              
+
+        if (!isValid) {
+            workRows.value.forEach((work) => {
+                if (!work.ServiceUnit) { work.ServiceUnitError = '此欄位必填'; }
+                if (!work.Position) { work.PositionError = '此欄位必填'; }
+                if (!work.ReasonForLeaving) { work.ReasonForLeavingError = '此欄位必填'; }
+            });
+            familyRows.value.forEach((work) => {
+                if (!work.RelativeTitle) { work.RelativeTitleError = '此欄位必填'; }
+                if (!work.Name) { work.NameError = '此欄位必填'; }
+                if (!work.Job) { work.JobError = '此欄位必填'; }
+            });
+            achievementRows.value.forEach((work) => {
+                if (!work.ServiceObject) { work.ServiceObjectError = '此欄位必填'; }
+                if (!work.ProjectName) { work.ProjectNameError = '此欄位必填'; }
+                if (!work.Role) { work.RoleError = '此欄位必填'; }
+            });
+            skillRows.value.forEach((work) => {
+                if (!work.TechnicalSkill) { work.TechnicalSkillError = '此欄位必填'; }
+            });
+            certificateRows.value.forEach((work) => {
+                if (!work.CertificateName) { work.CertificateNameError = '此欄位必填'; }
+            });
+            return;
+        }
+
         loading.value = true;
 
         const url = '/api/Main/PersonalInfo/Background';
@@ -776,11 +871,11 @@
 
     const deleteData = (index: number, type: string) => {
         switch (type) {
-            case 'WorkExperience': workRows.value.splice(index, 1);
-            case 'FamilyBackground': familyRows.value.splice(index, 1);
-            case 'AchievementExperience': achievementRows.value.splice(index, 1);
-            case 'SkillRecord': skillRows.value.splice(index, 1);
-            case 'Certificate': certificateRows.value.splice(index, 1);
+            case 'WorkExperience': workRows.value.splice(index, 1); break;
+            case 'FamilyBackground': familyRows.value.splice(index, 1); break;
+            case 'AchievementExperience': achievementRows.value.splice(index, 1); break;
+            case 'SkillRecord': skillRows.value.splice(index, 1); break;
+            case 'Certificate': certificateRows.value.splice(index, 1); break;
             default: return null;
         }
     };

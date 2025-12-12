@@ -2,20 +2,20 @@
     <BaseCard>
         <v-card-item class="pt-5">
             <div class="d-flex align-center gap-2 mt-5">
-                <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                <v-btn v-permission="[46,47]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                     匯出
                 </v-btn>
-                <v-btn prepend-icon="mdi-plus" color="secondary" @click="addStampType">
+                <v-btn v-permission="[40]" prepend-icon="mdi-plus" color="secondary" @click="addStampType">
                     新增用印類別
                 </v-btn>
-                <v-btn prepend-icon="mdi-plus" color="secondary" @click="addDocumentType">
+                <v-btn v-permission="[41]" prepend-icon="mdi-plus" color="secondary" @click="addDocumentType">
                     新增文書類別
                 </v-btn>
 
                 <v-spacer></v-spacer>
                 <div v-if="selected.length > 0">
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMulti(selected)">
+                    <v-btn v-permission="[44,45]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMulti(selected)">
                         刪除
                     </v-btn>
                 </div>

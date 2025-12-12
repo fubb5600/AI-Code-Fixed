@@ -10,13 +10,14 @@
             <v-divider></v-divider>
 
             <v-card-item class="pa-10">
-                <v-btn color="secondary" variant="flat" prepend-icon="mdi-plus" @click="addFeeApply">
-                    新增費用
-                </v-btn>
+                <!--241203 編輯不允許新增費用，因為如果刪光明細再新增 會不知道要帶哪一個 PaymentTypeId 管銷/專案成本-->
+                <!--<v-btn color="secondary" variant="flat" prepend-icon="mdi-plus" @click="addFeeApply">
+                新增費用
+                </v-btn>-->
 
-                <div class="mt-8">
-                    <FeeApplyTable :data="feeApplyData" :func="true" @result="feeApplyTableResult" @delete="deleteResult" />
-                </div>
+               <div class="mt-8">
+                   <FeeApplyTable :data="feeApplyData" :func="'edit'" :cbx="''" @result="feeApplyTableResult" @delete="deleteResult" @edit="editResult" />
+               </div>
             </v-card-item>
 
             <v-card-actions class="justify-end bg-warning px-6 py-5">
@@ -61,8 +62,8 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
     }>();
 
     const formTitle = ref('');
@@ -106,7 +107,7 @@
     });
 
     watch(() => props.title, (newVal) => {
-        formTitle.value = `編輯 [${newVal}] 費用清單`;
+        formTitle.value = newVal;
     });
 
     watch(() => props.modelValue, (newVal) => {
@@ -204,10 +205,14 @@
         }
     };
 
-    const deleteResult = async (Id: number) => {
-        if (Id) {
+    const editResult = (fee: FeeApply) => {
+        actionMode.value = '更新';
+    };
+
+    const deleteResult = async (fee: FeeApply) => {
+        if (fee) {
             actionMode.value = '刪除';
-            deleteDialog.value.Id = [Id];
+            deleteDialog.value.Id = [fee.Id];
             deleteDialog.value.visible = true;
         }
     };

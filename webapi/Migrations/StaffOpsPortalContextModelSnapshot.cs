@@ -495,6 +495,30 @@ namespace webapi.Migrations
                     b.ToTable("Certificate");
                 });
 
+            modelBuilder.Entity("webapi.Models.Company", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CompanyName")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<DateTime?>("EndLunchBreak")
+                        .HasColumnType("datetime");
+
+                    b.Property<DateTime?>("StartLunchBreak")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Company");
+                });
+
             modelBuilder.Entity("webapi.Models.CompanyBenefits", b =>
                 {
                     b.Property<int>("Id")
@@ -1570,6 +1594,9 @@ namespace webapi.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("CompanyId")
+                        .HasColumnType("int");
+
                     b.Property<int>("DefaultSeniority")
                         .HasColumnType("int");
 
@@ -1601,6 +1628,8 @@ namespace webapi.Migrations
                         .HasColumnType("nvarchar(10)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
 
                     b.HasIndex("GroupId");
 
@@ -2015,9 +2044,15 @@ namespace webapi.Migrations
 
             modelBuilder.Entity("webapi.Models.UserInfo", b =>
                 {
+                    b.HasOne("webapi.Models.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId");
+
                     b.HasOne("webapi.Models.Group", "Group")
                         .WithMany()
                         .HasForeignKey("GroupId");
+
+                    b.Navigation("Company");
 
                     b.Navigation("Group");
                 });

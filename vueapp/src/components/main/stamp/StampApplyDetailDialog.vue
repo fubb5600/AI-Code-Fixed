@@ -124,7 +124,7 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const stampApplyFileData = ref<StampApplyFile[] | null>([]);
     const stampItems = ref<SelectedOption[]>([]);

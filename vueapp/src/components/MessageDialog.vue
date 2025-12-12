@@ -11,7 +11,7 @@
                         :color="iconConfig.color"
                         :icon="iconConfig.material"
                         size="112"></v-icon>
-                <div class="text-h4 font-weight-bold">{{ message }}</div>
+                <div class="text-h4 font-weight-bold"  :style="{ whiteSpace: 'pre-line' }">{{ message }}</div>
             </div>
 
             <v-divider></v-divider>
@@ -58,7 +58,7 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean]
+        'update:modelValue': [val: boolean]
     }>();
 
     const dialogVisible = ref(false);

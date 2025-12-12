@@ -10,5 +10,6 @@ namespace webapi.Interface.Repository
         void Add(SkillRecord skill);
         void Update(SkillRecord skill);
         void Delete(SkillRecord skill);
+        void Delete(List<SkillRecord> skills);
     }
 }

@@ -44,17 +44,17 @@
                 <v-btn prepend-icon="mdi-magnify" color="primary" @click="searchItem" :loading="loading">
                     查詢
                 </v-btn>
-                <v-btn prepend-icon="mdi-plus" color="secondary" @click="addProjectManagement">
+                <v-btn v-permission="[63]" prepend-icon="mdi-plus" color="secondary" @click="addProjectManagement">
                     新增
                 </v-btn>
-                <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                <v-btn v-permission="[66]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                     匯出
                 </v-btn>
 
                 <v-spacer></v-spacer>
                 <div v-if="selected.length > 0">
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiProjectManagement(selected)">
+                    <v-btn v-permission="[65]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiProjectManagement(selected)">
                         刪除
                     </v-btn>
                 </div>
@@ -73,8 +73,8 @@
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editProjectManagement(item)">mdi-lead-pencil</v-icon>
-                        <v-icon color="primary" @click="deleteProjectManagement(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[64]" color="primary" @click="editProjectManagement(item)">mdi-lead-pencil</v-icon>
+                        <v-icon v-permission="[65]" color="primary" @click="deleteProjectManagement(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
@@ -19,13 +19,15 @@ public class FeeApplyApprovalController : ControllerBase
     private readonly TokenService _tokenService;
     private readonly IFeeApplyApprovalRepository _feeApplyApprovalRepository;
     private readonly IFeeApplyRepository _feeApplyRepository;
+    private readonly IProjectManagementRepository _projectManagementRepository;
     private readonly IMapper _mapper;
 
-    public FeeApplyApprovalController(TokenService tokenService, IFeeApplyApprovalRepository feeApplyApprovalRepository, IFeeApplyRepository feeApplyRepository, IMapper mapper)
+    public FeeApplyApprovalController(TokenService tokenService, IFeeApplyApprovalRepository feeApplyApprovalRepository, IFeeApplyRepository feeApplyRepository, IProjectManagementRepository projectManagementRepository, IMapper mapper)
     {
         _tokenService = tokenService;
         _feeApplyApprovalRepository = feeApplyApprovalRepository;
         _feeApplyRepository = feeApplyRepository;
+        _projectManagementRepository = projectManagementRepository;
         _mapper = mapper;
     }
 
@@ -44,6 +46,14 @@ public class FeeApplyApprovalController : ControllerBase
     {
         Expression<Func<FeeApplyApproval, bool>> condition = item => true;
 
+        UserDTO userDTO = _tokenService.GetUser(User);
+
+        //一般使用者只能查看自己
+        if (userDTO.GroupId == 3)
+        {
+            condition = condition.And(item => item.FeeApply!.Any(item => item.UserInfoId == userDTO.UserInfoId));
+        }
+
         if (query.ApprovalStatus.HasValue)
         {
             condition = condition.And(item => item.ApprovalStatus == query.ApprovalStatus);
@@ -60,11 +70,6 @@ public class FeeApplyApprovalController : ControllerBase
         {
             condition = condition.And(item => item.CreateDate < query.DateE.Value.AddDays(1));
         }
-        if (query.User > 0)
-        {
-            condition = condition.And(item => item.FeeApply!.Any(item => item.UserInfoId == query.User));
-        }
-
         var feeApplyApproval = _feeApplyApprovalRepository.GetByCondition(condition);
 
         return Ok(feeApplyApproval ?? Enumerable.Empty<FeeApplyApproval>());
@@ -85,10 +90,19 @@ public class FeeApplyApprovalController : ControllerBase
                 FeeApplyApproval feeApplyApproval = _mapper.Map<FeeApplyApproval>(request);
                 feeApplyApproval.ApprovalStatus = null;
                 feeApplyApproval.PaymentStatus = null;
-                feeApplyApproval.ProjectManagementId = null;
 
                 _feeApplyApprovalRepository.Add(feeApplyApproval);
 
+                //回寫 feeApply.FeeApplyApprovalId
+                string projectName = string.Empty;
+                if (request.ProjectManagementId.HasValue)
+                {
+                    var project = _projectManagementRepository.GetById(request.ProjectManagementId.Value);
+                    if (project != null)
+                    {
+                        projectName = project.ProjectName;
+                    }
+                }
                 foreach (var id in request.InvoiceId)
                 {
                     var feeApply = _feeApplyRepository.GetById(id);
@@ -96,6 +110,7 @@ public class FeeApplyApprovalController : ControllerBase
                     if (feeApply != null)
                     {
                         feeApply.FeeApplyApprovalId = feeApplyApproval.Id;
+                        feeApply.ProjectName = projectName;
                         _feeApplyRepository.Update(feeApply);
                     }
                 }

@@ -40,7 +40,7 @@ const handleRequest = async <T>(
                         if (key === 'FormFilesDTO') {
                             // 如果 key 是 Files，表示為檔案，可能是陣列
                             const files = data[key];
-                            if (files.Files) {
+                            if (files && typeof files === 'object' && 'Files' in files && Array.isArray(files.Files)) {
                                 for (let i = 0; i < files.Files.length; i++) {
                                     formData.append(`${key}.Files`, files.Files[i]);
                                 }
@@ -48,23 +48,25 @@ const handleRequest = async <T>(
                         } else if (personalList.includes(key)) {
                             data[key].forEach((item: any, index: number) => {
                                 Object.entries(item).forEach(([k, value]) => {
-                                    if (value !== null) {
+                                    if (value !== null && value !== undefined) {
                                         if (k === 'FormFilesDTO') {
-                                            if (Array.isArray(value.Files) && value.Files.length === 0) {
-                                                formData.append(`${key}[${index}].FormFilesDTO.Files`, value);
-                                            } else  {
-                                                formData.append(`${key}[${index}].FormFilesDTO.Files`, value[0]);
+                                            if (value && typeof value === 'object' && 'Files' in value) {
+                                                if (Array.isArray(value.Files) && value.Files.length === 0) {
+                                                    formData.append(`${key}[${index}].FormFilesDTO.Files`, value as any);
+                                                } else if (Array.isArray(value.Files) && value.Files.length > 0) {
+                                                    formData.append(`${key}[${index}].FormFilesDTO.Files`, value.Files[0]);
+                                                }
                                             }
                                         }
                                         else {
-                                            formData.append(`${key}[${index}].${k}`, value);
+                                            formData.append(`${key}[${index}].${k}`, value as string);
                                         }
                                     }
                                 });
                             });
                         }
                         else {
-                            formData.append(key, data[key]);
+                            formData.append(key, data[key] as string);
                         }
                     }
 
@@ -79,6 +81,17 @@ const handleRequest = async <T>(
                     break;          
             }
         }
+
+        // 加入 JWT 驗證標頭
+        try {
+            const token = localStorage.getItem('jwtToken');
+            if (token) {
+                config.headers = {
+                    ...(config.headers || {}),
+                    Authorization: `Bearer ${token}`,
+                };
+            }
+        } catch {}
 
         const response: AxiosResponse<ApiResponse<T>> = await axios.request(config);
         return response.data;
@@ -115,10 +128,50 @@ const handleRequest = async <T>(
             }
         } else if (error.request) {
             // 處理無回應的情況
-            throw new Error('伺服器沒有回應');
+            console.error('Network Request Error:', {
+                request: error.request,
+                config: error.config,
+                code: error.code,
+                message: error.message
+            });
+            throw new Error('網路連接失敗：伺服器沒有回應');
         } else {
             // 處理其他錯誤情況
-            throw new Error(error.message);
+            console.error('API Error Details:', {
+                message: error.message,
+                name: error.name,
+                stack: error.stack,
+                code: error.code,
+                errno: error.errno,
+                syscall: error.syscall,
+                hostname: error.hostname,
+                fullError: JSON.stringify(error, Object.getOwnPropertyNames(error))
+            });
+            
+            // 嘗試提取更有意義的錯誤信息
+            let errorMessage = '未知錯誤';
+            if (error.code) {
+                switch (error.code) {
+                    case 'ECONNREFUSED':
+                        errorMessage = '連接被拒絕：無法連接到伺服器';
+                        break;
+                    case 'ENOTFOUND':
+                        errorMessage = '找不到伺服器：DNS 解析失敗';
+                        break;
+                    case 'ETIMEDOUT':
+                        errorMessage = '連接逾時：伺服器回應時間過長';
+                        break;
+                    case 'ECONNRESET':
+                        errorMessage = '連接重置：伺服器中斷了連接';
+                        break;
+                    default:
+                        errorMessage = `網路錯誤 (${error.code}): ${error.message || '未知錯誤'}`;
+                }
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            throw new Error(errorMessage);
         }
     }
 };

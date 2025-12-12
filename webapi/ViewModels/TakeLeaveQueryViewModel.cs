@@ -12,4 +12,5 @@ public class TakeLeaveQueryViewModel
     public int? TakeLeaveTypeId { get; set; }
     public string? KeyWords { get; set; } = string.Empty;
 
+    public string? Memo { get; set; } = string.Empty;
 }

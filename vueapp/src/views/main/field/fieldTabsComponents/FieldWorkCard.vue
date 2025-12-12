@@ -4,7 +4,7 @@
                       :headers="headers"
                       :items="props.data"
                       item-value="Id"
-                      :sort-by="[{ key: 'FieldWorkDate', order: 'desc' }]"
+                      :sort-by="[{ key: 'FieldWorkDateS', order: 'desc' }]"
                       return-object
                       show-select>
             <template v-slot:item.FieldWorkDateS="{ value }">
@@ -14,14 +14,14 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
             </template>
             <template v-slot:item.FieldTime="{ item }">
-                <td>{{ calculateTimeDifference(item.FieldWorkDateE, item.FieldWorkDateS) }}</td>
+                <td>{{ item.TotalHours }}</td>
             </template>
             <template v-slot:item.EditDate="{ value }">
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editFieldWork(item)">mdi-lead-pencil</v-icon>
-                <v-icon color="primary" @click="deleteFieldWork(item.Id)">mdi-delete</v-icon>
+                <v-icon v-permission="[20]" color="primary" @click="editFieldWork(item)">mdi-lead-pencil</v-icon>
+                <v-icon v-permission="[21]" color="primary" @click="deleteFieldWork(item.Id)">mdi-delete</v-icon>
             </template>
         </v-data-table>
     </v-card>
@@ -32,13 +32,15 @@
 
 
 <script setup lang="ts">
-    import { ref, watch, defineProps } from 'vue';
+    import { ref, watch, defineProps, computed } from 'vue';
+    import { useStore } from 'vuex';
     import { type FieldWork } from '@/types/apiInterface';
     import { type FieldWorkEditDialogConfig } from '@/types/vueInterface';
     import { formatDateToString } from '@/utils/momentUtils';
-
+    import { get, type ApiResponse } from '@/services/api';
     import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue';
 
+    const store = useStore();
 
     const props = defineProps({
         data: {
@@ -46,7 +48,6 @@
             required: true
         }
     });
-
 
     const emit = defineEmits<{
         'update:modelValue': [val: Boolean],
@@ -74,13 +75,45 @@
     });
 
 
-    watch(() => selected.value, (newVal: any) => {
+    watch(() => selected.value, (newVal: any) => {        
         emit('select', newVal);
     });
 
-    const calculateTimeDifference = (dateE: any, dateS: any) => {
-        if (!dateE || !dateS) return ''; 
-        const hours = new Date(dateE).getHours() - new Date(dateS).getHours(); 
+    watch(() => props.data, (newData) => {
+        if (newData) {
+            newData.forEach(async (item) => {
+                item.TotalHours = await calculateFieldWorkTime(item.FieldWorkDateE, item.FieldWorkDateS);
+            });
+        }
+    }, { immediate: true });
+
+    const calculateFieldWorkTime = async (dateE: any, dateS: any) => {
+        if (!dateE || !dateS) return '';
+        let hours = 0;
+        const url = '/api/Main/TakeLeave/GetTakeLeaveTotalHours';
+        const data: TakeLeaveViewModel = {
+            TakeLeaveDateS: formatDateToString(dateS, { pattern: 'YYYY-MM-DD' }),
+            TakeLeaveDateE: formatDateToString(dateE, { pattern: 'YYYY-MM-DD' }),
+            TSimeS: new Date(dateS).getHours().toString().padStart(2, '0'),
+            TSimeE: new Date(dateS).getMinutes().toString().padStart(2, '0'),
+            TEimeS: new Date(dateE).getHours().toString().padStart(2, '0'),
+            TEimeE: new Date(dateE).getMinutes().toString().padStart(2, '0'),
+            WorkS: store.state.UserData.Company.WorkHourStart,
+            WorkE: store.state.UserData.Company.WorkHourEnd,
+            LunchS: store.state.UserData.Company.LunchBreakStart,
+            LunchE: store.state.UserData.Company.LunchBreakEnd,
+        }
+
+        try {
+            const response: ApiResponse<any> = await get<any>(url, data);
+            if (response.StatusCode === 200) {
+                hours = response.Data;
+            } else {
+                console.log(response.Message);
+            }
+        } catch (error: any) {
+            console.log(error.message);
+        }
         return hours;
     };
 

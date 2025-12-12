@@ -51,14 +51,45 @@
         const param: PersonalInfoQueryViewModel =
         {
             Role: roleValue,
-            EnglishName:''
+            KeyWords: ''
         };
 
         try {
             const response: ApiResponse<any> = await get<any>(url, param);
             if (response.StatusCode === 200) {
                 const data = response.Data;
-                personalInfoData.value = data;
+                personalInfoData.value = data.length > 0 ? data : [{
+                    Id: 0,
+                    Gender: '',
+                    BloodType: '',
+                    Birth: '',
+                    MaritalStatus: '',
+                    IDNo: '',
+                    MobilePhone: '',
+                    ResidenceAddr: '',
+                    Address: '',
+                    EmergencyContact: '',
+                    Relationships: '',
+                    HomePhone: '',
+                    CellPhone: '',
+                    CollegeGraduated: '',
+                    Department: '',
+                    Degree: '',
+                    GraduationOrNot: '',
+                    EnrollmentDate: '',
+                    WithdrawalDate: '',
+                    Memo: '',
+                    FileName: '',
+                    UploadDate: '',
+                    Path: '',
+                    EditDate: '',
+                    UserInfoId: store.state.UserData.Id,  //設定登入者Id
+                    WorkExperience: [],
+                    FamilyBackground: [],
+                    AchievementExperience: [],
+                    SkillRecord: [],
+                    Certificate: []
+                }];
             } else {
                 openErrorDialog(response.Message);
             }

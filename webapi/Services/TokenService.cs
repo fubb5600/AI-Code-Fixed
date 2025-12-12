@@ -38,7 +38,7 @@ public class TokenService
             Issuer = _issuer,
             Audience = _audience,
             Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.Now.AddHours(2),
+            Expires = DateTime.Now.AddHours(8),
             SigningCredentials = signingCredentials
         };
 

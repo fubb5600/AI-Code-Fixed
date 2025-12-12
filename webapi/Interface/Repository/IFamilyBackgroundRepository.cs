@@ -10,5 +10,6 @@ namespace webapi.Interface.Repository
         void Add(FamilyBackground family);
         void Update(FamilyBackground family);
         void Delete(FamilyBackground family);
+        void Delete(List<FamilyBackground> familys);
     }
 }

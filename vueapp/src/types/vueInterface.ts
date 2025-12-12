@@ -1,10 +1,16 @@
 import {
     type FieldWork, type SignIn, type TakeLeave, type TakeLeaveViewModel, type FieldWorkViewModel, type UserInfo,
-    type TakeLeaveSetting, type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
+    type TakeLeaveSettingViewModel, type TakeLeaveDaysRuleViewModel, type TakeLeaveDaysRule,
     type UserInfoViewModel, type FieldLocation, type FieldLocationViewModel, type AnnouncePublishViewModel,
-    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply, type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement, type StampTypeViewModel, type DocumentType,type DocumentTypeViewModel, type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel, type PersonalInfo, type PersonalInfoViewModel, type Authority, type Group, type AnnualLeaveSpecialAdd, type AnnualLeaveViewModel, type AnnualLeaveDaysViewModel
+    type AnnouncePublish, type StampApplyViewModel, type StampApply, type StampType, type FeeApplyViewModel, type FeeApply,
+    type FeeApplyApproval, type FeeApplyApprovalQueryViewModel, type ProjectManagementViewModel, type ProjectManagement,
+    type StampTypeViewModel, type DocumentType, type DocumentTypeViewModel,
+    type CompanyBenefits, type CompanyBenefitsViewModel, type CompanyBenefitsStatisticsViewModel,
+    type PersonalInfo, type PersonalInfoViewModel, type Authority, type Group,
+     type AnnualLeaveViewModel, type AnnualLeaveDaysViewModel
 } from '@/types/apiInterface';
-import type { EventApi,  DateSelectArg } from '@fullcalendar/core/index.js';
+
+import type { EventApi, DateSelectArg } from '@fullcalendar/core/index.js';
 
 export interface UserEditDialogConfig {
     visible: boolean,
@@ -37,7 +43,7 @@ export interface SignInDialogResult {
     message: string,
 }
 
-export interface TakeLeaveEditDialoConfig {
+export interface TakeLeaveEditDialogConfig {
     visible: boolean,
     add: TakeLeaveViewModel | null,
     edit: TakeLeave | null
@@ -46,7 +52,7 @@ export interface TakeLeaveEditDialoConfig {
 export interface TakeLeaveSettingEditDialogConfig {
     visible: boolean,
     add: TakeLeaveSettingViewModel | null,
-    edit: TakeLeaveSetting | null
+    edit: TakeLeaveSettingViewModel | null
 }
 
 export interface TakeLeaveDaysRuleEditDialogConfig {
@@ -125,12 +131,14 @@ export interface StampApplyDetailDialogConfig {
 export interface FeeApplyEditDialogConfig {
     visible: boolean,
     edit: FeeApply[] | null,
+    title: string,
     feeApplyName: string
 }
 
 export interface FeeApplyDetailDialogConfig {
     visible: boolean,
     detail: FeeApply[] | null,
+    title: string,
     feeApplyName: string
 }
 
@@ -157,11 +165,11 @@ export interface PaymentEditDialogConfig {
 
 export interface ApprovalDialogConfig {
     visible: boolean,
-    id:number,
+    id: number,
     title: string,
     content: string,
     kind: string,
-    func:string
+    func: string
 }
 
 export interface StampApprovalDialogConfig {
@@ -171,13 +179,13 @@ export interface StampApprovalDialogConfig {
 
 export interface StampTypeEditDialogConfig {
     visible: boolean,
-    add: StampTypeViewModel | null
+    add: StampTypeViewModel | null,
     edit: StampType | null
 }
 
 export interface DocumentTypeEditDialogConfig {
     visible: boolean,
-    add: DocumentTypeViewModel | null
+    add: DocumentTypeViewModel | null,
     edit: DocumentType | null
 }
 
@@ -188,7 +196,7 @@ export interface FeeApplyEditFormDialogConfig {
 
 export interface CompanyBenefitsEditDialogConfig {
     visible: boolean,
-    add: CompanyBenefitsViewModel | null
+    add: CompanyBenefitsViewModel | null,
     edit: CompanyBenefitsStatisticsViewModel | null,
 }
 
@@ -199,7 +207,7 @@ export interface CompanyBenefitsDetailDialogConfig {
 
 export interface CompanyBenefitsFormDialogConfig {
     visible: boolean,
-    add: CompanyBenefitsViewModel | null
+    add: CompanyBenefitsViewModel | null,
     edit: CompanyBenefits | null,
 }
 
@@ -209,18 +217,18 @@ export interface SearchApprovalConfig {
 
 export interface PersonalInfoEditDialogConfig {
     visible: boolean,
-    add: PersonalInfoViewModel | null
+    add: PersonalInfoViewModel | null,
     edit: PersonalInfo | null,
 }
 
 export interface PersonalInfoFormConfig {
-    add: PersonalInfoViewModel | null
+    add: PersonalInfoViewModel | null,
     edit: PersonalInfo | null,
 }
 
 export interface AnnualLeaveEditDialogConfig {
     visible: boolean,
-    add: AnnualLeaveDaysViewModel | null
+    add: AnnualLeaveDaysViewModel | null,
     annual: any,
 }
 
@@ -235,5 +243,3 @@ export interface IconConfig {
     material: string,
     color: string,
 }
-
-

@@ -23,42 +23,39 @@
 
 
         <v-col cols="auto" v-if="selected.length == 0">
-            <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+            <v-btn v-permission="[8]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                 匯出
             </v-btn>
         </v-col>
         <v-col cols="auto" v-if="selected.length == 0">
-            <v-btn prepend-icon="mdi-plus" color="secondary" @click="addPersonalInfo">
+            <v-btn v-permission="[5]" prepend-icon="mdi-plus" color="secondary" @click="addPersonalInfo">
                 新增
             </v-btn>
         </v-col>
         <v-col cols="auto" v-else>
             <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-            <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiPersonalInfo(selected)">
+            <v-btn v-permission="[7]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiPersonalInfo(selected)">
                 刪除
             </v-btn>
         </v-col>
     </v-row>
 
     <v-card class="custom-outlined-card mt-5" variant="outlined">
-        <v-data-table v-model="selected"
+        <v-data-table 
                       :headers="headers"
                       :items="personalInfoData"
                       item-value="Id"
                       :sort-by="[{ key: 'EditDate', order: 'desc' }]"
-                      return-object
-                      show-select>
+                      return-object>
             <template v-slot:item.UserInfo.Status="{ value }">
                 <v-chip :color="getColor(value)" label> {{ displayNameForTableType(value.toString()) }} </v-chip>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editPersonalInfo(item)">mdi-lead-pencil </v-icon>
-                <v-icon color="primary" @click="deletePersonalInfo(item.Id)">mdi-delete</v-icon>
+                <v-icon v-permission="[6]" color="primary" @click="editPersonalInfo(item)">mdi-lead-pencil </v-icon>
+                <v-icon v-permission="[7]" color="primary" @click="deletePersonalInfo(item.Id)" v-show="false">mdi-delete</v-icon>
             </template>
         </v-data-table>
     </v-card>
-
-
     <PersonalInfoEditDialog v-model="personalInfoEditDialog.visible" @result="personalInfoEditDialogResult" :add="personalInfoEditDialog.add" :edit="personalInfoEditDialog.edit" />
     <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
 </template>
@@ -124,7 +121,8 @@
         UserInfoId: 0
     });
     const headers = ref([
-        { title: '姓名', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
+        { title: '姓名', key: 'UserInfo.UserName', align: 'start', sortable: false },
+        { title: '英文名字', key: 'UserInfo.EnglishName', align: 'start', sortable: false },
         { title: '狀態', key: 'UserInfo.Status' },
         { title: '帳號', key: 'UserInfo.Account', sortable: false },
         { title: '權限', key: 'UserInfo.Group.GroupName' },
@@ -155,7 +153,7 @@
         const param: PersonalInfoQueryViewModel =
         {
             Role: 0,
-            EnglishName: keywords.value
+            KeyWords: keywords.value,
         };
 
         loading.value = true;
@@ -204,7 +202,7 @@
 
     const editPersonalInfo = (info: PersonalInfo) => {
         actionMode.value = '更新';
-        personalInfoEditDialog.value.edit = info;
+        personalInfoEditDialog.value.edit =JSON.parse(JSON.stringify(info))
         personalInfoEditDialog.value.visible = true;
     };
 

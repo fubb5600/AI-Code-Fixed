@@ -16,6 +16,7 @@ public class AnnualLeaveViewModel
     public bool Status { get; set; }
     public int UserInfoId { get; set; }
     public int? AnnualLeaveRuleId { get; set; }
+    public int TakeLeaveId { get; set; }
 
     public List<SettlementViewModel> Settlements { get; set; } = new List<SettlementViewModel>();
 

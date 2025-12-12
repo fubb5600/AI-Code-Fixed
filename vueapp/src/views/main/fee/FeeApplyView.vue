@@ -34,10 +34,10 @@
                 <v-btn prepend-icon="mdi-magnify" color="primary" @click="searchItem" :loading="loading">
                     查詢
                 </v-btn>
-                <v-btn prepend-icon="mdi-plus" color="secondary" @click="addFeeApply">
+                <v-btn v-permission="[28]" prepend-icon="mdi-plus" color="secondary" @click="addFeeApply">
                     新增費用項目
                 </v-btn>
-                <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                <v-btn v-permission="[31]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                     匯出
                 </v-btn>
 
@@ -45,7 +45,7 @@
                 <v-spacer></v-spacer>
                 <div v-if="selected.length > 0">
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFeeApply(selected)">
+                    <v-btn v-permission="[30]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFeeApply(selected)">
                         刪除
                     </v-btn>
                 </div>
@@ -59,7 +59,11 @@
                 <v-window v-model="tab">
                     <v-window-item :value="1">
                         <v-container fluid>
-                            <FeeApplyCard :data="feeApplyApprovalData" @select="selectedMasterResult" @result="commonResult" />
+                            <FeeApplyCard v-if="feeApplyApprovalData && feeApplyApprovalData.length > 0"
+                                          :data="feeApplyApprovalData"
+                                          @delete="deleteResult"
+                                          @select="selectedMasterResult"
+                                          @result="commonResult" />
                         </v-container>
                     </v-window-item>
                     <v-window-item :value="2">
@@ -72,7 +76,7 @@
         </v-card-item>
 
 
-        <FeeApplyAddDialog v-model="feeApplyAddDialog.visible" @result="feeApplyAddDialogResult" :add="feeApplyAddDialog.add" />
+        <FeeApplyAddDialog v-model="feeApplyAddDialog.visible" @result="feeApplyAddDialogResult" :add="feeApplyAddDialog.add"  @update:modelValue="onDialogVisibilityChange" />
         <DeleteDialog v-model="deleteDialog.visible" @result="deleteDialogResult" :deleteParameter="deleteDialog.Id" />
         <MessageDialog v-model="messageDialog.visible" :title="messageDialog.title" :message="messageDialog.message" :iconConfig="messageDialog.iconConfig" />
     </BaseCard>
@@ -98,7 +102,7 @@
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const selected = ref([]);
     const actionMode = ref('');
@@ -107,6 +111,7 @@
     const DateS = ref('');
     const DateE = ref('');
     const PaymentTypeId = ref(0);
+    const loading = ref(false);
     const paymentItems = ref<SelectedOption[]>([]);
     const feeApplyData = ref<FeeApply[] | null>([]);
     const feeApplyApprovalData2 = ref<FeeApplyApproval[] | null>([]);
@@ -147,12 +152,15 @@
     });
 
     onMounted(async () => {
-        await searchItem();
         await searchApprovalItem();
         await getPaymentType();
     });
 
     const searchItem = async () => {
+        if (!DateS.value && !DateE.value && (!PaymentTypeId.value || PaymentTypeId.value === 0)) {
+            openErrorDialog('請先選擇查詢條件');
+            return;
+        }
         const url = '/api/Main/FeeApply';
         const param: FeeApplyQueryViewModel = {
             DateS: DateS.value,
@@ -161,6 +169,7 @@
         }
 
         try {
+            loading.value = true;
             const response: ApiResponse<FeeApply[]> = await get<FeeApply[]>(url, param);
             if (response.StatusCode === 200) {
                 const data = response.Data;
@@ -170,6 +179,8 @@
             }
         } catch (error: any) {
             openErrorDialog(error.message);
+        } finally {
+            loading.value = false;
         }
     };
 
@@ -214,7 +225,7 @@
 
     const deleteData = async (Id: number[]) => {
         let url = ''
-        if (isMaster) {
+        if (isMaster.value) {
             url = '/api/Main/FeeApplyApproval';
         }
         else {
@@ -243,8 +254,14 @@
 
     const addFeeApply = () => {
         actionMode.value = '新增';
-        feeApplyAddDialog.value.add = Object.assign({}, defaultData.value);
+        feeApplyAddDialog.value.add = JSON.parse(JSON.stringify(defaultData.value));  //Object.assign({}, defaultData.value);
         feeApplyAddDialog.value.visible = true;
+    };      
+
+    const onDialogVisibilityChange = async (isVisible: boolean) => {
+        if (!isVisible) {
+            await searchApprovalItem(); // 彈跳視窗關閉後執行
+        }
     };
 
     const deleteFeeApply = (Id: number) => {
@@ -271,6 +288,7 @@
         // From FeeApplyCard
         if (Id) {
             actionMode.value = '刪除';
+            isMaster.value = true;
             deleteDialog.value.Id = [Id];
             deleteDialog.value.visible = true;
         }
@@ -284,6 +302,15 @@
         }
         else {
             openErrorDialog(`${actionMode.value}失敗！`);
+        }
+    };
+
+    const feeApplyAddDialogResult = async (isSuccess: boolean) => {
+        if (isSuccess) {
+            await searchApprovalItem();
+            openSuccessDialog('新增成功！');
+        } else {
+            openErrorDialog('新增失敗！');
         }
     };
 

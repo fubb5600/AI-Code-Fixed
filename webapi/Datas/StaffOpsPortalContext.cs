@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using webapi.Enums;
 using webapi.Models;
 using webapi.Utilities;
@@ -43,7 +43,9 @@ public class StaffOpsPortalContext : DbContext
     public virtual DbSet<AchievementExperience> AchievementExperience { get; set; } = null!;
     public virtual DbSet<SkillRecord> SkillRecord { get; set; } = null!;
     public virtual DbSet<Certificate> Certificate { get; set; } = null!;
-    
+    public virtual DbSet<Company> Company { get; set; } = null!;
+    public virtual DbSet<AddTime> AddTime { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

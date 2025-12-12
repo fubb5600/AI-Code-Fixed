@@ -21,10 +21,9 @@ if (!certificateName) {
 const certFilePath = path.join(baseFolder, `${certificateName}.pem`);
 const keyFilePath = path.join(baseFolder, `${certificateName}.key`);
 
-// https://vitejs.dev/config/
 export default defineConfig({
-    // 建置檔案引用路徑 //打包路徑，類似vue.config.js的“publicPath: './'”
-    base: process.env.NODE_ENV === 'production' ? '/StaffOpsPortal/' : '/',
+    //base: process.env.NODE_ENV === 'development' ? '/StaffOpsPortal/' : '/',
+    base: process.env.NODE_ENV === 'production' ? '/MYGIS/' : '/',
     plugins: [plugin()],
     resolve: {
         alias: {
@@ -34,8 +33,21 @@ export default defineConfig({
     server: {
         proxy: {
             '/api': {
-                target: 'https://localhost:7129/',
-                secure: false // https接口，需配置此參數
+                target: 'https://localhost:44324',
+                //target: 'http://localhost:5000',
+                secure: false, // 
+                changeOrigin: true, // 
+                configure: (proxy, options) => {
+                    proxy.on('error', (err, req, res) => {
+                        console.log('Proxy error:', err);
+                    });
+                    proxy.on('proxyReq', (proxyReq, req, res) => {
+                        console.log('Sending Request to the Target:', req.method, req.url);
+                    });
+                    proxy.on('proxyRes', (proxyRes, req, res) => {
+                        console.log('Received Response from the Target:', proxyRes.statusCode, req.url);
+                    });
+                }
             }
         },
         port: 5173,

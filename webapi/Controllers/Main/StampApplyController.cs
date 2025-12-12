@@ -49,10 +49,14 @@ public class StampApplyController : ControllerBase
     {
         Expression<Func<StampApply, bool>> condition = item => true;
 
-        if (query.UserInfoId > 0)
+        UserDTO userDTO = _tokenService.GetUser(User);
+
+        //一般使用者只能查看自己
+        if (userDTO.GroupId == 3)
         {
-            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
+            condition = condition.And(item => item.UserInfoId == userDTO.UserInfoId);
         }
+
         if (query.DateS.HasValue)
         {
             condition = condition.And(item => item.CreateDate >= query.DateS.Value);

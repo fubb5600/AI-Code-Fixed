@@ -52,20 +52,28 @@
             </v-card>
 
 
-            <v-row justify="end">
-                <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
-                        匯出
-                    </v-btn>
+            <v-row justify="space-between" align="center">
+                <v-col cols="auto">
+                    <div class="font-weight">
+                        {{remark}}
+                    </div>
                 </v-col>
+
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addTakeLeave">
-                        新增
-                    </v-btn>
+                    <div class="d-flex align-center">
+                        <v-btn v-permission="[12]" prepend-icon="mdi-export-variant" color="secondary" @click="">
+                            匯出
+                        </v-btn>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        <v-btn v-permission="[9]" prepend-icon="mdi-plus" color="secondary" @click="addTakeLeave">
+                            新增
+                        </v-btn>
+                    </div>
                 </v-col>
+
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiTakeLeave(selected)">
+                    <v-btn v-permission="[11]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiTakeLeave(selected)">
                         刪除
                     </v-btn>
                 </v-col>
@@ -79,9 +87,10 @@
                               item-value="Id"
                               :sort-by="[{ key: 'TakeLeaveDateS', order: 'desc' }]"
                               return-object
-                              show-select>
+                              show-select
+                              item-selectable="selectable">
                     <template v-slot:item.CreateDate="{ value }">
-                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm' })}}</td>
+                        <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
                     <template v-slot:item.TakeLeaveDateS="{ value }">
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
@@ -90,11 +99,19 @@
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
                     <template v-slot:item.ApprovalStatus="{ item }">
-                        <td><v-btn v-permission="[13]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'takeApprovalStatus')"></v-btn></td>
+                        <!--<td><v-btn v-permission="[13]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'takeApprovalStatus')"></v-btn></td>-->   
+                        <td>
+                            <div v-if="getRoleTemplate ()">
+                                <span :class="{'text-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true,'text-error': bindApproval(item, 'style', 'ApprovalStatus') === false}">{{ bindApproval(item, 'text', 'ApprovalStatus') }}</span>
+                            </div>
+                            <div v-else>
+                                <v-btn v-permission="[13]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item, 'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="item.ApprovalStatus== null ? editApproval(item, 'takeApprovalStatus') : null"></v-btn>
+                            </div>
+                        </td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon v-permission="[10]" color="primary" @click="editTakeLeave(item)"> mdi-lead-pencil </v-icon>
-                        <v-icon v-permission="[11]" color="primary" @click="deleteTakeLeave(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[10]" color="primary" @click="item.ApprovalStatus== null ? editTakeLeave(item) : null"> mdi-lead-pencil </v-icon>
+                        <v-icon v-permission="[11]" color="primary" @click="item.ApprovalStatus== null ? deleteTakeLeave(item.Id) : null">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>
@@ -108,9 +125,9 @@
     </BaseCard>
 </template>
 
-
 <script setup lang="ts">
     import { ref, onMounted } from 'vue';
+    import { useStore } from 'vuex';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type TakeLeaveEditDialoConfig, type MessageDialogConfig, type DeleteDialogConfig, type ApprovalDialogConfig } from '@/types/vueInterface';
     import { type TakeLeave, type TakeLeaveQueryViewModel, type TakeLeaveType, type TakeLeaveViewModel, type DeleteViewModel } from '@/types/apiInterface';
@@ -129,6 +146,8 @@
         value: number | null;
     }
 
+    const remark = ref('');
+    const store = useStore();
     const actionMode = ref('');
     const keywords = ref('');
     const show = ref(false);
@@ -191,12 +210,19 @@
         Id: []
     });
 
-
-
     onMounted(async () => {
         await getTakeLeaveType();
         await searchItem();
     });
+
+    const getRoleTemplate = () => {
+        if (Number(store.state.Role) === 3) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
 
     const getTakeLeaveType = async () => {
         const url = '/api/Main/TakeLeaveType';
@@ -232,10 +258,14 @@
         };
 
         try {
-            const response: ApiResponse<TakeLeave[]> = await get<TakeLeave[]>(url, param);
+            const response: ApiResponse<TakeLeaveResponse> = await get<TakeLeaveResponse>(url, param);
             if (response.StatusCode === 200) {
-                const data = response.Data;
-                leaveData.value = data || [];
+                const data = response.Data.Data;
+                leaveData.value = (data || []).map(item => ({
+                    ...item,
+                    selectable: item.ApprovalStatus == null ? true : false
+                }));
+                remark.value = response.Data.Remark;
             } else {
                 openErrorDialog(response.Message);
             }
@@ -266,15 +296,17 @@
         }
     };
 
-    const addTakeLeave = () => {
+    const addTakeLeave =  () => {
         actionMode.value = '新增';
-        leaveEditDialog.value.add = Object.assign({}, defaultData.value);
+        leaveEditDialog.value.add = JSON.parse(JSON.stringify(defaultData.value));// Object.assign({}, defaultData.value);
+        leaveEditDialog.value.edit = null;
         leaveEditDialog.value.visible = true;
     };
 
     const editTakeLeave = (takeLeave: TakeLeave) => {
         actionMode.value = '更新';
-        leaveEditDialog.value.edit = takeLeave;
+        leaveEditDialog.value.add = null;
+        leaveEditDialog.value.edit = JSON.parse(JSON.stringify(takeLeave));
         leaveEditDialog.value.visible = true;
     };
 
@@ -344,6 +376,11 @@
         else if (Status == false) {
             isFinish = false;
         }
+        else {
+            if (Number(store.state.Role) === 3) {
+                isFinish = false;
+            }
+        }
 
 
         switch (func) {
@@ -356,10 +393,15 @@
                     return '已簽核';
                 }
                 else if (Status == false) {
-                    return '未簽核';
+                    return '';
                 }
                 else {
-                    return '審核';
+                    if (Number(store.state.Role) === 3) {
+                        return '未簽核';
+                    }
+                    else {
+                        return '審核';
+                    }
                 }
                 break;
 

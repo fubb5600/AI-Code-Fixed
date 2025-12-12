@@ -41,4 +41,10 @@ public class SkillRecordRepository: ISkillRecordRepository
         _context.Remove(skill);
         _context.SaveChanges();
     }
+
+    public void Delete(List<SkillRecord> skills)
+    {
+        _context.RemoveRange(skills);
+        _context.SaveChanges();
+    }
 }

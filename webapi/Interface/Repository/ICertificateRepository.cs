@@ -10,4 +10,6 @@ public interface ICertificateRepository
     void Add(Certificate cert);
     void Update(Certificate cert);
     void Delete(Certificate cert);
+
+    void Delete(List<Certificate> certs);
 }

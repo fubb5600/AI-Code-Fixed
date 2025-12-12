@@ -27,7 +27,10 @@
                                                           :rules="rules.required"
                                                           placeholder="請填寫主旨"
                                                           density="compact"
-                                                          variant="outlined">
+                                                          variant="outlined"
+                                                          maxlength="50"
+                                                          counter
+                                                          >
                                             </v-text-field>
                                         </v-col>
                                         <v-col cols="12">
@@ -45,7 +48,11 @@
                                                          v-model:content="announcePublishForm.PublishContent"
                                                          placeholder="寫點什麼..."
                                                          :toolbar="toolbarOptions"
-                                                         style="height: 300px" />
+                                                         style="height: 300px" 
+                                                         @input="limitContentLength"/>
+                                            <div class="text-right text-muted mt-1">
+                                                {{ announcePublishForm.PublishContent.length }} / 200
+                                            </div>
                                         </v-col>
                                     </v-row>
                                 </v-container>
@@ -161,6 +168,13 @@
         ['link', 'image'],
     ];
    
+    const maxContentLength = ref(200);
+    const limitContentLength = () => {
+        if (announcePublishForm.value.PublishContent.length > maxContentLength.value) {
+            var final = announcePublishForm.value.PublishContent.substring(0, maxContentLength.value);
+            announcePublishForm.value.PublishContent = announcePublishForm.value.PublishContent.substring(0, maxContentLength.value);
+        }
+    };
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;

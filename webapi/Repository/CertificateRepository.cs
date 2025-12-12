@@ -41,5 +41,11 @@ namespace webapi.Repository
             _context.Remove(cert);
             _context.SaveChanges();
         }
+
+        public void Delete(List<Certificate> certs)
+        {
+            _context.RemoveRange(certs);
+            _context.SaveChanges();
+        }
     }
 }

@@ -9,11 +9,11 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
             <template v-slot:item.Action2="{ item }">
-                <td><v-btn v-permission="[14]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editSalary(item)"></v-btn></td>
+                <td><v-btn v-permission="[67]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editSalary(item)"></v-btn></td>
             </template>
             <template v-slot:item.Action="{ item }">
-                <v-icon color="primary" @click="editAnnual(item.UserInfoId)">mdi-lead-pencil</v-icon>
-                <v-icon color="primary" @click="deleteAnnual(item.UserInfoId)">mdi-delete</v-icon>
+                <v-icon v-permission="[15]" color="primary" @click="editAnnual(item.UserInfoId)">mdi-lead-pencil</v-icon>
+                <v-icon v-permission="[16]" color="primary" @click="deleteAnnual(item.UserInfoId)">mdi-delete</v-icon>
             </template>
         </v-data-table>
     </v-card>

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using LinqKit;
 using Microsoft.AspNetCore.Mvc;
 using System.Linq.Expressions;
@@ -13,6 +13,10 @@ using webapi.Filters;
 using Microsoft.AspNetCore.Hosting;
 using webapi.Repository;
 using System.Globalization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using Azure;
+using System.Text;
+using System.Diagnostics;
 
 namespace webapi.Controllers.Main;
 
@@ -22,16 +26,18 @@ public class TakeLeaveController : ControllerBase
 {
     private readonly TokenService _tokenService;
     private readonly CaculateUtility _caculateUtility;
+    private readonly EMailUtility _eMailUtility;
     private readonly FileManagementService _fileManagementService;
     private readonly DownloadManagementService _downloadManagementService;
     private readonly IWebHostEnvironment _webHostEnvironment;
     private readonly ITakeLeaveRepository _takeLeaveReponsitory;
     private readonly IMapper _mapper;
 
-    public TakeLeaveController(TokenService tokenService, CaculateUtility caculateUtility, FileManagementService fileManagementService, DownloadManagementService downloadManagementService, ITakeLeaveRepository takeLeaveReponsitory, IMapper mapper, IWebHostEnvironment webHostEnvironment)
+    public TakeLeaveController(TokenService tokenService, CaculateUtility caculateUtility, EMailUtility eMailUtility, FileManagementService fileManagementService, DownloadManagementService downloadManagementService, ITakeLeaveRepository takeLeaveReponsitory, IMapper mapper, IWebHostEnvironment webHostEnvironment)
     {
         _tokenService = tokenService;
         _caculateUtility = caculateUtility;
+        _eMailUtility = eMailUtility;
         _takeLeaveReponsitory = takeLeaveReponsitory;
         _fileManagementService = fileManagementService;
         _downloadManagementService = downloadManagementService;
@@ -53,18 +59,9 @@ public class TakeLeaveController : ControllerBase
     {
         Expression<Func<TakeLeave, bool>> condition = item => true;
 
-        UserDTO userDTO = _tokenService.GetUser(User);
-
-        if (userDTO.GroupId == 3)
+        if (query.UserInfoId > 0)
         {
-            condition = condition.And(item => item.UserInfoId == userDTO.UserInfoId);
-        }
-        else
-        {
-            if (query.UserInfoId > 0)
-            {
-                condition = condition.And(item => item.UserInfoId == query.UserInfoId);
-            }
+            condition = condition.And(item => item.UserInfoId == query.UserInfoId);
         }
         if (query.DateS.HasValue)
         {
@@ -114,9 +111,45 @@ public class TakeLeaveController : ControllerBase
             condition = item => EF.Functions.Like(item.UserInfo!.EnglishName, $"%{query.KeyWords}%");
         }
 
-        var takeLeave = _takeLeaveReponsitory.GetByCondition(condition);
+        var takeLeaves = _takeLeaveReponsitory.GetByCondition(condition).ToList();
 
-        return Ok(takeLeave ?? Enumerable.Empty<TakeLeave>());
+        //假別統計
+        StringBuilder sb = new StringBuilder();
+
+        if (takeLeaves.Count > 0)
+        {
+            sb.Append("查詢統計：資料筆數共" + takeLeaves.Count + "筆");
+            foreach (var takeLeave in takeLeaves.GroupBy(by => by.TakeLeaveType.TypeName))
+            {
+                sb.Append("【" + takeLeave.Key + "共計" + takeLeave.Count() + "筆，" + takeLeave.Sum(sum => sum.TotalHours) + "小時】");
+            }
+            sb.Append("總計" + takeLeaves.Sum(sum => sum.TotalHours) + "小時");
+        }
+
+        var response = new
+        {
+            Data = takeLeaves,
+            Remark = sb.ToString()
+        };
+        return Ok(response);
+    }
+
+
+    [HttpGet("GetTakeLeaveTotalHours")]
+    public IActionResult GetTakeLeaveTotalHours([FromQuery] TakeLeaveViewModel request)
+    {
+        double TotalHours = 0;
+        try
+        {
+            TotalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
+                 request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE,
+                 request.LunchS, request.LunchE, request.WorkS, request.WorkE);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+        return Ok(TotalHours);
     }
 
     /// <summary>
@@ -134,16 +167,29 @@ public class TakeLeaveController : ControllerBase
             {
                 UserDTO userDTO = _tokenService.GetUser(User);
 
-                double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
-                    request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
+                //double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
+                //    request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
 
+                double totalHours = 0;                
+                var result = GetTakeLeaveTotalHours(request);
+                if (result is OkObjectResult)
+                {
+                    totalHours = (double)(result as OkObjectResult)!.Value!;
+                }
 
                 TakeLeave takeLeave = _mapper.Map<TakeLeave>(request);
                 takeLeave.UserInfoId = userDTO.UserInfoId;
                 takeLeave.TotalHours = (float)totalHours;
                 takeLeave.ApprovalStatus = null;
 
+                //新增請假單
                 _takeLeaveReponsitory.Add(takeLeave);
+
+                //重新取得請假紀錄
+                takeLeave = _takeLeaveReponsitory.GetByCondition(i => i.Id == takeLeave.Id).FirstOrDefault();
+
+                //郵件通知管理者
+                Task.Run(() => _eMailUtility.SendEmail(takeLeave));
 
                 return StatusCode(201, takeLeave.Id);
             }
@@ -202,7 +248,6 @@ public class TakeLeaveController : ControllerBase
                     }
                 }
 
-
                 string fileName = "TakeLeaveFiles";
                 string filePath = Path.Combine(fileName, request.Id.ToString());
 
@@ -248,8 +293,15 @@ public class TakeLeaveController : ControllerBase
                     return NotFound("沒有該筆資料");
                 }
 
-                double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
-                    request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
+                //double totalHours = _caculateUtility.CaculateTakeLeaveHours(request.TakeLeaveDateS.ToString("yyyy-MM-dd"), request.TSimeS, request.TSimeE,
+                //    request.TakeLeaveDateE.ToString("yyyy-MM-dd"), request.TEimeS, request.TEimeE);
+
+                double totalHours = 0;
+                var result = GetTakeLeaveTotalHours(request);
+                if (result is OkObjectResult)
+                {
+                    totalHours = (double)(result as OkObjectResult)!.Value!;
+                }
 
                 var tDateS = DateTime.ParseExact(
                     string.Format("{0:yyyy-MM-dd} {1:D2}:{2:D2}", request.TakeLeaveDateS, request.TSimeS, request.TSimeE), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);

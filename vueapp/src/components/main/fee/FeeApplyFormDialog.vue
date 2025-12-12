@@ -71,7 +71,7 @@
                         </v-row>
                         <v-row>
                             <v-col cols="4">
-                                <div class="font-weight-medium">數量</div>
+                                <div class="font-weight-medium">數量(公里)</div>
                                 <v-text-field v-model="feeApplyForm.Count"
                                               :rules="rules.required"
                                               density="compact"
@@ -133,15 +133,16 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
         'formResult': [val: string],
+        'edit': [val: FeeApply]
     }>();
 
     interface SelectedOption {
         text: string;
         value: number | null;
-    };
+    }
 
     const formTitle = ref('');
     const dialogVisible = ref(false);
@@ -153,7 +154,8 @@
         { title: '請選擇費用類型', value: '' },
         { title: '差旅', value: '差旅' },
         { title: '採購', value: '採購' },
-        { title: '其它', value: '其它' }
+        { title: '其它', value: '其它' },
+        { title: '福利金', value: '福利金' }
     ]);
     const unitItems = ref([
         { title: '式', value: '式' },
@@ -182,6 +184,7 @@
             formTitle.value = "新增費用項目";
             feeApplyForm.value = newVal;
             feeApplyForm.value.Unit = "式";
+            // 保持備註由使用者自行輸入
         }
     });
 
@@ -267,6 +270,10 @@
         try {
             const response: ApiResponse<any> = await put<any>(url, data);
             if (response.StatusCode === 200) {
+
+                //傳回修改項目取消勾選
+                editReturnApply(data);
+
                 confirmResult(true);
             } else {
                 confirmResult(false);
@@ -276,6 +283,10 @@
             confirmResult(false);
         }
         loading.value = false;
+    };
+
+    const editReturnApply = (fee: any) => {
+        emit('edit', fee);
     };
 
     const closeDialog = () => {

@@ -3,7 +3,7 @@
         <v-data-table :headers="headers"
                       :items="props.data"
                       item-value="Id"
-                      :sort-by="[{ key: 'CreateDate', order: 'desc' }]">
+                      :sort-by="[{ key: 'TakeLeaveDateS', order: 'desc' }]">
             <template v-slot:item.CreateDate="{ value }">
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
             </template>
@@ -14,7 +14,10 @@
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
             </template>
             <template v-slot:item.ApprovalStatus="{ item }">
-                <td><v-btn v-permission="[14]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')" @click="editApproval(item, 'takeApprovalStatus')"></v-btn></td>
+                <!--<td><v-btn v-permission="[18]" :class="{'bg-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true, 'bg-error': bindApproval(item,'style', 'ApprovalStatus') === false}" style="word-break: keep-all;" v-html="bindApproval(item, 'text', 'ApprovalStatus')"></v-btn></td>-->
+                <td>
+                    <span :class="{'text-secondary': bindApproval(item, 'style', 'ApprovalStatus') === true,'text-error': bindApproval(item, 'style', 'ApprovalStatus') === false}">{{ bindApproval(item, 'text', 'ApprovalStatus') }}</span>
+                </td>
             </template>
         </v-data-table>
     </v-card>
@@ -23,10 +26,11 @@
 
 <script setup lang="ts">
     import { ref, defineProps } from 'vue';
+    import { useStore } from 'vuex';
     import { type TakeLeave } from '@/types/apiInterface';
     import { formatDateToString } from '@/utils/momentUtils';
 
-
+    const store = useStore();
     const props = defineProps({
         data: {
             type: Object as () => TakeLeave[] | null,
@@ -41,13 +45,22 @@
 
     const headers = ref([
         { title: '登錄日期', key: 'CreateDate' },
-        { title: '登錄日期', key: 'UserInfo.EnglishName' },
+        { title: '人員', key: 'UserInfo.EnglishName' },
         { title: '特休日期(起)', key: 'TakeLeaveDateS' },
         { title: '特休日期(迄)', key: 'TakeLeaveDateE' },
         { title: '合計時間(單位: 時)', key: 'TotalHours' },
         { title: '備註', key: 'Memo', sortable: false },
         { title: '簽核狀態', key: 'ApprovalStatus' }
     ]);
+
+    const getRoleTemplate = () => {
+        if (Number(store.state.Role) === 3) {
+            return true;
+        }
+        else {
+            return false;
+        }
+    }
    
     const bindApproval = (item: any, func: any) => {
         let Status;
@@ -57,7 +70,7 @@
         if (Status == true) {
             isFinish = true;
         }
-        else if (Status == false) {
+        else if (Status == false || Status == null) {
             isFinish = false;
         }
 
@@ -72,10 +85,15 @@
                     return '已簽核';
                 }
                 else if (Status == false) {
-                    return '未簽核';
+                    return '';
                 }
                 else {
-                    return '審核';
+                    if (Number(store.state.Role) === 3) {
+                        return '未簽核';
+                    }
+                    else {
+                        return '未簽核';
+                    }
                 }
                 break;
 

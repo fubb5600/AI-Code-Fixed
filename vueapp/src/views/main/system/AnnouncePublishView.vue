@@ -25,18 +25,18 @@
 
 
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                    <v-btn v-permission="[51]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                         匯出
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addAnnouncePublish">
+                    <v-btn v-permission="[48]" prepend-icon="mdi-plus" color="secondary" @click="addAnnouncePublish">
                         新增
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiAnnouncePublish(selected)">
+                    <v-btn v-permission="[50]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiAnnouncePublish(selected)">
                         刪除
                     </v-btn>
                 </v-col>
@@ -57,10 +57,8 @@
                         <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD HH:mm:ss' })}}</td>
                     </template>
                     <template v-slot:item.Action="{ item }">
-                        <v-icon color="primary" @click="editAnnouncePublish(item)">
-                            mdi-lead-pencil
-                        </v-icon>
-                        <v-icon color="primary" @click="deleteAnnouncePublish(item.Id)">mdi-delete</v-icon>
+                        <v-icon v-permission="[49]" color="primary" @click="editAnnouncePublish(item)"> mdi-lead-pencil</v-icon>
+                        <v-icon v-permission="[50]" color="primary" @click="deleteAnnouncePublish(item.Id)">mdi-delete</v-icon>
                     </template>
                 </v-data-table>
             </v-card>

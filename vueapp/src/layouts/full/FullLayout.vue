@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <v-app>
         <div class="wrapper">
             <SidebarVue />
@@ -6,8 +6,10 @@
             <v-main>
                 <v-container fluid class="page-wrapper">
                     <div class="header">
-                        <h1 class="header-title">{{ heading }}</h1>
-                        <Breadcrumbs style="display: inline-block;"/>
+                        <h1 class="header-title">
+                            {{ heading }}
+                            <Breadcrumbs style="display: inline-block;" />
+                        </h1>
                     </div>
                     <RouterView />
                 </v-container>
@@ -50,7 +52,6 @@
             const response: ApiResponse<AuthViewModel> = await get<AuthViewModel>(url);
             if (response.StatusCode === 200) {
                 const data = response.Data;
-
                 if (data) {
                     localStorage.setItem('userGroup', JSON.stringify(data.GroupId));
                     localStorage.setItem('userAuth', JSON.stringify(data.AuthList));
@@ -69,15 +70,29 @@
 
 <style>
     .header {
-        margin-bottom:3rem;
-        position:relative;
+        margin-bottom: 3rem;
+        position: relative;
+        height: 40px;
+
+    }
+ 
+
+   
+    .header-title {
+        font-size: 70px;
+        font-weight: 600;
+        color: #fff;
+        line-height: 0.2;
+        margin: 0;
     }
 
-    .header-title {
-        color: #fff;
-        font-weight: 600;
-        line-height: 1.2;
-        margin-bottom: .5rem;
-        margin-top: 0;
-    }   
+
+        .header-title .breadcrumb {
+            font-size: 15px; /* 麵包屑變小 */
+            vertical-align: middle; /* 垂直置中 */
+            display: inline-block; /* 與字同行 */
+            margin-left: 1rem; /* 與標題之間的距離 */
+            opacity: 0.6; /* 顏色變淡（可視需求） */
+        }
+
 </style>

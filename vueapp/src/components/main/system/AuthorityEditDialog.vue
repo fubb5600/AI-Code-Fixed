@@ -224,8 +224,12 @@
             </v-card-text>
             <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn color="secondary"  @click="closeDialog">關閉</v-btn>
-                <v-btn color="secondary"  @click="save()">儲存</v-btn>
+                <!--<v-btn color="secondary"  @click="closeDialog">關閉</v-btn>-->
+                <!--<v-btn color="secondary" @click="save">儲存</v-btn>-->
+                <div class="d-flex justify-center gap-2 mt-5">
+                    <v-btn color="secondary" variant="flat" size="large" @click="save">儲存</v-btn>
+                    <v-btn color="secondary" variant="outlined" size="large" @click="closeDialog">關閉</v-btn>
+                </div>
             </v-card-actions>
         </v-card>
     </v-dialog>
@@ -296,20 +300,24 @@
         { label: '編輯', value: 15 },
         { label: '刪除', value: 16 },
         { label: '匯出', value: 17 },
-        { label: '結算審核', value: 18 }
+        { label: '審核', value: 18 },
+        { label: '特休管理(管理者)', value: 67 }
     ]);
     const fieldOptions = ref([
         { label: '新增', value: 19 },
         { label: '編輯', value: 20 },
         { label: '刪除', value: 21 },
-        { label: '匯出', value: 22 }
+        { label: '匯出', value: 22 },
+        { label: '外勤管理(管理者)', value: 68 },
+        { label: '統計表', value: 69 }
     ]);
     const stampOptions = ref([
         { label: '新增', value: 23 },
         { label: '編輯', value: 24 },
         { label: '刪除', value: 25 },
         { label: '匯出', value: 26 },
-        { label: '審核', value: 27 }
+        { label: '審核', value: 27 },
+        { label: '檢視', value: 70 }
     ]);
     const feeOptions = ref([
         { label: '新增', value: 28 },
@@ -318,7 +326,8 @@
         { label: '匯出', value: 31 },
         { label: '審核', value: 32 },
         { label: '撥款審核', value: 33 },
-        { label: '統計表', value: 34 }
+        { label: '統計表', value: 34 },
+        { label: '檢視', value: 71 }
     ]);
     const benefitsOptions = ref([
         { label: '新增', value: 35 },
@@ -350,7 +359,7 @@
         { label: '匯出', value: 55 }
     ]);
     const authorityOptions = ref([
-        { label: '新增', value: 56 },
+       // { label: '新增', value: 56 },
         { label: '編輯', value: 57 },
         { label: '刪除', value: 58 }
     ]);

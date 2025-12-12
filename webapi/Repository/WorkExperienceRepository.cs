@@ -41,4 +41,10 @@ public class WorkExperienceRepository: IWorkExperienceRepository
         _context.Remove(work);
         _context.SaveChanges();
     }
+
+    public void Delete(List<WorkExperience> works)
+    {
+        _context.RemoveRange(works);
+        _context.SaveChanges();
+    }
 }

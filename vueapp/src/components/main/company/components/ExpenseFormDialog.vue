@@ -101,8 +101,8 @@
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
     }>();
 
 
@@ -161,7 +161,11 @@
         loading.value = true;
 
         const url = '/api/Main/CompanyBenefits';
-        const data = companyBenefitsForm.value;
+        const data = {
+            ...companyBenefitsForm.value,
+            Type: 'Expense',
+            ProductName: '支出'
+        };
 
         try {
             const response: ApiResponse<any> = await post<any>(url, data);
@@ -187,7 +191,11 @@
         loading.value = true;
 
         const url = '/api/Main/CompanyBenefits';
-        const data = companyBenefitsForm.value;
+        const data = {
+            ...companyBenefitsForm.value,
+            Type: 'Expense',
+            ProductName: '支出'
+        };
 
         try {
             const response: ApiResponse<any> = await put<any>(url, data);

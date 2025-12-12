@@ -9,7 +9,7 @@
             </v-card-title>
             <v-divider></v-divider>
             <v-card-text>
-                <UserForm  @result="userInfoResult" @close="closeDialog" />
+                <UserForm  @result="userInfoResult" @close="closeDialog"  :isShowClose="isShowClose" :isShowSave="isShowSave" :add="userAddData" :edit="userEditData" :viewType="viewType"/>
             </v-card-text>
         </v-card>
     </v-dialog>
@@ -21,9 +21,7 @@
     import { type UserInfo, type UserInfoViewModel } from '@/types/apiInterface';
     import { type UserInfoFormConfig } from '@/types/vueInterface';
     import { useStore } from 'vuex';
-
     import UserForm from '@/components/UserForm.vue';
-
 
     const props = defineProps({
         modelValue: {
@@ -48,26 +46,35 @@
     const store = useStore();
     const formTitle = ref('');
     const dialogVisible = ref(false);
+    const viewType = ref<String>("");
     const userAddData = ref<UserInfo | null>();
-    const userEditData = ref<UserInfoViewModel | null>();
+    const userEditData = ref<UserInfoViewModel | null>();    
+    const isShowClose = ref<boolean>(true);  //控制按鈕是否顯示
+    const isShowSave = ref<boolean>(true);  //控制按鈕是否顯示
 
     watch(() => props.modelValue, (newVal) => {
         dialogVisible.value = newVal;
+
+         //儲存按鈕是否顯示
+        //if (store.state.Role !== 3) {
+        //    isShowSave.value = true;            
+        //}
     });
 
     watch(() => props.add, (newVal) => {
         if (newVal) {
             formTitle.value = "新增使用者";
+            viewType.value = "ADD";
             userAddData.value = newVal;
-            store.commit('SET_USERDTA', userAddData.value);
         }
     });
 
     watch(() => props.edit, (newVal) => {
-        if (newVal) {
+        if (newVal) {            
+
             formTitle.value = "編輯使用者";
+            viewType.value = "EDIT";
             userEditData.value = newVal;
-            store.commit('SET_USERDTA', userEditData.value);
         }
     });
 

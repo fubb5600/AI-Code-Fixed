@@ -22,7 +22,7 @@ namespace webapi.Repository
 
         public IEnumerable<AnnualLeave> GetByCondition(Expression<Func<AnnualLeave, bool>> condition)
         {
-            return _context.AnnualLeave.Where(condition).ToList();
+            return _context.AnnualLeave.Where(condition).Include(user => user.UserInfo).ToList();
         }
 
         public void Add(AnnualLeave annualLeave)
@@ -34,6 +34,12 @@ namespace webapi.Repository
         public void Update(AnnualLeave annualLeave)
         {
             _context.AnnualLeave.Update(annualLeave);
+            _context.SaveChanges();
+        }
+
+        public void Update(List<AnnualLeave> annualLeaves)
+        {
+            _context.AnnualLeave.UpdateRange(annualLeaves);
             _context.SaveChanges();
         }
 

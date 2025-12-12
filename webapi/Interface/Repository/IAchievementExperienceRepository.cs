@@ -10,4 +10,6 @@ public interface IAchievementExperienceRepository
     void Add(AchievementExperience achieve);
     void Update(AchievementExperience achieve);
     void Delete(AchievementExperience achieve);
+
+    void Delete(List<AchievementExperience> achieves);
 }

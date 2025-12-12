@@ -6,24 +6,27 @@
                       item-value="Id"
                       :sort-by="[{ key: 'CreateDate', order: 'desc' }]"
                       return-object
-                      :show-select="props.func">
+                      :show-select="props.cbx">
             <template v-slot:item.InvoiceDate="{ value }">
                 <td>{{formatDateToString(value,{ pattern: 'YYYY-MM-DD' })}}</td>
             </template>
             <template v-slot:item.Subtotal="{ item }">
                 <td>{{ item.Count * item.Price }}</td>
+        </template>
+            <template v-slot:item.Memo="{ item }">
+                <td>{{ item.Memo }}</td>
             </template>
             <template v-slot:item.Action="{ item }">
                 <div v-if="props.func">
                     <v-icon color="primary" @click="editFeeApply(item)">mdi-lead-pencil</v-icon>
-                    <v-icon color="primary" @click="deleteFeeApply(item.Id)">mdi-delete</v-icon>
+                    <v-icon color="primary" @click="deleteFeeApply(item)">mdi-delete</v-icon>
                 </div>
             </template>
         </v-data-table>
     </v-card>
 
 
-    <FeeApplyFormDialog v-model="feeApplyFormDialog.visible" @result="feeApplyFormDialogResult" :edit="feeApplyFormDialog.edit" />
+    <FeeApplyFormDialog v-model="feeApplyFormDialog.visible" @result="feeApplyFormDialogResult" @edit="editFeeApplyForm" :edit="feeApplyFormDialog.edit" />
 </template>
 
 
@@ -46,25 +49,31 @@
         func: {
             type: String,
             default:''
+        },
+        cbx: {
+            type: String,
+            default:''
         }
     });
 
     const emit = defineEmits<{
-        'update:modelValue': [val: Boolean],
-        'result': [val: Boolean],
-        'delete': [val: Number],
+        'update:modelValue': [val: boolean],
+        'result': [val: boolean],
+        'edit': [val: FeeApply],
+        'delete': [val: FeeApply],
         'checkApproval': [val: FeeApply[]]
     }>();
 
-    const selected = ref([]);
+    const selected = ref<FeeApply[]>([]);
     const actionMode = ref('');
     const headers = ref([
-        { title: '品名', key: 'ProductName', align: 'start', sortable: false },
+        { title: '項目', key: 'ProductName', align: 'start', sortable: false },
+        { title: '費用類型', key: 'Type', sortable: false },
         { title: '請款類別', key: 'PaymentType.TypeName', sortable: false },
         { title: '發票號碼', key: 'InvoiceNumber', sortable: false },
-        { title: '發票日期', key: 'DocumentType.TypeName' },
+        { title: '發票日期', key: 'InvoiceDate' },
         { title: '單位', key: 'Unit' },
-        { title: '數量', key: 'Count' },
+        { title: '數量(公里)', key: 'Count' },
         { title: '單價', key: 'Price' },
         { title: '小計', key: 'Subtotal', sortable: false },
         { title: '備註', key: 'Memo', sortable: false },
@@ -76,13 +85,13 @@
         edit: null
     });
 
-
     const role = computed(() => {
         return Number(store.state.Role);
     });
 
+
     watch(() => selected.value, (newVal) => {
-        if (newVal) {
+        if (newVal) {           
             emit('checkApproval', newVal);
         }
     });
@@ -91,10 +100,19 @@
         actionMode.value = '更新';
         feeApplyFormDialog.value.edit = fee;
         feeApplyFormDialog.value.visible = true;
+
+        emit('edit', fee);
     };
 
-    const deleteFeeApply = (Id: number) => {
-        emit('delete', Id);
+    //明細資料有更新要重新勾選
+    const editFeeApplyForm = (fee: FeeApply) => {
+        if (selected.value.some(item => item.Id === fee.Id)) {
+            selected.value = selected.value.filter(item => item.Id !== fee.Id);
+        }
+    };
+
+    const deleteFeeApply = (fee: FeeApply) => {
+        emit('delete', fee);
     };
 
     const feeApplyFormDialogResult = (isSuccess: boolean) => {

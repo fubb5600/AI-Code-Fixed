@@ -9,6 +9,7 @@ public interface IAnnualLeaveRepository
     IEnumerable<AnnualLeave> GetByCondition(Expression<Func<AnnualLeave, bool>> condition);
     void Add(AnnualLeave annualLeave);
     void Update(AnnualLeave annualLeave);
+    void Update(List<AnnualLeave> annualLeave);
     void Delete(AnnualLeave annualLeave);
 }
 

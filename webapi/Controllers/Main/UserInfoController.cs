@@ -24,7 +24,7 @@ public class UserInfoController : ControllerBase
     {
         _tokenService = tokenService;
         _userInfoRepository = userInfoRepository;
-        _mapper = mapper;
+        _mapper = mapper;      
     }
 
 
@@ -113,13 +113,14 @@ public class UserInfoController : ControllerBase
                 }
                
                 userInfo.UserName = request.UserName;
-                userInfo.EnglishName = request.EnglishName;
-                userInfo.Account = request.Account;
+                userInfo.EnglishName = request.EnglishName;                
                 userInfo.Password = request.Password;
                 userInfo.Status = request.Status;
+                userInfo.EditDate = DateTime.Now;
                 userInfo.GroupId = request.GroupId;
                 userInfo.OnBoardDate = request.OnBoardDate;
-
+                userInfo.CompanyId = request.CompanyId;
+                //userInfo.Account = request.Account;
                 _userInfoRepository.Update(userInfo);
 
                 return Ok("更新成功");

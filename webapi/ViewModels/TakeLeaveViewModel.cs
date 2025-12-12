@@ -15,6 +15,10 @@ namespace webapi.ViewModels
         public DateTime TakeLeaveDateE { get; set; }
         public string TEimeS { get; set; } = string.Empty;
         public string TEimeE { get; set; } = string.Empty;
+        public string LunchS { get; set; } = string.Empty;
+        public string LunchE { get; set; } = string.Empty;
+        public string WorkS { get; set; } = string.Empty;
+        public string WorkE { get; set; } = string.Empty;
         public string? Memo { get; set; } = string.Empty;
         public int TakeLeaveTypeId { get; set; } 
     }

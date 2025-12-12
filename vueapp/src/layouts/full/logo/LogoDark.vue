@@ -1,7 +1,9 @@
 <template>
     <div class="logo">
-        <a href="https://www.mygis.com.tw/"  target="_blank">
-            <img src="../../../assets/images/logos/newGIS.png" style="width: 80%;" />
+        <a href="" target="_blank">
+            <img src="../../../assets/images/logos/MYGIS.png"       cover
+
+                 style="width: 260px;  object-fit: contain;" />
         </a>
     </div>
 </template>

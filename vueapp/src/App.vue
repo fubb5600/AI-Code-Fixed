@@ -19,6 +19,10 @@
             const userAuth = JSON.parse(localStorage.getItem('userAuth')!);
             store.commit('SET_AUTH', userAuth);
         }
+        if (localStorage.getItem('userData')) {
+            const userData = JSON.parse(localStorage.getItem('userData'));
+            store.commit('SET_USERDTA', userData);
+        }
         console.log(store.state);
         console.log('重新更新');
     });

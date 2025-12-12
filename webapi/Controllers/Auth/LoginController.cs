@@ -4,6 +4,8 @@ using webapi.Interface.Repository;
 using webapi.Models;
 using webapi.ViewModels;
 using webapi.Services;
+using webapi.Utilities;
+using webapi.DTOs;
 
 namespace webapi.Controllers.auth;
 
@@ -12,12 +14,14 @@ namespace webapi.Controllers.auth;
 public class LoginController : ControllerBase
 {
     private readonly TokenService _tokenService;
+    private readonly CaculateUtility _caculateUtility;
     private readonly IUserInfoRepository _userInfoRepository;
     private readonly ISignInRepository _signInRepository;
 
-    public LoginController(TokenService tokenService, IUserInfoRepository userInfoRepository, ISignInRepository signInRepository)
+    public LoginController(TokenService tokenService, CaculateUtility caculateUtility, IUserInfoRepository userInfoRepository, ISignInRepository signInRepository)
     {
         _tokenService = tokenService;
+        _caculateUtility = caculateUtility;
         _userInfoRepository = userInfoRepository;
         _signInRepository = signInRepository;
     }
@@ -47,8 +51,10 @@ public class LoginController : ControllerBase
                 sign.SignInDate = DateTime.Now;
                 sign.UserInfoId = userInfo.Id;
                 sign.SignInStatusTypeId = Enums.SignInStatusTypeEnum.已登錄;
-
                 _signInRepository.Add(sign);
+
+                //每日計算特休假
+               // _caculateUtility.CalculateAnnualTakeLeave(userInfo.Id, userInfo.OnBoardDate);
             }
 
             return Ok(jwtToken);

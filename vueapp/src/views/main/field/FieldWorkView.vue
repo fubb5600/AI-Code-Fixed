@@ -42,35 +42,33 @@
 
             <v-row justify="end">
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-export-variant" color="secondary" @click="">
+                    <v-btn v-permission="[22]" prepend-icon="mdi-export-variant" color="secondary" @click="">
                         匯出
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-if="selected.length == 0">
-                    <v-btn prepend-icon="mdi-plus" color="secondary" @click="addFieldWork">
+                    <v-btn v-permission="[19]" prepend-icon="mdi-plus" color="secondary" @click="addFieldWork">
                         新增
                     </v-btn>
                 </v-col>
                 <v-col cols="auto" v-else>
                     <span>選取 {{ selected.length }} 筆</span>&nbsp;&nbsp;
-                    <v-btn prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFieldWork(selected)">
+                    <v-btn v-permission="[21]" prepend-icon="mdi-delete-sweep" color="error" @click="deleteMultiFieldWork(selected)">
                         刪除
                     </v-btn>
                 </v-col>
             </v-row>
-
-
-
             <div>
                 <v-tabs v-model="tab" color="secondary" align-tabs="start" stacked class="mt-8">
                     <v-tab :value="1">外勤申請</v-tab>
-                    <v-tab :value="2" v-permission="[23]">外勤管理(管理者)</v-tab>
-                    <v-tab :value="3" v-permission="[24]">統計表</v-tab>
+                    <v-tab :value="2" v-permission="[68]">外勤管理(管理者)</v-tab>
+                    <v-tab :value="3" v-permission="[69]">統計表</v-tab>
                 </v-tabs>
                 <v-window v-model="tab">
                     <v-window-item :value="1">
                         <v-container fluid>
-                            <FieldWorkCard :data="fieldData" />
+                            <!--<FieldWorkCard :data="fieldData" />-->
+                            <FieldWorkCard :data="fieldData" @delete="deleteResult" @select="selectedMasterResult" @result="commonResult" />
                         </v-container>
                     </v-window-item>
                     <v-window-item :value="2">
@@ -96,6 +94,7 @@
 
 
 <script setup lang="ts">
+    import { useStore } from 'vuex';
     import { ref, onMounted } from 'vue';
     import { get, del, type ApiResponse } from '@/services/api';
     import { type FieldWorkEditDialogConfig, type MessageDialogConfig, type DeleteDialogConfig } from '@/types/vueInterface';
@@ -112,16 +111,20 @@
     import FieldWorkEditDialog from '@/components/main/field/FieldWorkEditDialog.vue';
 
 
+
     interface SelectedOption {
         text: string;
         value: number | null;
     }
+
+    const store = useStore();
 
     const tab = ref(null);
     const show = ref(false);
     const actionMode = ref('');
     const keywords = ref('');
     const selected = ref([]);
+
     const unitItems = ref<SelectedOption[]>([]);
     const fieldData = ref<FieldWork[] | null>([]);
     const fieldViewModelData = ref<FieldWorkStatisticsViewModel[] | null>([]);
@@ -159,7 +162,7 @@
     onMounted(async () => {
         await searchManagerItem();
         await searchItem();
-        await getFieldLocation();        
+        await getFieldLocation();              
     });
 
     const getFieldLocation = async () => {
@@ -289,6 +292,20 @@
             actionMode.value = '刪除';
             deleteDialog.value.Id = [Id];
             deleteDialog.value.visible = true;
+        }
+    };
+
+    const selectedMasterResult = async (select: any) => {
+        selected.value = select;
+    };
+
+    const commonResult = async (isSuccess: boolean) => {
+        if (isSuccess) {
+            await searchItem();
+            openSuccessDialog(`${actionMode.value}成功！`);
+        }
+        else {
+            openErrorDialog(`${actionMode.value}失敗！`);
         }
     };
 

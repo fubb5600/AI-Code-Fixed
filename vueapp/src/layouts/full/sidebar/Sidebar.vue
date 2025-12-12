@@ -1,4 +1,4 @@
-<template>
+﻿<template>
     <!--Sidebar-->
     <v-navigation-drawer left
                          app
@@ -6,24 +6,28 @@
                          :temporary="$vuetify.display.mdAndDown"
                          elevation="10"
                          v-model="drawer">
-        <div>
-            <div class="sidebar-brand pa-6">
-                <LogoDark />
+        <!--<div class="sidebar-brand pa-6" >-->
+        <div class="sidebar-brand px-0">
+            <!-- 改用方形容器 -->
+            <div class="logo-wrapper px-0">
+                <a class="logo">
+                    <LogoDark class="logo-img" />
+                </a>
             </div>
 
-            <!--<div class="separator d-none d-lg-block"></div>-->
-
-            <div class="sidebar-user pa-4">
-                <v-avatar icon="" size="80"></v-avatar>
-            </div>
-            <div class="scrollnavbar">
-                <v-list class="pa-2" :opened="opened" @update:opened="opened = $event.slice(-1)">
-                    <template v-for="(item, i) in filterItems" :key="i">
-                        <NavHeader :item="item" :index="i" class="leftPadding" />
-                    </template>
-                </v-list>
-            </div>
         </div>
+
+        <!--<div class="separator d-none d-lg-block"></div>-->
+
+
+        <div class="scrollnavbar">
+            <v-list class="left" :opened="opened" @update:opened="opened = $event.slice(-1)">
+                <template v-for="(item, i) in filterItems" :key="i">
+                    <NavHeader :item="item" :index="i" class="leftPadding" />
+                </template>
+            </v-list>
+        </div>
+
     </v-navigation-drawer>
     <!--PageHeader-->
     <v-app-bar class="v-topbar" elevation="0">
@@ -39,7 +43,7 @@
 
 
 <script setup lang="ts">
-    import { ref, onMounted,computed } from "vue";
+    import { ref, onMounted, computed } from "vue";
     import sidebarItems from "./sidebarItem";
     import NavHeader from '../sidebar/navHeader/index.vue'
     import Notification from '../header/Notification.vue';
@@ -61,19 +65,45 @@
         }
     });
 
-    // �L�o�����v��
+    //一般使用者不顯示選單功能: 用印管理、公告管理、帳號管理、權限管理
+    const systemBackendArray = ref<string[]>(["StampManage", "AnnouncePublish", "SystemAccount", "Authority"]);
+
+    // 過濾頁面權限
     const filterItems = computed(() => {
-        return  sidebarMenu.value
-        .filter(item  => hasPermission(item.permission, store));
+        const newMenu = JSON.parse(JSON.stringify(sidebarMenu.value));
+        if (Number(store.state.Role) === 3) {
+            const SystemBackendItem = newMenu.find(item => item.sysCode === "SystemBackend");
+            SystemBackendItem.subItems = SystemBackendItem.subItems.filter(item => !systemBackendArray.value.includes(item.sysCode));
+        }
+        return newMenu.filter(item => hasPermission(item.permission, store));
     });
 </script>
 
-<style>
+<style scoped>
     .separator {
         border-bottom: 1px dashed #E0E0DE;
     }
 
-    d-lg-block {
-        display: block !important;
+    .logo-wrapper {
+        height: 182px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        border-radius: 0;
     }
+
+    .logo {
+        width: 500px;
+        height: 800px;
+        display: flex;
+       
+        overflow: hidden;
+        border-radius: 0;
+    }
+
+    
+
+
+    
 </style>
